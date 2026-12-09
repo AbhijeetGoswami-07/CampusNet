@@ -298,9 +298,9 @@ with check (bucket_id = 'listing-images' and name like (auth.uid()::text || '/%'
 
 create policy "Providers update own stored images" on storage.objects
 for update to authenticated
-using (bucket_id = 'listing-images' and owner_id = auth.uid())
-with check (bucket_id = 'listing-images' and owner_id = auth.uid());
+using (bucket_id = 'listing-images' and owner_id = auth.uid()::text)
+with check (bucket_id = 'listing-images' and owner_id = auth.uid()::text);
 
 create policy "Providers delete own stored images" on storage.objects
 for delete to authenticated
-using (bucket_id = 'listing-images' and owner_id = auth.uid());
+using (bucket_id = 'listing-images' and owner_id = auth.uid()::text);
