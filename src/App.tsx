@@ -85,16 +85,51 @@ export default function App() {
 
     const client = supabase
     if (client) {
-      client.auth.getSession().then(async ({ data }) => {
+      const hydrateSupabaseUser = async (supaSession: any) => {
+        if (!supaSession?.user) {
+          setSession(false)
+          setRole(null)
+          return
+        }
+        const meta = supaSession.user.user_metadata || {}
+        let profileData: { full_name?: string; role?: string; phone?: string } | null = null
+        try {
+          const { data: prof } = await client
+            .from('profiles')
+            .select('full_name, role, phone')
+            .eq('id', supaSession.user.id)
+            .maybeSingle()
+          profileData = prof
+        } catch {}
+
+        const resolvedRole = (profileData?.role || meta.role || 'student') as 'student' | 'provider' | 'admin'
+        const resolvedUser = {
+          id: supaSession.user.id,
+          name: profileData?.full_name || meta.full_name || supaSession.user.email?.split('@')[0] || 'User',
+          email: supaSession.user.email || '',
+          role: resolvedRole,
+          college: meta.college || '',
+          phone: profileData?.phone || meta.phone || '',
+        }
+        localStorage.setItem('campusnet_session', JSON.stringify({ user: resolvedUser, role: resolvedRole }))
+        window.dispatchEvent(new Event('campusnet_auth_change'))
+        setSession(true)
+        setRole(resolvedRole)
+      }
+
+      client.auth.getSession().then(({ data }) => {
         if (data.session) {
-          setSession(true)
-          const profile = await client.from('profiles').select('role').eq('id', data.session.user.id).single()
-          setRole(profile.data?.role ?? 'student')
+          void hydrateSupabaseUser(data.session)
         }
       })
-      const auth = client.auth.onAuthStateChange((_event, next) => {
-        if (next) {
-          setSession(true)
+      const auth = client.auth.onAuthStateChange((event, next) => {
+        if (event === 'SIGNED_OUT') {
+          localStorage.removeItem('campusnet_session')
+          window.dispatchEvent(new Event('campusnet_auth_change'))
+          setSession(false)
+          setRole(null)
+        } else if (next) {
+          void hydrateSupabaseUser(next)
         }
       })
       return () => {
