@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { CompareFloatingDock, Footer, Navbar } from './components'
+import { TooltipProvider } from '@/components/ui/tooltip'
 import {
   AboutPage,
   AuthPage,
@@ -196,12 +197,12 @@ export default function App() {
   }
 
   return (
-    <>
+    <TooltipProvider delayDuration={250}>
       <Navbar onNavigate={go} active={section} signedIn={session} role={role} onLogout={() => { void supabase?.auth.signOut(); localStorage.removeItem('campusnet_session'); window.dispatchEvent(new Event('campusnet_auth_change')); setSession(false); setRole(null); go('home') }} />
       <main>{page}</main>
       <CompareFloatingDock go={go} />
       <Footer onNavigate={go} />
-    </>
+    </TooltipProvider>
   )
 }
 // @daily-sync

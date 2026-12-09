@@ -92,6 +92,7 @@ export type FlatmateProfile = {
 }
 
 import realListingsJson from './data/listings.json';
+import extraServicesJson from './data/services-extra.json';
 
 export const puneListings: PuneListing[] = realListingsJson as PuneListing[];
 
@@ -369,7 +370,7 @@ export const puneServices: Service[] = [
     description: "North Indian & Continental hygienic meals prepared especially for Symbiosis law, management and design students.",
     collegeName: "Symbiosis Law School",
     source: "Quikr / Justdial Verified",
-    image: '/services/shreyas-pune-thali.jpg'
+    image: '/services/tasty-homely-tiffins.jpg'
   },
   {
     id: "jd-student-laundromat-mit",
@@ -420,7 +421,7 @@ export const puneServices: Service[] = [
     description: "Quick turnaround laundry with computerized weight billing and student delivery to COEP hostel gates.",
     collegeName: "COEP Technological University",
     source: "Sulekha Verified",
-    image: '/services/laundromat.jpg'
+    image: '/services/speedwash-laundry.jpg'
   },
   {
     id: "im-campus-cleaners-mitaoe",
@@ -437,7 +438,7 @@ export const puneServices: Service[] = [
     description: "Affordable wash-and-fold service catering to students living in Alandi and Charholi hostels.",
     collegeName: "MIT Academy of Engineering",
     source: "IndiaMART / Justdial Verified",
-    image: '/services/laundry-care.jpg'
+    image: '/services/campus-cleaners.jpg'
   },
   {
     id: "jd-maharashtra-abhyasika-mit",
@@ -505,7 +506,7 @@ export const puneServices: Service[] = [
     description: "Quiet study environment with individual lights, charging sockets, and reference books for engineering students.",
     collegeName: "MIT Academy of Engineering",
     source: "Justdial Verified",
-    image: '/services/abhyasika-study-hall.jpg'
+    image: '/services/pradnya-study-hall.jpg'
   },
   {
     id: "jd-apollo-247-coep",
@@ -573,8 +574,9 @@ export const puneServices: Service[] = [
     description: "Trusted campus medical store stocking prescribed pharmaceuticals, protein supplements, and student healthcare kits.",
     collegeName: "MIT Academy of Engineering",
     source: "IndiaMART / Justdial Verified",
-    image: '/services/medical-chemist-store.jpg'
-  }
+    image: '/services/alandi-care-medical.jpg'
+  },
+  ...(extraServicesJson as Service[])
 ];
 
 export const puneColleges: College[] = [
@@ -771,7 +773,7 @@ export const puneColleges: College[] = [
     longitude: 73.88939,
     established: 2005,
     students: 600,
-    image: '/colleges/mit-acsc.jpg',
+    image: '/colleges/saint-dnyaneshwar-bed.png',
     website: 'https://mitalandicampus.edu.in'
   }
 ]

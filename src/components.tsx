@@ -1,10 +1,38 @@
 import { ReactNode, useEffect, useState } from 'react'
-import { ArrowRight, BadgeCheck, Building2, CheckCircle2, CheckSquare, ChevronRight, ExternalLink, Heart, LogOut, MapPin, Menu, Plus, Scale, Search, ShieldCheck, Square, Star, User, Wifi, X } from 'lucide-react'
+import { ArrowRight, BadgeCheck, Building2, CheckCircle2, CheckSquare, ChevronRight, Command as CommandIcon, ExternalLink, Heart, LogOut, MapPin, Menu, Plus, Scale, Search, ShieldCheck, Square, Star, User, Wifi, X } from 'lucide-react'
 import { isListingCompared, toggleComparedListing, getComparedListings, clearComparedListings } from './data'
-import { MapContainer, Marker, Popup, TileLayer, Tooltip } from 'react-leaflet'
+import { MapContainer, Marker, Popup, TileLayer, Tooltip as LeafletTooltip } from 'react-leaflet'
 import type { LatLngExpression } from 'leaflet'
-import { puneListings, type PuneListing } from './data-pune'
+import { puneListings } from './data-pune'
 import { getCustomMapIcon } from './modules/colleges'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from '@/components/ui/hover-card'
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
+import { QuickSearchCommand } from '@/components/quick-search-command'
 
 export type Listing = {
   id: string;
@@ -59,6 +87,7 @@ export const sampleListings: Listing[] = puneListings.map(p => ({
 
 export function Navbar({ onNavigate, active = 'home', signedIn = false, role, onLogout }: { onNavigate: (page: string) => void; active?: string; signedIn?: boolean; role?: 'student' | 'provider' | 'admin' | null; onLogout?: () => void }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [commandOpen, setCommandOpen] = useState(false)
   const [comparedCount, setComparedCount] = useState(() => {
     try {
       const raw = localStorage.getItem('campusnet_compared_listings')
@@ -86,59 +115,181 @@ export function Navbar({ onNavigate, active = 'home', signedIn = false, role, on
     onNavigate(page)
   }
 
+  const navItems = [
+    { key: 'search', label: 'Find a home' },
+    { key: 'compare', label: 'Compare', badge: comparedCount },
+    { key: 'flatmates', label: 'Flatmates' },
+    { key: 'services', label: 'Services' },
+    { key: 'expense-estimator', label: 'Expenses' },
+    { key: 'map', label: 'Map' },
+    { key: 'colleges', label: 'Colleges' },
+    { key: 'safety', label: 'Safety' },
+    { key: 'about', label: 'About' },
+  ]
+
   return (
-    <header className="site-nav">
-      <button className="wordmark" onClick={() => navTo('home')}>
-        <span className="wordmark-mark">CN</span>Campus<span>Nest</span>
-      </button>
+    <>
+      <QuickSearchCommand
+        open={commandOpen}
+        onOpenChange={setCommandOpen}
+        onNavigate={navTo}
+        listings={sampleListings}
+      />
 
-      <button
-        className="mobile-nav-toggle"
-        onClick={() => setMobileMenuOpen(v => !v)}
-        aria-label="Toggle navigation menu"
-      >
-        {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
-      </button>
-
-      <nav aria-label="Main navigation" className={mobileMenuOpen ? 'nav-open' : ''}>
-        <button className={active === 'search' ? 'nav-active' : ''} onClick={() => navTo('search')}>Find a home</button>
-        <button className={active === 'compare' ? 'nav-active nav-compare-btn' : 'nav-compare-btn'} onClick={() => navTo('compare')}>
-          Compare
-          {comparedCount > 0 && <span className="nav-compare-badge">{comparedCount}</span>}
+      <header className="site-nav">
+        <button className="wordmark" onClick={() => navTo('home')}>
+          <span className="wordmark-mark">CN</span>Campus<span>Nest</span>
         </button>
-        <button className={active === 'flatmates' ? 'nav-active' : ''} onClick={() => navTo('flatmates')}>Flatmates</button>
-        <button className={active === 'services' ? 'nav-active' : ''} onClick={() => navTo('services')}>Services</button>
-        <button className={active === 'expense-estimator' ? 'nav-active' : ''} onClick={() => navTo('expense-estimator')}>Expenses</button>
-        <button className={active === 'map' ? 'nav-active' : ''} onClick={() => navTo('map')}>Map</button>
-        <button className={active === 'colleges' ? 'nav-active' : ''} onClick={() => navTo('colleges')}>Colleges</button>
-        <button className={active === 'safety' ? 'nav-active' : ''} onClick={() => navTo('safety')}>Safety</button>
-        <button className={active === 'about' ? 'nav-active' : ''} onClick={() => navTo('about')}>About</button>
-      </nav>
 
-      {signedIn ? (
-        <div className="nav-account">
-          <button
-            className="nav-role-badge"
-            onClick={() => navTo(`${role ?? 'student'}-dashboard`)}
-            title={`Open ${role ? role.charAt(0).toUpperCase() + role.slice(1) : 'Student'} Workspace`}
-          >
-            <User size={13} />
-            <span style={{ textTransform: 'capitalize' }}>{role ?? 'Student'}</span>
-            <ChevronRight size={12} style={{ opacity: 0.6 }} />
-          </button>
-          <button
-            className="nav-logout-btn"
-            onClick={onLogout}
-            title="Log out of your account"
-          >
-            <LogOut size={13} />
-            <span>Log out</span>
-          </button>
+        <nav aria-label="Main navigation">
+          {navItems.map((item) => (
+            <button
+              key={item.key}
+              className={`${active === item.key ? 'nav-active' : ''} ${item.key === 'compare' ? 'nav-compare-btn' : ''}`.trim()}
+              onClick={() => navTo(item.key)}
+            >
+              {item.label}
+              {item.badge ? <span className="nav-compare-badge">{item.badge}</span> : null}
+            </button>
+          ))}
+        </nav>
+
+        <div className="flex shrink-0 items-center gap-2">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setCommandOpen(true)}
+                className="hidden h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border-slate-200 bg-slate-50/90 px-2.5 text-xs font-semibold text-[#0F2942] shadow-sm hover:border-slate-300 hover:bg-white sm:inline-flex"
+              >
+                <Search className="h-3.5 w-3.5 text-[#F97316]" />
+                <span className="hidden xl:inline">Quick jump</span>
+                <kbd className="inline-flex h-5 items-center gap-0.5 rounded border border-slate-200 bg-white px-1.5 font-mono text-[10px] font-semibold text-slate-500">
+                  <CommandIcon className="h-2.5 w-2.5" />K
+                </kbd>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Quick search campuses, localities & homes (Ctrl+K)</TooltipContent>
+          </Tooltip>
+
+          {signedIn ? (
+            <div className="nav-account">
+              <button
+                className="nav-role-badge"
+                onClick={() => navTo(`${role ?? 'student'}-dashboard`)}
+                title={`Open ${role ? role.charAt(0).toUpperCase() + role.slice(1) : 'Student'} Workspace`}
+              >
+                <User size={13} />
+                <span style={{ textTransform: 'capitalize' }}>{role ?? 'Student'}</span>
+                <ChevronRight size={12} style={{ opacity: 0.6 }} />
+              </button>
+              <button
+                className="nav-logout-btn"
+                onClick={onLogout}
+                title="Log out of your account"
+              >
+                <LogOut size={13} />
+                <span>Log out</span>
+              </button>
+            </div>
+          ) : (
+            <button className="nav-login" onClick={() => navTo('login')}>Sign in <ArrowRight size={15} /></button>
+          )}
+
+          <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+            <SheetTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                className="mobile-nav-toggle h-9 w-9 rounded-lg border-slate-200 bg-white text-[#0F2942]"
+                aria-label="Open navigation menu"
+              >
+                <Menu className="h-5 w-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-[300px] border-l border-slate-200 bg-white p-6">
+              <SheetHeader className="border-b border-slate-100 pb-4 text-left">
+                <SheetTitle className="flex items-center gap-2 font-heading text-lg font-extrabold text-[#0F2942]">
+                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#0F2942] text-xs font-extrabold text-white">CN</span>
+                  Campus<span className="text-[#F97316]">Nest</span>
+                </SheetTitle>
+              </SheetHeader>
+
+              <div className="mt-4 flex flex-col gap-1.5">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setMobileMenuOpen(false)
+                    setCommandOpen(true)
+                  }}
+                  className="mb-2 w-full justify-start gap-2 border-slate-200 bg-slate-50 text-slate-700"
+                >
+                  <Search className="h-4 w-4 text-[#F97316]" />
+                  <span>Quick search Pune...</span>
+                </Button>
+
+                {navItems.map((item) => (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => navTo(item.key)}
+                    className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm font-semibold transition-colors ${
+                      active === item.key
+                        ? 'bg-[#0F2942] text-white'
+                        : 'text-slate-700 hover:bg-slate-100 hover:text-[#0F2942]'
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    {item.badge ? (
+                      <Badge className="bg-[#F97316] text-white hover:bg-[#F97316]">{item.badge}</Badge>
+                    ) : null}
+                  </button>
+                ))}
+              </div>
+
+              <div className="mt-6 border-t border-slate-100 pt-4">
+                {signedIn ? (
+                  <div className="flex flex-col gap-2">
+                    <Button
+                      type="button"
+                      onClick={() => navTo(`${role ?? 'student'}-dashboard`)}
+                      className="w-full bg-[#0F2942] text-white hover:bg-[#1E3A5F]"
+                    >
+                      <User className="h-4 w-4" />
+                      <span className="capitalize">{role ?? 'Student'} Workspace</span>
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => {
+                        setMobileMenuOpen(false)
+                        onLogout?.()
+                      }}
+                      className="w-full border-red-200 text-red-600 hover:bg-red-50"
+                    >
+                      <LogOut className="h-4 w-4" />
+                      Log out
+                    </Button>
+                  </div>
+                ) : (
+                  <Button
+                    type="button"
+                    onClick={() => navTo('login')}
+                    className="w-full bg-[#F97316] font-bold text-white hover:bg-[#EA580C]"
+                  >
+                    Sign in <ArrowRight className="h-4 w-4" />
+                  </Button>
+                )}
+              </div>
+            </SheetContent>
+          </Sheet>
         </div>
-      ) : (
-        <button className="nav-login" onClick={() => navTo('login')}>Sign in <ArrowRight size={15} /></button>
-      )}
-    </header>
+      </header>
+    </>
   )
 }
 export function Footer({ onNavigate }: { onNavigate: (page: string) => void }) {
@@ -329,9 +480,39 @@ export function ListingCard({
                 {listing.title}
               </h3>
               {hasReal ? (
-                <span className="verified-real-shield-badge">
-                  <ShieldCheck size={13} /> Verified Real Photos
-                </span>
+                <HoverCard openDelay={180} closeDelay={100}>
+                  <HoverCardTrigger asChild>
+                    <button
+                      type="button"
+                      onClick={(e) => e.stopPropagation()}
+                      className="verified-real-shield-badge cursor-help border-0"
+                    >
+                      <ShieldCheck size={13} /> Verified Real Photos
+                    </button>
+                  </HoverCardTrigger>
+                  <HoverCardContent align="start" className="w-72 border-emerald-200 bg-white p-3.5 shadow-xl">
+                    <div className="flex items-start gap-2.5">
+                      <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+                        <ShieldCheck size={15} />
+                      </div>
+                      <div className="space-y-1">
+                        <h4 className="font-heading text-xs font-bold text-[#0F2942]">
+                          Parent & Student Safety Verified
+                        </h4>
+                        <p className="text-[11px] leading-relaxed text-slate-600">
+                          Actual property photographs matched with {listing.source || 'Google Maps'} coordinates in {listing.locality}. Zero brokerage fees.
+                        </p>
+                        {listing.rating ? (
+                          <div className="flex items-center gap-1.5 pt-1 text-[11px] font-semibold text-emerald-700">
+                            <Star size={11} className="fill-amber-400 text-amber-400" />
+                            <span>{listing.rating} rating</span>
+                            {listing.userRatingCount ? <span className="text-slate-400">({listing.userRatingCount} reviews)</span> : null}
+                          </div>
+                        ) : null}
+                      </div>
+                    </div>
+                  </HoverCardContent>
+                </HoverCard>
               ) : (
                 <span className="verified-badge-subtle">
                   <BadgeCheck size={13} /> Verified Place
@@ -339,15 +520,19 @@ export function ListingCard({
               )}
             </div>
 
-            <button
-              type="button"
-              className={`card-wishlist-icon-btn ${saved ? 'saved' : ''}`}
-              onClick={onSave}
-              aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
-              title={saved ? 'In Wishlist' : 'Add to Wishlist'}
-            >
-              <Heart size={18} fill={saved ? '#ef4444' : 'none'} color={saved ? '#ef4444' : '#94a3b8'} />
-            </button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  className={`card-wishlist-icon-btn ${saved ? 'saved' : ''}`}
+                  onClick={onSave}
+                  aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
+                >
+                  <Heart size={18} fill={saved ? '#ef4444' : 'none'} color={saved ? '#ef4444' : '#94a3b8'} />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>{saved ? 'Saved in wishlist' : 'Save to wishlist'}</TooltipContent>
+            </Tooltip>
           </div>
 
           {/* Tier 2: Middle Row (Locality + Near College Chip + Inline Dot-Separated Specs) */}
@@ -1047,9 +1232,9 @@ export function MapView({ listings, onOpen }: { listings: Listing[]; onOpen?: (l
             position={[listing.latitude as number, listing.longitude as number]}
             icon={getCustomMapIcon(listing.category)}
           >
-            <Tooltip direction="top" offset={[0, -22]}>
+            <LeafletTooltip direction="top" offset={[0, -22]}>
               {listing.title}
-            </Tooltip>
+            </LeafletTooltip>
             <Popup>
               <div className="map-popup">
                 <strong>{listing.title}</strong>
@@ -1076,10 +1261,147 @@ export function MapView({ listings, onOpen }: { listings: Listing[]; onOpen?: (l
     </div>
   )
 }
-export function EnquiryModal({ listing, onClose, onSend }: { listing: Listing; onClose: () => void; onSend?: (message: string) => Promise<void> }) { const [message, setMessage] = useState(`Hi, I’m interested in ${listing.title}. Is it still available?`); const [busy, setBusy] = useState(false); const [error, setError] = useState(''); return <div className="component-overlay"><div className="component-modal" role="dialog" aria-modal="true" aria-labelledby="enquiry-title"><button className="modal-x" onClick={onClose} aria-label="Close"><X size={18} /></button><p className="eyebrow">SAFE ENQUIRY</p><h2 id="enquiry-title">Ask about {listing.title}</h2><p>Your message will be shared only with this verified provider.</p><textarea aria-label="Enquiry message" value={message} onChange={(event) => setMessage(event.target.value)} />{error && <p className="form-error">{error}</p>}<button className="solid-button" disabled={busy} onClick={async () => { setBusy(true); try { await onSend?.(message); onClose() } catch (caught) { setError(caught instanceof Error ? caught.message : 'Could not send enquiry.') } finally { setBusy(false) } }}>{busy ? 'Sending...' : 'Send enquiry'} <ArrowRight size={16} /></button></div></div> }
-export function ReportListingModal({ onClose, onSubmit }: { onClose: () => void; onSubmit?: (reason: string, description: string) => Promise<void> }) { const [reason, setReason] = useState('outdated vacancy'); const [description, setDescription] = useState(''); const [error, setError] = useState(''); return <div className="component-overlay"><div className="component-modal" role="dialog" aria-modal="true"><button className="modal-x" onClick={onClose} aria-label="Close"><X size={18} /></button><p className="eyebrow">HELP KEEP CAMPUSNEST ACCURATE</p><h2>Report this listing</h2><select aria-label="Report reason" value={reason} onChange={(event) => setReason(event.target.value)}><option value="fake listing">Fake listing</option><option value="outdated vacancy">Outdated vacancy</option><option value="incorrect price">Incorrect price</option><option value="unsafe property">Unsafe property</option><option value="inappropriate content">Inappropriate content</option></select><textarea aria-label="Report details" value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Tell us what needs attention" />{error && <p className="form-error">{error}</p>}<button className="solid-button" onClick={async () => { try { await onSubmit?.(reason, description); onClose() } catch (caught) { setError(caught instanceof Error ? caught.message : 'Could not submit report.') } }}>Submit report</button></div></div> }
+export function EnquiryModal({ listing, onClose, onSend }: { listing: Listing; onClose: () => void; onSend?: (message: string) => Promise<void> }) {
+  const [message, setMessage] = useState(`Hi, I’m interested in ${listing.title}. Is it still available?`)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  return (
+    <Dialog open={true} onOpenChange={(open) => { if (!open) onClose() }}>
+      <DialogContent className="border-slate-200 bg-white p-6 sm:max-w-[460px]">
+        <DialogHeader>
+          <p className="eyebrow m-0">SAFE ENQUIRY</p>
+          <DialogTitle id="enquiry-title" className="font-heading text-xl font-extrabold text-[#0F2942]">
+            Ask about {listing.title}
+          </DialogTitle>
+          <DialogDescription className="text-xs leading-relaxed text-slate-600">
+            Your message is shared directly with this verified Pune provider. No spam or broker calls.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-3 py-1">
+          <textarea
+            aria-label="Enquiry message"
+            value={message}
+            onChange={(event) => setMessage(event.target.value)}
+            rows={4}
+            className="w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-sm text-[#0F2942] outline-none transition focus:border-[#F97316] focus:bg-white focus:ring-2 focus:ring-[#F97316]/20"
+          />
+          {error && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">{error}</p>}
+        </div>
+
+        <DialogFooter className="gap-2 sm:justify-end">
+          <Button type="button" variant="outline" onClick={onClose} className="border-slate-200 text-slate-700">
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            disabled={busy}
+            className="bg-[#F97316] font-bold text-white shadow-sm hover:bg-[#EA580C]"
+            onClick={async () => {
+              setBusy(true)
+              try {
+                await onSend?.(message)
+                onClose()
+              } catch (caught) {
+                setError(caught instanceof Error ? caught.message : 'Could not send enquiry.')
+              } finally {
+                setBusy(false)
+              }
+            }}
+          >
+            {busy ? 'Sending...' : 'Send safe enquiry'} <ArrowRight className="h-4 w-4" />
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+export function ReportListingModal({ onClose, onSubmit }: { onClose: () => void; onSubmit?: (reason: string, description: string) => Promise<void> }) {
+  const [reason, setReason] = useState('outdated vacancy')
+  const [description, setDescription] = useState('')
+  const [error, setError] = useState('')
+
+  return (
+    <Dialog open={true} onOpenChange={(open) => { if (!open) onClose() }}>
+      <DialogContent className="border-slate-200 bg-white p-6 sm:max-w-[460px]">
+        <DialogHeader>
+          <p className="eyebrow m-0">HELP KEEP CAMPUSNEST ACCURATE</p>
+          <DialogTitle className="font-heading text-xl font-extrabold text-[#0F2942]">
+            Report this listing
+          </DialogTitle>
+          <DialogDescription className="text-xs text-slate-600">
+            Let our moderation team know if pricing, availability, or safety details need review.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-3 py-1">
+          <select
+            aria-label="Report reason"
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-[#0F2942] outline-none focus:border-[#F97316]"
+          >
+            <option value="fake listing">Fake listing</option>
+            <option value="outdated vacancy">Outdated vacancy</option>
+            <option value="incorrect price">Incorrect price</option>
+            <option value="unsafe property">Unsafe property</option>
+            <option value="inappropriate content">Inappropriate content</option>
+          </select>
+          <textarea
+            aria-label="Report details"
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+            rows={4}
+            placeholder="Tell us what needs attention"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-sm text-[#0F2942] outline-none transition focus:border-[#F97316] focus:bg-white focus:ring-2 focus:ring-[#F97316]/20"
+          />
+          {error && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">{error}</p>}
+        </div>
+
+        <DialogFooter className="gap-2 sm:justify-end">
+          <Button type="button" variant="outline" onClick={onClose} className="border-slate-200 text-slate-700">
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            className="bg-[#0F2942] font-bold text-white hover:bg-[#1E3A5F]"
+            onClick={async () => {
+              try {
+                await onSubmit?.(reason, description)
+                onClose()
+              } catch (caught) {
+                setError(caught instanceof Error ? caught.message : 'Could not submit report.')
+              }
+            }}
+          >
+            Submit report
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
 export function EmptyState({ title, text }: { title: string; text: string }) { return <div className="empty-state"><ShieldCheck size={30} /><h3>{title}</h3><p>{text}</p></div> }
 export function LoadingState() { return <div className="loading-state"><span /><span /><span /> Loading your CampusNest data...</div> }
 export function ErrorState({ text = 'Something went wrong loading this page.' }: { text?: string }) { return <div className="error-state"><X size={22} /><p>{text}</p><button className="text-action">Try again</button></div> }
-export function ConfirmDialog({ title, children, onClose }: { title: string; children: ReactNode; onClose: () => void }) { return <div className="component-overlay"><div className="component-modal"><h2>{title}</h2><p>{children}</p><div className="dialog-actions"><button className="outline-button" onClick={onClose}>Cancel</button><button className="solid-button" onClick={onClose}>Confirm</button></div></div></div> }
+
+export function ConfirmDialog({ title, children, onClose }: { title: string; children: ReactNode; onClose: () => void }) {
+  return (
+    <Dialog open={true} onOpenChange={(open) => { if (!open) onClose() }}>
+      <DialogContent className="border-slate-200 bg-white p-6 sm:max-w-[420px]">
+        <DialogHeader>
+          <DialogTitle className="font-heading text-lg font-extrabold text-[#0F2942]">{title}</DialogTitle>
+          <DialogDescription className="text-sm text-slate-600">{children}</DialogDescription>
+        </DialogHeader>
+        <DialogFooter className="gap-2">
+          <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
+          <Button type="button" className="bg-[#F97316] text-white hover:bg-[#EA580C]" onClick={onClose}>Confirm</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
 export function RoleBanner({ role }: { role: 'student' | 'provider' | 'admin' }) { return <div className="role-banner"><CheckCircle2 size={18} /><span>Signed-in {role} workspace</span><small>Permissions are enforced by Supabase Row Level Security.</small></div> }

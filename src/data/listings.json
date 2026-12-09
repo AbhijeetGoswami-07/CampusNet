@@ -881,9 +881,11 @@
     "total": 12,
     "roomType": "Twin Sharing",
     "genderPreference": "Any",
-    "hasRealPhotos": false,
-    "images": [],
-    "image": "",
+    "hasRealPhotos": true,
+    "images": [
+      "/images/listings/ChIJSX7hK0DBwjsRIIpm5TaRCvs_0.jpg"
+    ],
+    "image": "/images/listings/ChIJSX7hK0DBwjsRIIpm5TaRCvs_0.jpg",
     "mapsUrl": "https://maps.google.com/?cid=18089430518249982496&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
     "phoneNumber": "086967 67444",
     "address": "Plot no 9, Lane 4C, Sanjay Park Main Rd, Survey Number 235, Viman Nagar, Pune, Maharashtra 411032, India",

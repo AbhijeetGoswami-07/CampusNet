@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react'
 import {
   MapPin, Users, ExternalLink, Building2, BookOpen, ArrowRight, Star, Utensils,
   Phone, Clock, GraduationCap, Home, Shirt, HeartPulse, Store, ArrowDown,
-  ArrowUpRight, Sparkles, Compass, Scissors, ShoppingBag, Calculator, UserCheck
+  ArrowUpRight, Sparkles, Scissors, ShoppingBag, Calculator, UserCheck
 } from 'lucide-react'
 import { MapContainer, Marker, Popup, TileLayer, Circle, Tooltip, useMap } from 'react-leaflet'
 import type { LatLngExpression } from 'leaflet'
@@ -64,6 +64,228 @@ export const getCustomMapIcon = (type: string) => {
   })
 }
 
+function calcDistanceKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const dLat = (lat2 - lat1) * 111.32
+  const dLon = (lon2 - lon1) * 111.32 * Math.cos(lat1 * (Math.PI / 180))
+  return Math.sqrt(dLat * dLat + dLon * dLon)
+}
+
+type AdaptiveRadiusResult<T> = {
+  items: Array<T & { calcDist: number }>;
+  radiusKm: number;
+  expandedTo3Km: boolean;
+  usedNearestFallback: boolean;
+}
+
+function getNearbyWithAdaptiveRadius<T extends { latitude: number; longitude: number }>(
+  pool: T[],
+  college: College | null,
+  minOptions = 4,
+  baseRadiusKm = 2.0,
+  expandedRadiusKm = 3.0
+): AdaptiveRadiusResult<T> {
+  if (!college) {
+    return { items: [], radiusKm: baseRadiusKm, expandedTo3Km: false, usedNearestFallback: false }
+  }
+  const sorted = pool
+    .map(item => ({ ...item, calcDist: calcDistanceKm(college.latitude, college.longitude, item.latitude, item.longitude) }))
+    .sort((a, b) => a.calcDist - b.calcDist)
+
+  const within2Km = sorted.filter(item => item.calcDist <= baseRadiusKm)
+  if (within2Km.length >= minOptions) {
+    return { items: within2Km, radiusKm: baseRadiusKm, expandedTo3Km: false, usedNearestFallback: false }
+  }
+
+  const within3Km = sorted.filter(item => item.calcDist <= expandedRadiusKm)
+  if (within3Km.length >= minOptions) {
+    return { items: within3Km, radiusKm: expandedRadiusKm, expandedTo3Km: true, usedNearestFallback: false }
+  }
+
+  // Fallback for outer campuses (e.g. Lavale / Charholi): always guarantee at least 4 nearest options
+  const nearest = sorted.slice(0, Math.min(minOptions, sorted.length))
+  return {
+    items: nearest,
+    radiusKm: expandedRadiusKm,
+    expandedTo3Km: true,
+    usedNearestFallback: nearest.length > within3Km.length
+  }
+}
+
+function formatRadiusLabel(res: AdaptiveRadiusResult<unknown>, shortName: string): string {
+  if (res.usedNearestFallback) {
+    return `nearest ${res.items.length} options around ${shortName} (expanded past 3 km)`
+  }
+  if (res.expandedTo3Km) {
+    return `within 3 km of ${shortName} (expanded from 2 km)`
+  }
+  return `within 2 km of ${shortName}`
+}
+
+function ServiceThumbnail({ image, name, category }: { image?: string; name: string; category: string }) {
+  const [failed, setFailed] = useState(false)
+  const hasImg = Boolean(image && image.trim().length > 0 && !failed)
+  if (hasImg) {
+    return (
+      <img
+        src={image}
+        alt={name}
+        style={{ width: 68, height: 68, borderRadius: 8, objectFit: 'cover', flexShrink: 0 }}
+        loading="lazy"
+        onError={() => setFailed(true)}
+      />
+    )
+  }
+  const emoji = category === 'mess' ? '🍽️' : category === 'laundry' ? '👕' : category === 'medical' ? '🏥' : category === 'grocery' ? '🛒' : '📚'
+  return (
+    <div
+      style={{
+        width: 68,
+        height: 68,
+        borderRadius: 8,
+        background: '#f8fafc',
+        border: '1px solid #e2e8f0',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        fontSize: 24,
+        flexShrink: 0
+      }}
+      aria-label={name}
+    >
+      {emoji}
+    </div>
+  )
+}
+
+type ServiceWithDist = {
+  id: string;
+  name: string;
+  category: string;
+  address: string;
+  timing: string;
+  phone: string;
+  rating: number;
+  priceRange: string;
+  description?: string;
+  source?: string;
+  image?: string;
+  calcDist: number;
+}
+
+function NearbyServiceCard({ service }: { service: ServiceWithDist }) {
+  const isMedical = service.category === 'medical'
+  const isMart = service.category === 'grocery'
+  const isMess = service.category === 'mess'
+  const isDMart = service.name.toLowerCase().includes('dmart')
+  const isJioMart = service.name.toLowerCase().includes('jiomart') || service.name.toLowerCase().includes('smart')
+  const is24h = service.timing.toLowerCase().includes('24')
+
+  return (
+    <div
+      className="nearby-service-row"
+      style={{ flexDirection: 'column', alignItems: 'stretch', gap: 12, marginBottom: 0, justifyContent: 'space-between' }}
+    >
+      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14, minWidth: 0 }}>
+        <ServiceThumbnail image={service.image} name={service.name} category={service.category} />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+            <strong style={{ margin: 0 }}>{service.name}</strong>
+            {isMart && (
+              <span
+                style={{
+                  fontSize: 10,
+                  padding: '2px 6px',
+                  borderRadius: 4,
+                  fontWeight: 700,
+                  background: isDMart ? '#dcfce7' : '#dbeafe',
+                  color: isDMart ? '#15803d' : '#1d4ed8'
+                }}
+              >
+                {isDMart ? 'DMart' : isJioMart ? 'JioMart' : 'Store'}
+              </span>
+            )}
+          </div>
+
+          <div style={{ display: 'flex', gap: '6px 8px', alignItems: 'center', margin: '6px 0', flexWrap: 'wrap' }}>
+            <span className="nearby-badge nearby-badge-dist">
+              <MapPin size={11} /> {service.calcDist.toFixed(1)} km from campus
+            </span>
+            {isMedical ? (
+              <span style={{ fontSize: 11, color: is24h ? '#dc2626' : '#0f2942', fontWeight: 700, whiteSpace: 'nowrap' }}>
+                {is24h ? '24/7 Open' : 'Verified Pharmacy'}
+              </span>
+            ) : (
+              <span style={{ fontSize: 12.5, color: 'var(--ink)', fontWeight: 600, whiteSpace: 'nowrap' }}>
+                {service.priceRange}
+              </span>
+            )}
+            {isMess && (
+              <span style={{ fontSize: 12, color: 'var(--muted)', whiteSpace: 'nowrap' }}>
+                <Star size={11} fill="#e67555" color="#e67555" style={{ display: 'inline' }} /> {service.rating}
+              </span>
+            )}
+          </div>
+
+          <p style={{ fontSize: 12, color: 'var(--muted)', margin: 0 }}>
+            <Clock size={11} style={{ display: 'inline', marginRight: 4 }} />
+            {service.timing} · {service.address}
+          </p>
+        </div>
+      </div>
+
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 10,
+          paddingTop: 10,
+          borderTop: '1px solid #f1f5f9',
+          flexWrap: 'wrap'
+        }}
+      >
+        <div>
+          {service.source && (
+            <span style={{ fontSize: 10.5, background: '#f0fdf4', color: '#16a34a', border: '1px solid #bbf7d0', padding: '2px 7px', borderRadius: 6, fontWeight: 600, whiteSpace: 'nowrap' }}>
+              ✓ {service.source}
+            </span>
+          )}
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+          <a
+            href={`tel:${service.phone}`}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 5,
+              fontSize: 12,
+              fontWeight: 700,
+              padding: '6px 12px',
+              borderRadius: 8,
+              textDecoration: 'none',
+              whiteSpace: 'nowrap',
+              background: isMedical ? '#ef4444' : '#ffffff',
+              color: isMedical ? '#ffffff' : '#0f2942',
+              border: isMedical ? '1px solid #ef4444' : '1px solid #e2e8f0'
+            }}
+          >
+            <Phone size={12} /> {isMedical ? 'Emergency' : 'Call'}
+          </a>
+          <a
+            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${service.name}, ${service.address}, Pune`)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-action"
+            style={{ fontSize: 12, whiteSpace: 'nowrap' }}
+          >
+            Maps ↗
+          </a>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function MapFlyController({ center, zoom }: { center: LatLngExpression; zoom: number }) {
   const map = useMap()
   useEffect(() => {
@@ -117,7 +339,7 @@ function CollegeCard({
               onSelect(college)
             }}
           >
-            <Building2 size={13} /> View 2 km Radius & Places <ArrowRight size={13} />
+            <Building2 size={13} /> View 2–3 km Places <ArrowRight size={13} />
           </button>
           <a
             href={gmapUrl}
@@ -142,12 +364,6 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
   const [activeTab, setActiveTab] = useState<'hostels' | 'messes' | 'laundry' | 'medical' | 'marts' | 'other_options'>('hostels')
   const [mapEngine, setMapEngine] = useState<'google' | 'leaflet'>('google')
 
-  const calcDistance = (lat1: number, lon1: number, lat2: number, lon2: number) => {
-    const dLat = (lat2 - lat1) * 111.32
-    const dLon = (lon2 - lon1) * 111.32 * Math.cos(lat1 * (Math.PI / 180))
-    return Math.sqrt(dLat * dLat + dLon * dLon)
-  }
-
   const handleSelectCollege = (c: College) => {
     setSelected(c)
     setTimeout(() => {
@@ -158,32 +374,75 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
     }, 60)
   }
 
-  // Filter within 2.0 km radius zone around selected campus
-  const nearbyListings = selected
-    ? puneListings
-        .map(l => ({ ...l, calcDist: calcDistance(selected.latitude, selected.longitude, l.latitude, l.longitude) }))
-        .filter(l => l.calcDist <= 2.2)
-        .sort((a, b) => a.calcDist - b.calcDist)
-    : []
+  // Separate housing accommodations from Mess/Laundry entries in puneListings so Hostels & PGs map only shows housing
+  const housingPool = puneListings.filter(l => l.category === 'Hostel' || l.category === 'PG' || l.category === 'Flat')
+  const extraMessFromListings = puneListings
+    .filter(l => l.category === 'Mess')
+    .map(l => ({
+      id: l.id,
+      name: l.title,
+      category: 'mess' as const,
+      address: l.address || `${l.locality}, Pune`,
+      locality: l.locality,
+      timing: '7:30 AM - 10:00 PM',
+      phone: l.phoneNumber || '+91 20 2550 0100',
+      rating: l.rating || 4.5,
+      latitude: l.latitude,
+      longitude: l.longitude,
+      priceRange: `₹${l.price.toLocaleString('en-IN')}/mo`,
+      description: `Student mess in ${l.locality}, Pune`,
+      collegeName: l.collegeName,
+      source: l.source || 'Google Maps Verified',
+      image: l.image || ''
+    }))
+  const extraLaundryFromListings = puneListings
+    .filter(l => l.category === 'Laundry')
+    .map(l => ({
+      id: l.id,
+      name: l.title,
+      category: 'laundry' as const,
+      address: l.address || `${l.locality}, Pune`,
+      locality: l.locality,
+      timing: '8:30 AM - 9:30 PM',
+      phone: l.phoneNumber || '+91 20 2550 0100',
+      rating: l.rating || 4.5,
+      latitude: l.latitude,
+      longitude: l.longitude,
+      priceRange: '₹40–60/kg',
+      description: `Laundry service in ${l.locality}, Pune`,
+      collegeName: l.collegeName,
+      source: l.source || 'Google Maps Verified',
+      image: l.image || ''
+    }))
 
-  const nearbyServices = selected
-    ? puneServices
-        .map(s => ({ ...s, calcDist: calcDistance(selected.latitude, selected.longitude, s.latitude, s.longitude) }))
-        .filter(s => s.calcDist <= 2.2)
-        .sort((a, b) => a.calcDist - b.calcDist)
-    : []
+  const messPool = [...puneServices.filter(s => s.category === 'mess'), ...extraMessFromListings]
+  const laundryPool = [...puneServices.filter(s => s.category === 'laundry'), ...extraLaundryFromListings]
 
-  const nearbyMesses = nearbyServices.filter(s => s.category === 'mess')
-  const nearbyLaundry = nearbyServices.filter(s => s.category === 'laundry')
-  const nearbyMedical = nearbyServices.filter(s => s.category === 'medical')
-  const nearbyMarts = selected
-    ? puneServices
-        .filter(s => s.category === 'grocery')
-        .map(s => ({ ...s, calcDist: calcDistance(selected.latitude, selected.longitude, s.latitude, s.longitude) }))
-        .filter(s => s.calcDist <= 6.5)
-        .sort((a, b) => a.calcDist - b.calcDist)
-    : []
-  const nearbyStores = nearbyServices.filter(s => s.category === 'grocery' || s.category === 'salon')
+  // Adaptive radius: check 2.0 km first; if fewer than 4 options, expand to 3.0 km (and nearest 4 fallback if needed)
+  const hostelsResult = getNearbyWithAdaptiveRadius(housingPool, selected, 4, 2.0, 3.0)
+  const messesResult = getNearbyWithAdaptiveRadius(messPool, selected, 4, 2.0, 3.0)
+  const laundryResult = getNearbyWithAdaptiveRadius(laundryPool, selected, 4, 2.0, 3.0)
+  const medicalResult = getNearbyWithAdaptiveRadius(puneServices.filter(s => s.category === 'medical'), selected, 4, 2.0, 3.0)
+  const martsResult = getNearbyWithAdaptiveRadius(puneServices.filter(s => s.category === 'grocery'), selected, 4, 2.0, 3.0)
+
+  const nearbyListings = hostelsResult.items
+  const nearbyMesses = messesResult.items
+  const nearbyLaundry = laundryResult.items
+  const nearbyMedical = medicalResult.items
+  const nearbyMarts = martsResult.items
+
+  const activeRadiusKm =
+    activeTab === 'hostels'
+      ? hostelsResult.radiusKm
+      : activeTab === 'messes'
+      ? messesResult.radiusKm
+      : activeTab === 'laundry'
+      ? laundryResult.radiusKm
+      : activeTab === 'medical'
+      ? medicalResult.radiusKm
+      : activeTab === 'marts'
+      ? martsResult.radiusKm
+      : Math.max(hostelsResult.radiusKm, messesResult.radiusKm, laundryResult.radiusKm, medicalResult.radiusKm)
 
   const googleMarkers: GoogleMapMarker[] = selected
     ? [
@@ -298,10 +557,10 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
     <section className="page-section">
       <div className="page-heading">
         <div>
-          <p className="eyebrow">MODULE 6 · COLLEGE & 2 KM PROXIMITY ZONE</p>
+          <p className="eyebrow">MODULE 6 · COLLEGE & 2–3 KM PROXIMITY ZONE</p>
           <h1>Pune University & College Hubs</h1>
           <p>
-            Explore verified student accommodations, messes, and daily services located within a <strong>2.0 km radius</strong> of premier Pune colleges.
+            Explore verified student accommodations, messes, and daily services within <strong>2.0 km</strong> — automatically expanding to <strong>3.0 km</strong> whenever fewer than 4 options exist so every campus shows at least 4 choices per service.
           </p>
         </div>
         {selected && (
@@ -342,7 +601,7 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
           <div id="college-map-section" className="colleges-nearby-panel" style={{ scrollMarginTop: 85 }}>
             <div className="nearby-header">
               <div>
-                <p className="eyebrow">ACTIVE CAMPUS FOCUS · 2.0 KM RADIUS</p>
+                <p className="eyebrow">ACTIVE CAMPUS FOCUS · {activeRadiusKm.toFixed(1)} KM RADIUS (MIN 4 OPTIONS PER SERVICE)</p>
                 <h2 style={{ fontSize: 24, margin: '2px 0 6px' }}>{selected.name} ({selected.shortName})</h2>
                 <p style={{ color: 'var(--muted)', fontSize: 13, margin: 0, display: 'flex', alignItems: 'center', gap: 6 }}>
                   <MapPin size={14} color="var(--coral)" /> {selected.area}, Pune · {selected.type} · Est. {selected.established}
@@ -360,79 +619,79 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
               </button>
             </div>
 
-            {/* Filter Tabs by Option - One Category at a time, not all at once */}
-            <div className="view-toggle" role="group" style={{ marginBottom: 14 }}>
-              <button
-                className={activeTab === 'hostels' ? 'selected' : ''}
-                onClick={() => setActiveTab('hostels')}
-              >
-                <Home size={14} style={{ display: 'inline', verticalAlign: '-2px', marginRight: 5 }} />
-                Hostels & PGs ({nearbyListings.length})
-              </button>
-              <button
-                className={activeTab === 'messes' ? 'selected' : ''}
-                onClick={() => setActiveTab('messes')}
-              >
-                <Utensils size={14} style={{ display: 'inline', verticalAlign: '-2px', marginRight: 5 }} />
-                Student Messes ({nearbyMesses.length})
-              </button>
-              <button
-                className={activeTab === 'laundry' ? 'selected' : ''}
-                onClick={() => setActiveTab('laundry')}
-              >
-                <Shirt size={14} style={{ display: 'inline', verticalAlign: '-2px', marginRight: 5 }} />
-                Laundry & Cleaners ({nearbyLaundry.length})
-              </button>
-              <button
-                className={activeTab === 'medical' ? 'selected' : ''}
-                onClick={() => setActiveTab('medical')}
-              >
-                <HeartPulse size={14} style={{ display: 'inline', verticalAlign: '-2px', marginRight: 5 }} />
-                Medical & Clinics ({nearbyMedical.length})
-              </button>
-              <button
-                className={activeTab === 'other_options' ? 'selected' : ''}
-                onClick={() => setActiveTab('other_options')}
-              >
-                <Compass size={14} style={{ display: 'inline', verticalAlign: '-2px', marginRight: 5 }} />
-                See Other Options (Hostels, Messes & More)
-              </button>
-            </div>
-
-            {/* Visual Icon Legend */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 10 }}>
+            {/* Interactive Category & Map Pin Legend (click any chip to filter map pins & list below) */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 10 }}>
               <div className="college-map-legend" style={{ margin: 0 }}>
-              <span className="legend-chip legend-college">
-                <span className="legend-icon-badge badge-college">
-                  <GraduationCap size={13} color="#ffffff" />
+                <span className="legend-chip legend-college">
+                  <span className="legend-icon-badge badge-college">
+                    <GraduationCap size={13} color="#ffffff" />
+                  </span>
+                  <strong>Campus</strong>
                 </span>
-                <strong>College Campus</strong>
-              </span>
-              <span className="legend-chip legend-hostel">
-                <span className="legend-icon-badge badge-hostel">
-                  <Home size={13} color="#ffffff" />
-                </span>
-                <strong>Hostel / PG ({nearbyListings.length})</strong>
-              </span>
-              <span className="legend-chip legend-mess">
-                <span className="legend-icon-badge badge-mess">
-                  <Utensils size={13} color="#ffffff" />
-                </span>
-                <strong>Mess & Tiffin ({nearbyMesses.length})</strong>
-              </span>
-              <span className="legend-chip legend-laundry">
-                <span className="legend-icon-badge badge-laundry">
-                  <Shirt size={13} color="#ffffff" />
-                </span>
-                <strong>Laundry</strong>
-              </span>
-              <span className="legend-chip legend-medical">
-                <span className="legend-icon-badge badge-medical">
-                  <HeartPulse size={13} color="#ffffff" />
-                </span>
-                <strong>Medical / 24h</strong>
-              </span>
-            </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('hostels')}
+                  className={`legend-chip legend-hostel ${activeTab === 'hostels' ? 'legend-active-hostel' : ''}`}
+                  title="Show Hostel & PG pins on map"
+                >
+                  <span className="legend-icon-badge badge-hostel">
+                    <Home size={13} color="#ffffff" />
+                  </span>
+                  <strong>Hostel / PG ({nearbyListings.length})</strong>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('messes')}
+                  className={`legend-chip legend-mess ${activeTab === 'messes' ? 'legend-active-mess' : ''}`}
+                  title="Show all Mess & Tiffin pins on map"
+                >
+                  <span className="legend-icon-badge badge-mess">
+                    <Utensils size={13} color="#ffffff" />
+                  </span>
+                  <strong>Mess & Tiffin ({nearbyMesses.length})</strong>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('laundry')}
+                  className={`legend-chip legend-laundry ${activeTab === 'laundry' ? 'legend-active-laundry' : ''}`}
+                  title="Show all Laundry pins on map"
+                >
+                  <span className="legend-icon-badge badge-laundry">
+                    <Shirt size={13} color="#ffffff" />
+                  </span>
+                  <strong>Laundry ({nearbyLaundry.length})</strong>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('medical')}
+                  className={`legend-chip legend-medical ${activeTab === 'medical' ? 'legend-active-medical' : ''}`}
+                  title="Show all Medical pins on map"
+                >
+                  <span className="legend-icon-badge badge-medical">
+                    <HeartPulse size={13} color="#ffffff" />
+                  </span>
+                  <strong>Medical / 24h ({nearbyMedical.length})</strong>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('marts')}
+                  className={`legend-chip legend-grocery ${activeTab === 'marts' ? 'legend-active-grocery' : ''}`}
+                  title="Show all Mart & Grocery pins on map"
+                >
+                  <span className="legend-icon-badge badge-grocery">
+                    <ShoppingBag size={13} color="#ffffff" />
+                  </span>
+                  <strong>Marts ({nearbyMarts.length})</strong>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('other_options')}
+                  className={`legend-chip legend-all ${activeTab === 'other_options' ? 'legend-active-all' : ''}`}
+                  title="Show all category pins together on the map"
+                >
+                  <strong>All Pins</strong>
+                </button>
+              </div>
 
             <div className="map-engine-switcher">
               <button
@@ -461,9 +720,9 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                   zoom={14}
                   circle={{
                     center: { lat: selected.latitude, lng: selected.longitude },
-                    radius: 2000,
-                    strokeColor: '#4f46e5',
-                    fillColor: '#6366f1'
+                    radius: activeRadiusKm * 1000,
+                    strokeColor: activeRadiusKm > 2 ? '#f97316' : '#4f46e5',
+                    fillColor: activeRadiusKm > 2 ? '#fb923c' : '#6366f1'
                   }}
                   markers={googleMarkers}
                   className="leaflet-map"
@@ -500,13 +759,13 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                   </Popup>
                 </Marker>
 
-                {/* 2.0 km Proximity Zone Circle Indicator */}
+                {/* Proximity Zone Circle Indicator (2.0 km default, expands to 3.0 km if < 4 options) */}
                 <Circle
                   center={[selected.latitude, selected.longitude]}
-                  radius={2000}
+                  radius={activeRadiusKm * 1000}
                   pathOptions={{
-                    color: '#4f46e5',
-                    fillColor: '#6366f1',
+                    color: activeRadiusKm > 2 ? '#f97316' : '#4f46e5',
+                    fillColor: activeRadiusKm > 2 ? '#fb923c' : '#6366f1',
                     fillOpacity: 0.08,
                     weight: 2,
                     dashArray: '6, 6'
@@ -685,10 +944,10 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
               {/* TAB 1: Hostels & PGs Only */}
               {activeTab === 'hostels' && (
                 <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-                    <h3 style={{ fontSize: 18, margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
+                    <h3 style={{ fontSize: 18, margin: 0, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                       <Home size={19} color="var(--coral)" />
-                      Verified Hostels & PGs within 2 km of {selected.shortName} ({nearbyListings.length})
+                      Verified Hostels & PGs {formatRadiusLabel(hostelsResult, selected.shortName)} ({nearbyListings.length})
                     </h3>
                     <button className="text-action" onClick={() => setActiveTab('other_options')} style={{ fontSize: 13 }}>
                       See other options <ArrowRight size={14} />
@@ -752,74 +1011,24 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
               {/* TAB 2: Student Messes Only */}
               {activeTab === 'messes' && (
                 <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-                    <h3 style={{ fontSize: 18, margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
+                    <h3 style={{ fontSize: 18, margin: 0, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                       <Utensils size={19} color="#d97706" />
-                      Student Messes & Daily Tiffins within 2 km of {selected.shortName} ({nearbyMesses.length})
+                      Student Messes & Daily Tiffins {formatRadiusLabel(messesResult, selected.shortName)} ({nearbyMesses.length})
                     </h3>
                     <button className="text-action" onClick={() => setActiveTab('other_options')} style={{ fontSize: 13 }}>
                       See other options <ArrowRight size={14} />
                     </button>
                   </div>
                   {nearbyMesses.length ? (
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))', gap: 14 }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: 14 }}>
                       {nearbyMesses.map(m => (
-                        <div key={m.id} className="nearby-service-row">
-                          <img
-                            src={m.image || '/services/mess-thali-veg.jpg'}
-                            alt={m.name}
-                            style={{ width: 68, height: 68, borderRadius: 8, objectFit: 'cover', flexShrink: 0 }}
-                            loading="lazy"
-                            onError={(e) => {
-                              (e.target as HTMLImageElement).src = '/services/mess-thali-veg.jpg';
-                            }}
-                          />
-                          <div style={{ flex: 1, minWidth: 0 }}>
-                            <strong>{m.name}</strong>
-                            <div style={{ display: 'flex', gap: 8, alignItems: 'center', margin: '4px 0' }}>
-                              <span className="nearby-badge nearby-badge-dist">
-                                <MapPin size={11} /> {m.calcDist.toFixed(1)} km from campus
-                              </span>
-                              <span style={{ fontSize: 13, color: 'var(--ink)', fontWeight: 600 }}>{m.priceRange}</span>
-                              <span style={{ fontSize: 12, color: 'var(--muted)' }}>
-                                <Star size={11} fill="#e67555" color="#e67555" style={{ display: 'inline' }} /> {m.rating}
-                              </span>
-                              {m.source && (
-                                <span style={{ fontSize: 10, background: '#f0fdf4', color: '#16a34a', border: '1px solid #bbf7d0', padding: '1px 5px', borderRadius: 4, fontWeight: 600 }}>
-                                  ✓ {m.source}
-                                </span>
-                              )}
-                            </div>
-                            <p style={{ fontSize: 12, color: 'var(--muted)', margin: 0 }}>
-                              <Clock size={11} style={{ display: 'inline', marginRight: 4 }} />
-                              {m.timing} · {m.address}
-                            </p>
-                          </div>
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, flexShrink: 0 }}>
-                            <a
-                              href={`tel:${m.phone}`}
-                              className="outline-button"
-                              style={{ fontSize: 11, padding: '6px 10px', whiteSpace: 'nowrap' }}
-                              title="Call mess"
-                            >
-                              <Phone size={11} /> Call
-                            </a>
-                            <a
-                              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${m.name}, ${m.address}, Pune`)}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-action"
-                              style={{ fontSize: 11, textAlign: 'center' }}
-                            >
-                              Maps ↗
-                            </a>
-                          </div>
-                        </div>
+                        <NearbyServiceCard key={m.id} service={m} />
                       ))}
                     </div>
                   ) : (
                     <p style={{ color: 'var(--muted)', fontSize: 14, padding: '24px 0', textAlign: 'center' }}>
-                      No recorded student messes within 2 km of {selected.shortName}.
+                      No recorded student messes within 3 km of {selected.shortName}.
                     </p>
                   )}
                 </div>
@@ -828,70 +1037,24 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
               {/* TAB 3: Laundry Services Only */}
               {activeTab === 'laundry' && (
                 <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-                    <h3 style={{ fontSize: 18, margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
+                    <h3 style={{ fontSize: 18, margin: 0, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                       <Shirt size={19} color="#06b6d4" />
-                      Laundromats & Dry Cleaning within 2 km of {selected.shortName} ({nearbyLaundry.length})
+                      Laundromats & Dry Cleaning {formatRadiusLabel(laundryResult, selected.shortName)} ({nearbyLaundry.length})
                     </h3>
                     <button className="text-action" onClick={() => setActiveTab('other_options')} style={{ fontSize: 13 }}>
                       See other options <ArrowRight size={14} />
                     </button>
                   </div>
                   {nearbyLaundry.length ? (
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))', gap: 14 }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: 14 }}>
                       {nearbyLaundry.map(s => (
-                        <div key={s.id} className="nearby-service-row">
-                          <img
-                            src={s.image || '/services/laundromat.jpg'}
-                            alt={s.name}
-                            style={{ width: 68, height: 68, borderRadius: 8, objectFit: 'cover', flexShrink: 0 }}
-                            loading="lazy"
-                            onError={(e) => {
-                              (e.target as HTMLImageElement).src = '/services/laundromat.jpg';
-                            }}
-                          />
-                          <div style={{ flex: 1, minWidth: 0 }}>
-                            <strong>{s.name}</strong>
-                            <div style={{ display: 'flex', gap: 8, alignItems: 'center', margin: '4px 0' }}>
-                              <span className="nearby-badge nearby-badge-dist">
-                                <MapPin size={11} /> {s.calcDist.toFixed(1)} km from campus
-                              </span>
-                              <span style={{ fontSize: 13, color: 'var(--ink)', fontWeight: 600 }}>{s.priceRange}</span>
-                              {s.source && (
-                                <span style={{ fontSize: 10, background: '#f0fdf4', color: '#16a34a', border: '1px solid #bbf7d0', padding: '1px 5px', borderRadius: 4, fontWeight: 600 }}>
-                                  ✓ {s.source}
-                                </span>
-                              )}
-                            </div>
-                            <p style={{ fontSize: 12, color: 'var(--muted)', margin: 0 }}>
-                              <Clock size={11} style={{ display: 'inline', marginRight: 4 }} />
-                              {s.timing} · {s.address}
-                            </p>
-                          </div>
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, flexShrink: 0 }}>
-                            <a
-                              href={`tel:${s.phone}`}
-                              className="outline-button"
-                              style={{ fontSize: 11, padding: '6px 10px', whiteSpace: 'nowrap' }}
-                            >
-                              <Phone size={11} /> Call
-                            </a>
-                            <a
-                              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${s.name}, ${s.address}, Pune`)}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-action"
-                              style={{ fontSize: 11, textAlign: 'center' }}
-                            >
-                              Maps ↗
-                            </a>
-                          </div>
-                        </div>
+                        <NearbyServiceCard key={s.id} service={s} />
                       ))}
                     </div>
                   ) : (
                     <p style={{ color: 'var(--muted)', fontSize: 14, padding: '24px 0', textAlign: 'center' }}>
-                      No laundromats recorded within 2 km of {selected.shortName}.
+                      No laundromats recorded within 3 km of {selected.shortName}.
                     </p>
                   )}
                 </div>
@@ -900,158 +1063,50 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
               {/* TAB 4: Medical Clinics Only */}
               {activeTab === 'medical' && (
                 <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-                    <h3 style={{ fontSize: 18, margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
+                    <h3 style={{ fontSize: 18, margin: 0, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                       <HeartPulse size={19} color="#ef4444" />
-                      Medical Clinics & Emergency Care within 2 km of {selected.shortName} ({nearbyMedical.length})
+                      Medical Clinics & Emergency Care {formatRadiusLabel(medicalResult, selected.shortName)} ({nearbyMedical.length})
                     </h3>
                     <button className="text-action" onClick={() => setActiveTab('other_options')} style={{ fontSize: 13 }}>
                       See other options <ArrowRight size={14} />
                     </button>
                   </div>
                   {nearbyMedical.length ? (
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))', gap: 14 }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: 14 }}>
                       {nearbyMedical.map(s => (
-                        <div key={s.id} className="nearby-service-row">
-                          <img
-                            src={s.image || '/services/pharmacy.jpg'}
-                            alt={s.name}
-                            style={{ width: 68, height: 68, borderRadius: 8, objectFit: 'cover', flexShrink: 0 }}
-                            loading="lazy"
-                            onError={(e) => {
-                              (e.target as HTMLImageElement).src = '/services/pharmacy.jpg';
-                            }}
-                          />
-                          <div style={{ flex: 1, minWidth: 0 }}>
-                            <strong>{s.name}</strong>
-                            <div style={{ display: 'flex', gap: 8, alignItems: 'center', margin: '4px 0' }}>
-                              <span className="nearby-badge nearby-badge-dist">
-                                <MapPin size={11} /> {s.calcDist.toFixed(1)} km from campus
-                              </span>
-                              <span style={{ fontSize: 12, color: '#ef4444', fontWeight: 700 }}>24/7 Available</span>
-                              {s.source && (
-                                <span style={{ fontSize: 10, background: '#f0fdf4', color: '#16a34a', border: '1px solid #bbf7d0', padding: '1px 5px', borderRadius: 4, fontWeight: 600 }}>
-                                  ✓ {s.source}
-                                </span>
-                              )}
-                            </div>
-                            <p style={{ fontSize: 12, color: 'var(--muted)', margin: 0 }}>
-                              <Clock size={11} style={{ display: 'inline', marginRight: 4 }} />
-                              {s.timing} · {s.address}
-                            </p>
-                          </div>
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, flexShrink: 0 }}>
-                            <a
-                              href={`tel:${s.phone}`}
-                              className="solid-button"
-                              style={{ fontSize: 11, padding: '6px 10px', background: '#ef4444', borderColor: '#ef4444', whiteSpace: 'nowrap' }}
-                            >
-                              <Phone size={11} /> Emergency
-                            </a>
-                            <a
-                              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${s.name}, ${s.address}, Pune`)}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-action"
-                              style={{ fontSize: 11, textAlign: 'center' }}
-                            >
-                              Maps ↗
-                            </a>
-                          </div>
-                        </div>
+                        <NearbyServiceCard key={s.id} service={s} />
                       ))}
                     </div>
                   ) : (
                     <p style={{ color: 'var(--muted)', fontSize: 14, padding: '24px 0', textAlign: 'center' }}>
-                      No medical clinics recorded within 2 km of {selected.shortName}.
+                      No medical clinics recorded within 3 km of {selected.shortName}.
                     </p>
                   )}
                 </div>
               )}
 
-              
-
               {/* TAB 5: DMart & JioMart Supermarts Only */}
               {activeTab === 'marts' && (
                 <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-                    <h3 style={{ fontSize: 18, margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
+                    <h3 style={{ fontSize: 18, margin: 0, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                       <ShoppingBag size={19} color="#10b981" />
-                      DMart & JioMart Supermarts near {selected.shortName} ({nearbyMarts.length})
+                      DMart, Marts & Groceries {formatRadiusLabel(martsResult, selected.shortName)} ({nearbyMarts.length})
                     </h3>
                     <button className="text-action" onClick={() => setActiveTab('other_options')} style={{ fontSize: 13 }}>
                       See other options <ArrowRight size={14} />
                     </button>
                   </div>
                   {nearbyMarts.length ? (
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))', gap: 14 }}>
-                      {nearbyMarts.map(s => {
-                        const isDMart = s.name.toLowerCase().includes('dmart')
-                        const isJioMart = s.name.toLowerCase().includes('jiomart') || s.name.toLowerCase().includes('smart')
-                        return (
-                          <div key={s.id} className="nearby-service-row">
-                            <img
-                              src={s.image || '/services/supermarket.jpg'}
-                              alt={s.name}
-                              style={{ width: 68, height: 68, borderRadius: 8, objectFit: 'cover', flexShrink: 0 }}
-                              loading="lazy"
-                              onError={(e) => {
-                                (e.target as HTMLImageElement).src = '/services/supermarket.jpg';
-                              }}
-                            />
-                            <div style={{ flex: 1, minWidth: 0 }}>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                                <strong>{s.name}</strong>
-                                <span style={{
-                                  fontSize: 10,
-                                  padding: '2px 6px',
-                                  borderRadius: 4,
-                                  fontWeight: 700,
-                                  background: isDMart ? '#dcfce7' : '#dbeafe',
-                                  color: isDMart ? '#15803d' : '#1d4ed8'
-                                }}>
-                                  {isDMart ? 'DMart' : isJioMart ? 'JioMart' : 'Store'}
-                                </span>
-                              </div>
-                              <div style={{ display: 'flex', gap: 8, alignItems: 'center', margin: '4px 0' }}>
-                                <span className="nearby-badge nearby-badge-dist">
-                                  <MapPin size={11} /> {s.calcDist.toFixed(1)} km from campus
-                                </span>
-                                <span style={{ fontSize: 13, color: 'var(--ink)', fontWeight: 600 }}>{s.priceRange}</span>
-                              </div>
-                              <p style={{ fontSize: 12, color: 'var(--muted)', margin: 0 }}>
-                                <Clock size={11} style={{ display: 'inline', marginRight: 4 }} />
-                                {s.timing} · {s.address}
-                              </p>
-                              <p style={{ fontSize: 12, color: 'var(--ink-light)', margin: '4px 0 0' }}>
-                                {s.description}
-                              </p>
-                            </div>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, flexShrink: 0 }}>
-                              <a
-                                href={`tel:${s.phone}`}
-                                className="outline-button"
-                                style={{ fontSize: 11, padding: '6px 10px', whiteSpace: 'nowrap' }}
-                              >
-                                <Phone size={11} /> Call
-                              </a>
-                              <a
-                                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${s.name}, ${s.address}, Pune`)}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-action"
-                                style={{ fontSize: 11, textAlign: 'center' }}
-                              >
-                                Maps ↗
-                              </a>
-                            </div>
-                          </div>
-                        )
-                      })}
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: 14 }}>
+                      {nearbyMarts.map(s => (
+                        <NearbyServiceCard key={s.id} service={s} />
+                      ))}
                     </div>
                   ) : (
                     <p style={{ color: 'var(--muted)', fontSize: 14, padding: '24px 0', textAlign: 'center' }}>
-                      No DMart or JioMart stores within immediate 2.2 km radius of {selected.shortName}.
+                      No DMart or JioMart stores recorded within 3 km of {selected.shortName}.
                     </p>
                   )}
                 </div>
@@ -1066,7 +1121,7 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                       All Student Living Options for {selected.name}
                     </h3>
                     <p style={{ color: 'var(--muted)', fontSize: 14, margin: 0 }}>
-                      Choose any option below to view verified places, pricing, distance and direct contact details within 2 km.
+                      Showing at least 4 verified options per service (checking 2 km first, then expanding to 3 km if needed).
                     </p>
                   </div>
 

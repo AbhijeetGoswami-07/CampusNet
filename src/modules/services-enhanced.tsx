@@ -71,26 +71,40 @@ export function getDefaultServiceImage(cat: string, seed: string = ''): string {
   return pool[hash % pool.length]
 }
 
-function ServiceCard({ service }: { service: Service }) {
+function calcDistanceKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const dLat = (lat2 - lat1) * 111.32
+  const dLon = (lon2 - lon1) * 111.32 * Math.cos(lat1 * (Math.PI / 180))
+  return Math.sqrt(dLat * dLat + dLon * dLon)
+}
+
+function ServiceCard({
+  service,
+  distanceKm,
+  campusShortName,
+}: {
+  service: Service
+  distanceKm?: number
+  campusShortName?: string
+}) {
   const [imgError, setImgError] = useState(false)
-  const imgSrc = service.image || getDefaultServiceImage(service.category, service.id)
+  const hasImage = Boolean(service.image && service.image.trim().length > 0 && !imgError)
   return (
     <article className="service-detail-card" style={{ padding: 0, overflow: 'hidden' }}>
-      <div style={{ position: 'relative', width: '100%', height: 160, background: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        {!imgError ? (
+      <div style={{ position: 'relative', width: '100%', height: 160, background: '#f8fafc', borderBottom: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        {hasImage ? (
           <img
-            src={imgSrc}
+            src={service.image}
             alt={service.name}
             style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
             loading="lazy"
             onError={() => setImgError(true)}
           />
         ) : (
-          <div style={{ textAlign: 'center', padding: '16px', color: '#64748b' }}>
-            <span style={{ fontSize: 28, display: 'block', marginBottom: 4 }}>
+          <div style={{ textAlign: 'center', padding: '16px', color: '#475569' }}>
+            <span style={{ fontSize: 30, display: 'block', marginBottom: 4 }}>
               {service.category === 'mess' ? '🍽️' : service.category === 'laundry' ? '👕' : service.category === 'library' ? '📚' : service.category === 'medical' ? '🏥' : '🛒'}
             </span>
-            <span style={{ fontSize: 11, fontWeight: 600, color: '#475569' }}>{service.locality || 'Pune'}</span>
+            <span style={{ fontSize: 11, fontWeight: 700, color: '#0F2942' }}>{service.locality || 'Pune'}</span>
           </div>
         )}
         <span
@@ -129,21 +143,38 @@ function ServiceCard({ service }: { service: Service }) {
       <div style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 7, flex: 1 }}>
         <h3 style={{ margin: 0 }}>{service.name}</h3>
 
-        {service.collegeName && (
+        {(service.collegeName || distanceKm !== undefined) && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, margin: '2px 0 4px', flexWrap: 'wrap' }}>
-            <span style={{
-              fontSize: 11,
-              fontWeight: 600,
-              color: '#4338ca',
-              background: '#eef2ff',
-              padding: '2px 8px',
-              borderRadius: 12,
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 4
-            }}>
-              <GraduationCap size={12} /> Near {service.collegeName}
-            </span>
+            {distanceKm !== undefined && campusShortName ? (
+              <span style={{
+                fontSize: 11,
+                fontWeight: 600,
+                color: '#1e40af',
+                background: '#eff6ff',
+                border: '1px solid #dbeafe',
+                padding: '2px 8px',
+                borderRadius: 12,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 4
+              }}>
+                <MapPin size={11} /> {distanceKm.toFixed(1)} km from {campusShortName}
+              </span>
+            ) : service.collegeName ? (
+              <span style={{
+                fontSize: 11,
+                fontWeight: 600,
+                color: '#4338ca',
+                background: '#eef2ff',
+                padding: '2px 8px',
+                borderRadius: 12,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 4
+              }}>
+                <GraduationCap size={12} /> Near {service.collegeName}
+              </span>
+            ) : null}
             {service.source && (
               <span style={{
                 fontSize: 10,
@@ -195,9 +226,12 @@ export function EnhancedServicesPage() {
 
   const categories = ['all', 'mess', 'laundry', 'library', 'medical', 'grocery', 'salon']
 
-  const filtered = puneServices.filter(s => {
+  const selectedCampus = selectedCollege !== 'all'
+    ? puneColleges.find(c => c.name === selectedCollege) || null
+    : null
+
+  const baseMatches = puneServices.filter(s => {
     if (activeCategory !== 'all' && s.category !== activeCategory) return false
-    if (selectedCollege !== 'all' && s.collegeName !== selectedCollege) return false
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase()
       return (
@@ -210,7 +244,26 @@ export function EnhancedServicesPage() {
     return true
   })
 
-  const mapCenter: LatLngExpression = [18.5204, 73.8567]
+  const filteredWithDist: Array<Service & { calcDist?: number }> = selectedCampus
+    ? (() => {
+        const sorted = baseMatches
+          .map(s => ({
+            ...s,
+            calcDist: calcDistanceKm(selectedCampus.latitude, selectedCampus.longitude, s.latitude, s.longitude)
+          }))
+          .sort((a, b) => a.calcDist - b.calcDist)
+        const within2Km = sorted.filter(s => s.calcDist <= 2.0)
+        if (within2Km.length >= 4) return within2Km
+        const within3Km = sorted.filter(s => s.calcDist <= 3.0)
+        if (within3Km.length >= 4) return within3Km
+        return sorted.slice(0, Math.min(4, sorted.length))
+      })()
+    : baseMatches
+
+  const filtered = filteredWithDist
+  const mapCenter: LatLngExpression = selectedCampus
+    ? [selectedCampus.latitude, selectedCampus.longitude]
+    : [18.5204, 73.8567]
 
   return (
     <section className="page-section">
@@ -220,11 +273,19 @@ export function EnhancedServicesPage() {
           <h1>Everyday Student Services across Pune</h1>
           <p>Verified tiffin services, laundromats, 24/7 study libraries (abhyasikas), pharmacies, and groceries near colleges.</p>
         </div>
-        <div className="view-toggle" role="group">
-          <button className={!showMap ? 'selected' : ''} onClick={() => setShowMap(false)}>
+        <div className="college-category-tabs" role="group" style={{ marginBottom: 0 }}>
+          <button
+            type="button"
+            className={`college-tab-btn ${!showMap ? 'active' : ''}`}
+            onClick={() => setShowMap(false)}
+          >
             List View ({filtered.length})
           </button>
-          <button className={showMap ? 'selected' : ''} onClick={() => setShowMap(true)}>
+          <button
+            type="button"
+            className={`college-tab-btn ${showMap ? 'active' : ''}`}
+            onClick={() => setShowMap(true)}
+          >
             Map View
           </button>
         </div>
@@ -401,8 +462,15 @@ export function EnhancedServicesPage() {
         </div>
       ) : (
         <div className="services-grid">
-          {filtered.length ? (
-            filtered.map(s => <ServiceCard key={s.id} service={s} />)
+          {filteredWithDist.length ? (
+            filteredWithDist.map(s => (
+              <ServiceCard
+                key={s.id}
+                service={s}
+                distanceKm={s.calcDist}
+                campusShortName={selectedCampus?.shortName}
+              />
+            ))
           ) : (
             <div className="empty-state" style={{ gridColumn: '1/-1' }}>
               <p>No services found matching your criteria. Try switching category tabs or clearing your search / college filter.</p>

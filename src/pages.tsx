@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight, BarChart3, Building2, CheckCircle2, CheckSquare, ClipboardList, Compass, FileText, Heart, IndianRupee, Map, MapPin, MessageSquare, Plus, Scale, Search, Settings, ShieldCheck, Square, Star, UserCheck, Users, Utensils } from 'lucide-react'
 import { CategorySelector, ComparisonTable, CostBreakdown, EmptyState, EnquiryModal, FilterSidebar, ImageGallery, Listing, ListingCard, MapView, RatingStars, ReportListingModal, RoleBanner, SearchBar, VerificationBadge, VacancyFreshness, VacancyStatus, sampleListings } from './components'
+import SpotlightCard from '@/components/SpotlightCard'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Separator } from '@/components/ui/separator'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { clearComparedListings, confirmVacancy, createListing, fetchListings, fetchMyEnquiries, fetchProviderListings, fetchSaved, getComparedListingIds, getComparedListings, isListingCompared, toggleComparedListing, getListing, parseNaturalSearch, reportListing, sendEnquiry, submitReview, toggleSaved, type ListingFilters } from './data'
 import { supabase } from './supabase'
 import { FlatmateMatchingPage } from './modules/flatmates'
@@ -59,7 +65,7 @@ export function HomePage({ go }: { go: (page: string) => void }) {
         </div>
       </section>
 
-      {/* 6 CORE MODULES SHOWCASE */}
+      {/* 6 CORE MODULES SHOWCASE (React Bits SpotlightCard + shadcn Badge) */}
       <section className="modules-showcase">
         <div className="section-top">
           <div>
@@ -68,59 +74,96 @@ export function HomePage({ go }: { go: (page: string) => void }) {
           </div>
         </div>
         <div className="modules-grid">
-          <div className="module-banner-card" onClick={() => go('search')}>
-            <div>
-              <div className="module-badge">MODULE 1</div>
-              <h3>Accommodation Search & Filter</h3>
-              <p>Explore verified PGs, hostels & apartments in Shivajinagar, Kothrud, Baner, and Viman Nagar with zero hidden fees.</p>
-            </div>
-            <span className="card-action"><Compass size={16} /> Explore Search <ArrowRight size={14} /></span>
-          </div>
-
-          <div className="module-banner-card" onClick={() => go('flatmates')}>
-            <div>
-              <div className="module-badge">MODULE 2</div>
-              <h3>Flatmate Matching</h3>
-              <p>Match with compatible Pune college students based on university, daily budget, food preference, and cleanliness habits.</p>
-            </div>
-            <span className="card-action"><UserCheck size={16} /> Find Flatmates <ArrowRight size={14} /></span>
-          </div>
-
-          <div className="module-banner-card" onClick={() => go('services')}>
-            <div>
-              <div className="module-badge">MODULE 3</div>
-              <h3>Essential Services</h3>
-              <p>Find home-style tiffin messes (Annapurna, Vaishali), laundry drop-offs, 24/7 pharmacies & student grocery hubs.</p>
-            </div>
-            <span className="card-action"><Utensils size={16} /> Explore Services <ArrowRight size={14} /></span>
-          </div>
-
-          <div className="module-banner-card" onClick={() => go('expense-estimator')}>
-            <div>
-              <div className="module-badge">MODULE 4</div>
-              <h3>Monthly Expense Estimation</h3>
-              <p>Interactive student budget calculator with realistic Pune presets for rent, food, commute, utilities and leisure.</p>
-            </div>
-            <span className="card-action"><IndianRupee size={16} /> Calculate Budget <ArrowRight size={14} /></span>
-          </div>
-
-          <div className="module-banner-card" onClick={() => go('map')}>
-            <div>
-              <div className="module-badge">MODULE 5</div>
-              <h3>Location & Map Explorer</h3>
-              <p>Interactive GIS map covering Pune city with multi-layer overlays for housing, daily services, and college campuses.</p>
-            </div>
-            <span className="card-action"><Map size={16} /> Explore Map <ArrowRight size={14} /></span>
-          </div>
-
-          <div className="module-banner-card" onClick={() => go('colleges')}>
-            <div>
-              <div className="module-badge">MODULE 6</div>
-              <h3>College & Nearby Places</h3>
-              <p>Detailed campus hubs (COEP, SIT, VIT, MIT-WPU, Fergusson, SPPU, PICT) with 4.5 km proximity housing circles.</p>
-            </div>
-            <span className="card-action"><Building2 size={16} /> Browse Colleges <ArrowRight size={14} /></span>
-          </div>
+          {[
+            {
+              page: 'search',
+              num: 'MODULE 1',
+              title: 'Accommodation Search & Filter',
+              desc: 'Explore verified PGs, hostels & apartments in Shivajinagar, Kothrud, Baner, and Viman Nagar with zero hidden fees.',
+              cta: 'Explore Search',
+              Icon: Compass,
+              spotlight: 'rgba(249, 115, 22, 0.18)',
+              iconBg: 'bg-orange-50 text-[#F97316] border-orange-100',
+            },
+            {
+              page: 'flatmates',
+              num: 'MODULE 2',
+              title: 'Flatmate Matching',
+              desc: 'Match with compatible Pune college students based on university, daily budget, food preference, and cleanliness habits.',
+              cta: 'Find Flatmates',
+              Icon: UserCheck,
+              spotlight: 'rgba(5, 150, 105, 0.16)',
+              iconBg: 'bg-emerald-50 text-[#059669] border-emerald-100',
+            },
+            {
+              page: 'services',
+              num: 'MODULE 3',
+              title: 'Essential Services',
+              desc: 'Find home-style tiffin messes (Annapurna, Vaishali), laundry drop-offs, 24/7 pharmacies & student grocery hubs.',
+              cta: 'Explore Services',
+              Icon: Utensils,
+              spotlight: 'rgba(249, 115, 22, 0.18)',
+              iconBg: 'bg-orange-50 text-[#F97316] border-orange-100',
+            },
+            {
+              page: 'expense-estimator',
+              num: 'MODULE 4',
+              title: 'Monthly Expense Estimation',
+              desc: 'Interactive student budget calculator with realistic Pune presets for rent, food, commute, utilities and leisure.',
+              cta: 'Calculate Budget',
+              Icon: IndianRupee,
+              spotlight: 'rgba(15, 41, 66, 0.14)',
+              iconBg: 'bg-slate-100 text-[#0F2942] border-slate-200',
+            },
+            {
+              page: 'map',
+              num: 'MODULE 5',
+              title: 'Location & Map Explorer',
+              desc: 'Interactive GIS map covering Pune city with multi-layer overlays for housing, daily services, and college campuses.',
+              cta: 'Explore Map',
+              Icon: Map,
+              spotlight: 'rgba(5, 150, 105, 0.16)',
+              iconBg: 'bg-emerald-50 text-[#059669] border-emerald-100',
+            },
+            {
+              page: 'colleges',
+              num: 'MODULE 6',
+              title: 'College & Nearby Places',
+              desc: 'Detailed campus hubs (COEP, SIT, VIT, MIT-WPU, Fergusson, SPPU, PICT) with 4.5 km proximity housing circles.',
+              cta: 'Browse Colleges',
+              Icon: Building2,
+              spotlight: 'rgba(15, 41, 66, 0.14)',
+              iconBg: 'bg-slate-100 text-[#0F2942] border-slate-200',
+            },
+          ].map(({ page, num, title, desc, cta, Icon, spotlight, iconBg }) => (
+            <SpotlightCard
+              key={page}
+              theme="light"
+              spotlightColor={spotlight}
+              intensity={0.42}
+              borderGlow={0.7}
+              onClick={() => go(page)}
+              className="cn-spotlight-module group flex cursor-pointer flex-col justify-between bg-white"
+            >
+              <div>
+                <div className="mb-3.5 flex items-center justify-between gap-2">
+                  <Badge variant="secondary" className="rounded-md bg-slate-100 px-2.5 py-0.5 font-heading text-[10px] font-bold tracking-wider text-[#0F2942]">
+                    {num}
+                  </Badge>
+                  <div className={`flex h-9 w-9 items-center justify-center rounded-xl border ${iconBg}`}>
+                    <Icon size={17} />
+                  </div>
+                </div>
+                <h3 className="font-heading text-[17px] font-bold tracking-tight text-[#0F2942] group-hover:text-[#F97316] transition-colors">
+                  {title}
+                </h3>
+                <p className="mt-2 text-[13px] leading-relaxed text-slate-600">{desc}</p>
+              </div>
+              <span className="card-action mt-5 inline-flex items-center gap-1.5 text-xs font-bold text-[#F97316]">
+                <Icon size={15} /> {cta} <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
+              </span>
+            </SpotlightCard>
+          ))}
         </div>
       </section>
 
@@ -437,41 +480,102 @@ export function ListingPage({ id, go }: { id: string; go: (page: string) => void
       <ImageGallery listing={listing} />
 
       <div className="detail-layout">
-        <div className="detail-main-content">
+        <div className="detail-main-content space-y-5">
           <div className="detail-status">
             <VacancyStatus available={listing.available} total={listing.total} />
             <RatingStars rating={listing.rating ?? 4.7} />
           </div>
 
-          <p className="detail-copy">
-            A thoughtfully managed, verified student home in {listing.locality}, Pune.
-            Transparent monthly breakdown with no hidden brokerage, real verified vacancies,
-            and immediate access to nearby student hubs.
-          </p>
+          <Tabs defaultValue="overview" className="w-full">
+            <TabsList className="grid h-auto w-full grid-cols-3 rounded-xl border border-slate-200 bg-slate-100/80 p-1">
+              <TabsTrigger value="overview" className="rounded-lg py-2 text-xs font-bold data-[state=active]:bg-white data-[state=active]:text-[#0F2942] data-[state=active]:shadow-sm">
+                Overview & Amenities
+              </TabsTrigger>
+              <TabsTrigger value="neighborhood" className="rounded-lg py-2 text-xs font-bold data-[state=active]:bg-white data-[state=active]:text-[#0F2942] data-[state=active]:shadow-sm">
+                Campus & Safety
+              </TabsTrigger>
+              <TabsTrigger value="costs" className="rounded-lg py-2 text-xs font-bold data-[state=active]:bg-white data-[state=active]:text-[#0F2942] data-[state=active]:shadow-sm">
+                Cost Breakdown
+              </TabsTrigger>
+            </TabsList>
 
-          <h2>What this home offers</h2>
-          <div className="amenity-list">
-            <span>{listing.roomType}</span>
-            {listing.wifi && <span>📶 High-Speed Wi-Fi included</span>}
-            {listing.food ? <span>🍽️ Nutritious Food / Mess included</span> : <span>🍳 Kitchen access available</span>}
-            {listing.laundry && <span>👕 In-house Laundry available</span>}
-            <span>🔒 24/7 Security & CCTV</span>
-            <span>⚡ Power Backup</span>
-          </div>
+            <TabsContent value="overview" className="mt-4 space-y-5">
+              <Card className="border-slate-200 bg-white shadow-sm">
+                <CardHeader className="pb-3">
+                  <CardTitle className="font-heading text-base font-bold text-[#0F2942]">
+                    Verified Living in {listing.locality}
+                  </CardTitle>
+                  <CardDescription className="text-sm leading-relaxed text-slate-600">
+                    A thoughtfully managed, verified student home in {listing.locality}, Pune.
+                    Transparent monthly breakdown with zero hidden brokerage, real verified vacancies,
+                    and immediate access to nearby student hubs.
+                  </CardDescription>
+                </CardHeader>
+                <Separator />
+                <CardContent className="pt-4">
+                  <h4 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">
+                    What this home offers
+                  </h4>
+                  <div className="amenity-list">
+                    <span>{listing.roomType}</span>
+                    {listing.wifi && <span>📶 High-Speed Wi-Fi included</span>}
+                    {listing.food ? <span>🍽️ Nutritious Food / Mess included</span> : <span>🍳 Kitchen access available</span>}
+                    {listing.laundry && <span>👕 In-house Laundry available</span>}
+                    <span>🔒 24/7 Security & CCTV</span>
+                    <span>⚡ Power Backup</span>
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
 
-          <div className="detail-location-card">
-            <h3>Neighborhood & Proximity</h3>
-            <p>Situated in the heart of {listing.locality}, near major colleges, transit stops, and essential student services.</p>
-            <a
-              href={googleMapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="solid-button"
-              style={{ display: 'inline-flex', width: 'auto', marginTop: 12 }}
-            >
-              Get Real-time Directions on Google Maps <ArrowRight size={15} />
-            </a>
-          </div>
+            <TabsContent value="neighborhood" className="mt-4 space-y-4">
+              <Card className="border-slate-200 bg-white shadow-sm">
+                <CardHeader>
+                  <CardTitle className="font-heading text-base font-bold text-[#0F2942]">
+                    Neighborhood, College Proximity & Parent Safety
+                  </CardTitle>
+                  <CardDescription className="text-sm leading-relaxed text-slate-600">
+                    Situated in {listing.locality}
+                    {listing.collegeName ? `, close to ${listing.collegeName}${listing.distance !== null ? ` (${listing.distance} km away)` : ''}` : ''}.
+                    {listing.address ? ` Address: ${listing.address}.` : ''}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="flex flex-wrap gap-2">
+                    <Badge className="border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-50">
+                      <ShieldCheck className="mr-1 h-3.5 w-3.5" /> Verified Location & Coordinates
+                    </Badge>
+                    <Badge variant="outline" className="border-slate-200 text-slate-700">
+                      0 Brokerage Direct Owner Contact
+                    </Badge>
+                  </div>
+                  <div className="pt-1">
+                    <Button asChild className="bg-[#0F2942] font-bold text-white hover:bg-[#1E3A5F]">
+                      <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer">
+                        Get Real-time Directions on Google Maps <ArrowRight size={15} />
+                      </a>
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="costs" className="mt-4">
+              <Card className="border-slate-200 bg-white shadow-sm">
+                <CardHeader className="pb-2">
+                  <CardTitle className="font-heading text-base font-bold text-[#0F2942]">
+                    Full Monthly Cost Estimate
+                  </CardTitle>
+                  <CardDescription className="text-xs text-slate-500">
+                    All recurring monthly expenses and one-time refundable deposit shown clearly.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <CostBreakdown listing={listing} />
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </Tabs>
 
           <button className="report-link" onClick={() => setReport(true)}>Report inaccurate information</button>
         </div>
@@ -1484,7 +1588,6 @@ export function CompareSearchPage({
     return () => window.removeEventListener('campusnet_saved_change', handleSavedChange)
   }, [])
   const [showMap, setShowMap] = useState(false)
-  const [realPhotosOnly, setRealPhotosOnly] = useState(false)
   const [error, setError] = useState('')
   const [activeFilters, setActiveFilters] = useState<ListingFilters>(() => ({
     sort: 'updated',
@@ -1510,9 +1613,6 @@ export function CompareSearchPage({
 
   const available = useMemo(() => {
     return baseListings.filter((item) => {
-      if (realPhotosOnly && !item.hasRealPhotos) {
-        return false
-      }
       if (activeFilters.query) {
         const q = activeFilters.query.toLowerCase().trim()
         const matchesQuery =
@@ -1668,22 +1768,9 @@ export function CompareSearchPage({
           </div>
 
           <div className="result-toolbar">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-              <b>
-                Showing {available.length === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, available.length)} of {available.length} verified accommodations
-              </b>
-              <button
-                type="button"
-                className={`real-photos-toggle-btn ${realPhotosOnly ? 'active' : ''}`}
-                onClick={() => {
-                  setCurrentPage(1)
-                  setRealPhotosOnly(v => !v)
-                }}
-                title="Show only listings with real uploaded photos"
-              >
-                📸 Real Photos Only {baseListings.filter(l => l.hasRealPhotos).length > 0 ? `(${baseListings.filter(l => l.hasRealPhotos).length})` : ''}
-              </button>
-            </div>
+            <b>
+              Showing {available.length === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, available.length)} of {available.length} verified accommodations
+            </b>
             <span style={{ fontSize: 12, color: 'var(--muted)' }}>
               Check 'Compare' on any 2 or 3 cards to view side-by-side
             </span>
