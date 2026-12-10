@@ -3,6 +3,7 @@ import { ArrowRight, BarChart3, Building2, CheckCircle2, CheckSquare, ClipboardL
 import { CategorySelector, ComparisonTable, CostBreakdown, EmptyState, EnquiryModal, FilterSidebar, ImageGallery, Listing, ListingCard, MapView, RatingStars, ReportListingModal, RoleBanner, SearchBar, VerificationBadge, VacancyFreshness, VacancyStatus, sampleListings } from './components'
 import SpotlightCard from '@/components/SpotlightCard'
 import CountUp from '@/components/CountUp'
+import AnimatedContent from '@/components/AnimatedContent'
 import { puneColleges, puneServices } from './data-pune'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -49,7 +50,7 @@ export function HomePage({ go }: { go: (page: string) => void }) {
   return (
     <>
       <section className="portal-hero">
-        <div>
+        <AnimatedContent trigger="mount" distance={26} duration={0.65} ease="power3.out">
           <p className="eyebrow">VERIFIED PUNE STUDENT LIVING</p>
           <h1>Find a place that<br /><em>feels like home.</em></h1>
           <p>Transparent listings for flats, hostels, PGs, messes, and flatmates across Pune — near COEP, Symbiosis, MIT, VIT & SPPU.</p>
@@ -60,11 +61,11 @@ export function HomePage({ go }: { go: (page: string) => void }) {
             <span>Safe enquiries</span>
             <span>0 Brokerage</span>
           </div>
-        </div>
-        <div className="hero-photo">
+        </AnimatedContent>
+        <AnimatedContent trigger="mount" distance={32} delay={0.12} duration={0.7} ease="power3.out" className="hero-photo">
           <img src="/hostels/hero-pune-student-living.jpg" alt="Bright verified student apartment in Pune" />
           <span><ShieldCheck size={16} /> 100% provider verified</span>
-        </div>
+        </AnimatedContent>
       </section>
 
       {/* VERIFIED PUNE METRICS STRIP (React Bits CountUp) */}
@@ -131,7 +132,7 @@ export function HomePage({ go }: { go: (page: string) => void }) {
         </div>
       </section>
 
-      {/* 6 CORE MODULES SHOWCASE (React Bits SpotlightCard + shadcn Badge) */}
+      {/* 6 CORE MODULES SHOWCASE (React Bits SpotlightCard + AnimatedContent + shadcn Badge) */}
       <section className="modules-showcase">
         <div className="section-top">
           <div>
@@ -139,7 +140,14 @@ export function HomePage({ go }: { go: (page: string) => void }) {
             <h2>6 Essential Student Tools for Pune</h2>
           </div>
         </div>
-        <div className="modules-grid">
+        <AnimatedContent
+          className="modules-grid"
+          distance={38}
+          duration={0.65}
+          stagger={0.07}
+          threshold={0.08}
+          ease="power3.out"
+        >
           {[
             {
               page: 'search',
@@ -230,7 +238,7 @@ export function HomePage({ go }: { go: (page: string) => void }) {
               </span>
             </SpotlightCard>
           ))}
-        </div>
+        </AnimatedContent>
       </section>
 
       <section className="home-section">
@@ -290,7 +298,14 @@ export function HomePage({ go }: { go: (page: string) => void }) {
         </div>
       </section>
 
-      <section className="home-trust">
+      <AnimatedContent
+        className="home-trust"
+        distance={32}
+        duration={0.65}
+        stagger={0.08}
+        threshold={0.08}
+        ease="power3.out"
+      >
         <div>
           <ShieldCheck size={27} />
           <h2>More clarity.<br /><em>Better moves in Pune.</em></h2>
@@ -310,7 +325,7 @@ export function HomePage({ go }: { go: (page: string) => void }) {
           <b>Your enquiry stays private</b>
           <span>No spam, no broker calls, and no advance deposits required online.</span>
         </div>
-      </section>
+      </AnimatedContent>
     </>
   )
 }
