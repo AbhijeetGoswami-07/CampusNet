@@ -1914,52 +1914,64 @@ export function CompareSearchPage({
             ))
           )}
 
-          {totalPages > 1 && (
-            <div className="search-pagination-bar">
-              <button
-                type="button"
-                className="pagination-btn"
-                disabled={currentPage === 1}
-                onClick={() => {
-                  setCurrentPage(p => Math.max(1, p - 1))
-                  const el = document.querySelector('.result-toolbar')
-                  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                }}
-              >
-                ← Previous Page
-              </button>
+          {totalPages > 1 && (() => {
+            const pages: (number | 'ellipsis-left' | 'ellipsis-right')[] = []
+            if (totalPages <= 7) {
+              for (let i = 1; i <= totalPages; i++) pages.push(i)
+            } else {
+              pages.push(1)
+              const start = Math.max(2, currentPage - 1)
+              const end = Math.min(totalPages - 1, currentPage + 1)
+              if (start > 2) pages.push('ellipsis-left')
+              for (let i = start; i <= end; i++) pages.push(i)
+              if (end < totalPages - 1) pages.push('ellipsis-right')
+              pages.push(totalPages)
+            }
+            const goToPage = (pageNum: number) => {
+              setCurrentPage(pageNum)
+              const el = document.querySelector('.result-toolbar')
+              if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            }
+            return (
+              <nav className="search-pagination-bar" aria-label="Search results pagination">
+                <button
+                  type="button"
+                  className="pagination-btn"
+                  disabled={currentPage === 1}
+                  onClick={() => goToPage(Math.max(1, currentPage - 1))}
+                >
+                  ← Prev
+                </button>
 
-              <div className="pagination-numbers">
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map(num => (
-                  <button
-                    key={num}
-                    type="button"
-                    className={`pagination-num ${currentPage === num ? 'active' : ''}`}
-                    onClick={() => {
-                      setCurrentPage(num)
-                      const el = document.querySelector('.result-toolbar')
-                      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                    }}
-                  >
-                    {num}
-                  </button>
-                ))}
-              </div>
+                <div className="pagination-numbers">
+                  {pages.map((item) =>
+                    typeof item === 'string' ? (
+                      <span key={item} className="pagination-ellipsis" aria-hidden="true">…</span>
+                    ) : (
+                      <button
+                        key={item}
+                        type="button"
+                        className={`pagination-num ${currentPage === item ? 'active' : ''}`}
+                        aria-current={currentPage === item ? 'page' : undefined}
+                        onClick={() => goToPage(item)}
+                      >
+                        {item}
+                      </button>
+                    )
+                  )}
+                </div>
 
-              <button
-                type="button"
-                className="pagination-btn"
-                disabled={currentPage === totalPages}
-                onClick={() => {
-                  setCurrentPage(p => Math.min(totalPages, p + 1))
-                  const el = document.querySelector('.result-toolbar')
-                  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                }}
-              >
-                Next Page →
-              </button>
-            </div>
-          )}
+                <button
+                  type="button"
+                  className="pagination-btn"
+                  disabled={currentPage === totalPages}
+                  onClick={() => goToPage(Math.min(totalPages, currentPage + 1))}
+                >
+                  Next →
+                </button>
+              </nav>
+            )
+          })()}
         </div>
 
         <div className="search-map">
