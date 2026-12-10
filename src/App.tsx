@@ -32,7 +32,6 @@ import './map.css'
 import './ai-search.css'
 import './modules-styles.css'
 import './premium.css'
-import './editorial.css'
 
 function parseRoute() {
   const hash = window.location.hash.replace(/^#\/?/, '') || 'home'
@@ -193,7 +192,7 @@ export default function App() {
   } else if (section === 'flatmates') {
     page = <FlatmateMatchingPage />
   } else if (section === 'services') {
-    page = <EnhancedServicesPage />
+    page = <EnhancedServicesPage initialCategory={params.get('category') || ''} />
   } else if (section === 'expense-estimator' || section === 'expenses') {
     page = <ExpenseEstimatorPage />
   } else if (section === 'map') {

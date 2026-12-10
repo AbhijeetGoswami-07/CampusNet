@@ -1,5 +1,5 @@
 import { GoogleMapView } from '../components/google-map-view'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { MapPin, Phone, Clock, Star, Search, ExternalLink, GraduationCap, Camera } from 'lucide-react'
 import { MapContainer, Marker, Popup, TileLayer, Tooltip } from 'react-leaflet'
 import type { LatLngExpression } from 'leaflet'
@@ -175,15 +175,27 @@ function ServiceCard({
   )
 }
 
-export function EnhancedServicesPage() {
-  const [activeCategory, setActiveCategory] = useState<string>('all')
+export function EnhancedServicesPage({ initialCategory = '' }: { initialCategory?: string }) {
+  const categories = ['all', 'mess', 'laundry', 'library', 'medical', 'grocery', 'salon']
+  const [activeCategory, setActiveCategory] = useState<string>(
+    initialCategory && categories.includes(initialCategory.toLowerCase())
+      ? initialCategory.toLowerCase()
+      : 'all'
+  )
   const [selectedCollege, setSelectedCollege] = useState<string>('all')
   const [searchQuery, setSearchQuery] = useState('')
   const [realPhotosOnly, setRealPhotosOnly] = useState(true)
   const [showMap, setShowMap] = useState(false)
   const [mapEngine, setMapEngine] = useState<'google' | 'leaflet'>('google')
 
-  const categories = ['all', 'mess', 'laundry', 'library', 'medical', 'grocery', 'salon']
+  useEffect(() => {
+    const next = initialCategory?.toLowerCase() || ''
+    if (next && categories.includes(next)) {
+      setActiveCategory(next)
+    } else if (!next) {
+      setActiveCategory('all')
+    }
+  }, [initialCategory])
 
   const selectedCampus = selectedCollege !== 'all'
     ? puneColleges.find(c => c.name === selectedCollege) || null
@@ -192,9 +204,13 @@ export function EnhancedServicesPage() {
   const hasVerifiedImage = (s: Service) =>
     Boolean(s.image && s.image.trim().length > 0 && s.hasRealPhoto !== false)
 
-  const totalRealPhotoCount = puneServices.filter(hasVerifiedImage).length
+  const validServices = puneServices.filter(s =>
+    ['mess', 'laundry', 'library', 'medical', 'grocery', 'salon'].includes(s.category)
+  )
 
-  const baseMatches = puneServices.filter(s => {
+  const totalRealPhotoCount = validServices.filter(hasVerifiedImage).length
+
+  const baseMatches = validServices.filter(s => {
     if (realPhotosOnly && !hasVerifiedImage(s)) return false
     if (activeCategory !== 'all' && s.category !== activeCategory) return false
     if (searchQuery.trim()) {

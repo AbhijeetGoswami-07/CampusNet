@@ -94,6 +94,7 @@ export function FullMapPage({ go }: { go: (page: string) => void }) {
   )}`
 
   const filteredListings = puneListings.filter(l => {
+    if (!['hostel', 'pg', 'flat'].includes(l.category.toLowerCase())) return false
     const locMatch = selectedLocality === 'all' ? true : l.locality.toLowerCase().includes(selectedLocality.toLowerCase())
     if (!locMatch) return false
     if (!searchQuery.trim()) return true
@@ -180,7 +181,7 @@ export function FullMapPage({ go }: { go: (page: string) => void }) {
     <section className="page-section" style={{ padding: '24px 32px' }}>
       <div className="page-heading" style={{ marginBottom: 18 }}>
         <div>
-          <p className="eyebrow">PUNE NEIGHBORHOOD MAP</p>
+          <p className="eyebrow">MODULE 5 · LOCATION & MAP EXPLORER</p>
           <h1>Interactive Pune Student Living Map</h1>
           <p>
             Real-time visual map of Pune with visible hostel, PG, mess, and college names, plus direct Google Maps integration.
@@ -196,7 +197,7 @@ export function FullMapPage({ go }: { go: (page: string) => void }) {
               checked={layers.listings}
               onChange={() => toggle('listings')}
             />
-            Accommodations ({filteredListings.length})
+            🏠 Accommodations ({filteredListings.length})
           </label>
           <label className="layer-toggle">
             <input
@@ -204,7 +205,7 @@ export function FullMapPage({ go }: { go: (page: string) => void }) {
               checked={layers.services}
               onChange={() => toggle('services')}
             />
-            Essential Services ({filteredServices.length})
+            🍽️ Essential Services ({filteredServices.length})
           </label>
           <label className="layer-toggle">
             <input
@@ -212,7 +213,7 @@ export function FullMapPage({ go }: { go: (page: string) => void }) {
               checked={layers.colleges}
               onChange={() => toggle('colleges')}
             />
-            Colleges ({filteredColleges.length})
+            🎓 Colleges ({filteredColleges.length})
           </label>
         </div>
       </div>
@@ -238,7 +239,7 @@ export function FullMapPage({ go }: { go: (page: string) => void }) {
           className="outline-button google-maps-live-btn"
           title="Search this query directly on Google Maps"
         >
-          Open Google Maps <ExternalLink size={13} />
+          🗺️ Live Google Maps Search <ExternalLink size={13} />
         </a>
       </div>
 
@@ -368,7 +369,7 @@ export function FullMapPage({ go }: { go: (page: string) => void }) {
                       rel="noopener noreferrer"
                       className="google-maps-btn"
                     >
-                      Campus on Maps
+                      🗺️ Campus on Maps
                     </a>
                   </div>
                 </div>

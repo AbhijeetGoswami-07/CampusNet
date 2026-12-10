@@ -847,8 +847,6 @@ export function FilterSidebar({
             <option value="flat">Flat</option>
             <option value="hostel">Hostel</option>
             <option value="pg">PG</option>
-            <option value="mess">Mess</option>
-            <option value="laundry">Laundry</option>
           </select>
         </label>
 

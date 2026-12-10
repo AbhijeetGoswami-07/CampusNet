@@ -27,20 +27,24 @@ export function HomePage({ go }: { go: (page: string) => void }) {
   const [showAllHomes, setShowAllHomes] = useState(false)
   const [filterRealOnly, setFilterRealOnly] = useState(true)
 
+  const housingListings = useMemo(() => {
+    return sampleListings.filter((l) => ['hostel', 'pg', 'flat'].includes(l.category.toLowerCase()))
+  }, [])
+
   // Sort listings: Real photos first
   const sortedListings = useMemo(() => {
-    return [...sampleListings].sort((a, b) => {
+    return [...housingListings].sort((a, b) => {
       const aReal = a.hasRealPhotos && a.images && a.images.length > 0
       const bReal = b.hasRealPhotos && b.images && b.images.length > 0
       if (aReal && !bReal) return -1
       if (!aReal && bReal) return 1
       return 0
     })
-  }, [])
+  }, [housingListings])
 
   const realCount = useMemo(() => {
-    return sampleListings.filter(l => l.hasRealPhotos && l.images && l.images.length > 0).length
-  }, [])
+    return housingListings.filter(l => l.hasRealPhotos && l.images && l.images.length > 0).length
+  }, [housingListings])
 
   const activePool = filterRealOnly
     ? sortedListings.filter(l => l.hasRealPhotos && l.images && l.images.length > 0)
@@ -91,7 +95,7 @@ export function HomePage({ go }: { go: (page: string) => void }) {
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {[
             {
-              value: sampleListings.length,
+              value: housingListings.length,
               suffix: '+',
               label: 'Verified Pune Stays',
               sub: 'PGs, Hostels & Student Flats',
@@ -268,7 +272,12 @@ export function HomePage({ go }: { go: (page: string) => void }) {
           <button className="text-action" onClick={() => go('search')}>View all homes <ArrowRight size={16} /></button>
         </div>
         <CategorySelector
-          onSelect={(cat) => go(cat === 'All homes' ? 'search' : `search?category=${encodeURIComponent(cat.toLowerCase().replace(/s$/, ''))}`)}
+          onSelect={(cat) => {
+            if (cat === 'Messes') go('services?category=mess')
+            else if (cat === 'Laundry') go('services?category=laundry')
+            else if (cat === 'All homes') go('search')
+            else go(`search?category=${encodeURIComponent(cat.replace(/s$/, ''))}`)
+          }}
           realPhotosOnly={filterRealOnly}
           onToggleRealPhotos={setFilterRealOnly}
           realCount={realCount}
@@ -295,7 +304,7 @@ export function HomePage({ go }: { go: (page: string) => void }) {
               style={{ padding: '12px 24px', fontSize: 13 }}
               onClick={() => setShowAllHomes(true)}
             >
-              Show all {sampleListings.length} verified homes ({sampleListings.length - 9} more)
+              Show all {housingListings.length} verified homes ({Math.max(0, housingListings.length - 9)} more)
             </button>
           ) : (
             <button
@@ -2371,11 +2380,16 @@ export function CompareSearchPage({
   initialCategory?: string
 }) {
   const [listings, setListings] = useState<Listing[]>([])
+  const housingOnly = useMemo(
+    () => sampleListings.filter((item) => ['hostel', 'pg', 'flat'].includes(item.category.toLowerCase())),
+    []
+  )
   const baseListings = useMemo(() => {
-    if (!supabase || listings.length === 0) return sampleListings
-    const dbIds = new Set(listings.map((item) => item.id))
-    return [...listings, ...sampleListings.filter((item) => !dbIds.has(item.id))]
-  }, [listings])
+    if (!supabase || listings.length === 0) return housingOnly
+    const supabaseHousing = listings.filter((item) => ['hostel', 'pg', 'flat'].includes(item.category.toLowerCase()))
+    const dbIds = new Set(supabaseHousing.map((item) => item.id))
+    return [...supabaseHousing, ...housingOnly.filter((item) => !dbIds.has(item.id))]
+  }, [listings, housingOnly])
   const [selected, setSelected] = useState<Listing[]>(() => getComparedListings(baseListings))
 
   useEffect(() => {
