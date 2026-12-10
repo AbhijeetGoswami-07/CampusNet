@@ -109,7 +109,27 @@ header.site-nav {
   color: #f97316 !important;
 }
 
-.site-nav nav {
+.pill-nav-desktop-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-width: 0;
+  padding: 0 8px;
+}
+
+.site-nav nav.pill-nav[data-layout='joined'] {
+  gap: 2px;
+}
+
+@media (max-width: 960px) {
+  .pill-nav-desktop-wrap,
+  .site-nav nav:not(.pill-nav) {
+    display: none !important;
+  }
+}
+
+.site-nav nav:not(.pill-nav) {
   display: flex !important;
   flex-wrap: nowrap !important;
   align-items: center !important;
@@ -120,7 +140,7 @@ header.site-nav {
   border: 1px solid #e2e8f0 !important;
 }
 
-.site-nav nav button {
+.site-nav nav:not(.pill-nav) button {
   color: #475569 !important;
   font-size: 12.5px !important;
   font-weight: 500 !important;
@@ -134,24 +154,18 @@ header.site-nav {
 }
 
 @media (min-width: 1400px) {
-  .site-nav nav button {
+  .site-nav nav:not(.pill-nav) button {
     font-size: 13.5px !important;
     padding: 7px 13px !important;
   }
 }
 
-@media (max-width: 960px) {
-  .site-nav nav {
-    display: none !important;
-  }
-}
-
-.site-nav nav button:hover {
+.site-nav nav:not(.pill-nav) button:hover {
   color: #0f2942 !important;
   background: #ffffff !important;
 }
 
-.site-nav nav button.nav-active {
+.site-nav nav:not(.pill-nav) button.nav-active {
   color: #0f2942 !important;
   background: #ffffff !important;
   font-weight: 700 !important;

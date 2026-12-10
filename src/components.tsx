@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useState } from 'react'
-import { ArrowRight, BadgeCheck, Building2, CheckCircle2, CheckSquare, ChevronRight, Command as CommandIcon, ExternalLink, GraduationCap, Heart, LogOut, MapPin, Menu, Plus, Scale, Search, ShieldCheck, Shirt, Square, Star, User, Utensils, Wifi, X } from 'lucide-react'
+import { ArrowRight, BadgeCheck, Building2, CheckCircle2, CheckSquare, ChevronRight, Command as CommandIcon, ExternalLink, Heart, LogOut, MapPin, Menu, Plus, Scale, Search, ShieldCheck, Square, Star, User, Wifi, X } from 'lucide-react'
 import { isListingCompared, toggleComparedListing, getComparedListings, clearComparedListings } from './data'
 import { MapContainer, Marker, Popup, TileLayer, Tooltip as LeafletTooltip } from 'react-leaflet'
 import type { LatLngExpression } from 'leaflet'
@@ -33,6 +33,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import { QuickSearchCommand } from '@/components/quick-search-command'
+import PillNav, { type PillNavItem } from '@/components/PillNav'
 
 export type Listing = {
   id: string;
@@ -127,6 +128,15 @@ export function Navbar({ onNavigate, active = 'home', signedIn = false, role, on
     { key: 'about', label: 'About' },
   ]
 
+  const pillItems: PillNavItem[] = navItems.map((item) => ({
+    label: item.badge ? `${item.label} (${item.badge})` : item.label,
+    href: `#${item.key}`,
+  }))
+  const normalizedActive = active === 'expenses' ? 'expense-estimator' : active
+  const activeHref = navItems.some((item) => item.key === normalizedActive)
+    ? `#${normalizedActive}`
+    : ''
+
   return (
     <>
       <QuickSearchCommand
@@ -141,18 +151,30 @@ export function Navbar({ onNavigate, active = 'home', signedIn = false, role, on
           <span className="wordmark-mark">CN</span>Campus<span>Nest</span>
         </button>
 
-        <nav aria-label="Main navigation">
-          {navItems.map((item) => (
-            <button
-              key={item.key}
-              className={`${active === item.key ? 'nav-active' : ''} ${item.key === 'compare' ? 'nav-compare-btn' : ''}`.trim()}
-              onClick={() => navTo(item.key)}
-            >
-              {item.label}
-              {item.badge ? <span className="nav-compare-badge">{item.badge}</span> : null}
-            </button>
-          ))}
-        </nav>
+        <div className="pill-nav-desktop-wrap">
+          <PillNav
+            items={pillItems}
+            activeHref={activeHref}
+            onItemClick={(item, _idx, event) => {
+              event.preventDefault()
+              const target = (item.href || '').replace(/^#/, '')
+              if (target) navTo(target)
+            }}
+            theme="light"
+            layout="joined"
+            itemStyle="pill"
+            hoverEffect="fill"
+            indicator="dot"
+            surface="glass"
+            size="sm"
+            highlightColor="#F97316"
+            highlightTextColor="#FFFFFF"
+            barColor="rgba(241, 245, 249, 0.88)"
+            textColor="#0F2942"
+            collapse="auto"
+            ariaLabel="Main navigation"
+          />
+        </div>
 
         <div className="flex shrink-0 items-center gap-2">
           <Tooltip>
@@ -162,9 +184,9 @@ export function Navbar({ onNavigate, active = 'home', signedIn = false, role, on
                 variant="outline"
                 size="sm"
                 onClick={() => setCommandOpen(true)}
-                className="nav-quick-jump-btn hidden h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-[#122B28] hover:border-slate-300 sm:inline-flex"
+                className="hidden h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border-slate-200 bg-slate-50/90 px-2.5 text-xs font-semibold text-[#0F2942] shadow-sm hover:border-slate-300 hover:bg-white sm:inline-flex"
               >
-                <Search className="h-3.5 w-3.5 text-[#C85A32]" />
+                <Search className="h-3.5 w-3.5 text-[#F97316]" />
                 <span className="hidden xl:inline">Quick jump</span>
                 <kbd className="inline-flex h-5 items-center gap-0.5 rounded border border-slate-200 bg-white px-1.5 font-mono text-[10px] font-semibold text-slate-500">
                   <CommandIcon className="h-2.5 w-2.5" />K
@@ -294,51 +316,23 @@ export function Navbar({ onNavigate, active = 'home', signedIn = false, role, on
 }
 export function Footer({ onNavigate }: { onNavigate: (page: string) => void }) {
   return (
-    <footer className="editorial-footer">
-      <div className="editorial-footer-inner">
-        <div className="editorial-footer-brand">
-          <button className="wordmark" onClick={() => onNavigate('home')}>
-            <span className="wordmark-mark">CN</span>Campus<span>Nest</span>
-          </button>
-          <p>
-            Verified PGs, hostels, flats, and student services across Pune&apos;s campus corridors — built for transparent decisions with zero brokerage.
-          </p>
-        </div>
-
-        <div className="editorial-footer-col">
-          <h4>Housing</h4>
-          <ul>
-            <li><button onClick={() => onNavigate('search')}>Browse Accommodations</button></li>
-            <li><button onClick={() => onNavigate('compare')}>Compare Homes</button></li>
-            <li><button onClick={() => onNavigate('flatmates')}>Find Flatmates</button></li>
-            <li><button onClick={() => onNavigate('register')}>List a Property</button></li>
-          </ul>
-        </div>
-
-        <div className="editorial-footer-col">
-          <h4>Student Tools</h4>
-          <ul>
-            <li><button onClick={() => onNavigate('colleges')}>Pune College Hubs</button></li>
-            <li><button onClick={() => onNavigate('services')}>Messes &amp; Services</button></li>
-            <li><button onClick={() => onNavigate('expense-estimator')}>Living Budget Calculator</button></li>
-            <li><button onClick={() => onNavigate('map')}>Interactive City Map</button></li>
-          </ul>
-        </div>
-
-        <div className="editorial-footer-col">
-          <h4>Trust &amp; Info</h4>
-          <ul>
-            <li><button onClick={() => onNavigate('safety')}>Parent &amp; Student Safety</button></li>
-            <li><button onClick={() => onNavigate('about')}>About CampusNest</button></li>
-            <li><button onClick={() => onNavigate('login')}>Sign In / Dashboard</button></li>
-          </ul>
-        </div>
+    <footer className="site-footer">
+      <button className="wordmark" onClick={() => onNavigate('home')}>
+        <span className="wordmark-mark">CN</span>Campus<span>Nest</span>
+      </button>
+      <div>
+        <button onClick={() => onNavigate('search')}>Accommodations</button>
+        <button onClick={() => onNavigate('compare')}>Compare Homes</button>
+        <button onClick={() => onNavigate('flatmates')}>Flatmates</button>
+        <button onClick={() => onNavigate('services')}>Services</button>
+        <button onClick={() => onNavigate('expense-estimator')}>Expenses</button>
+        <button onClick={() => onNavigate('map')}>Map</button>
+        <button onClick={() => onNavigate('colleges')}>Colleges</button>
+        <button onClick={() => onNavigate('about')}>About</button>
+        <button onClick={() => onNavigate('safety')}>Safety guidelines</button>
+        <button onClick={() => onNavigate('register')}>List a property</button>
       </div>
-
-      <div className="editorial-footer-bottom">
-        <span>© 2026 CampusNest Pune · Verified living, transparent decisions.</span>
-        <span>COEP · MIT-WPU · Symbiosis · VIT · SPPU · PICT · AIT</span>
-      </div>
+      <small>© 2025 CampusNest Pune. Verified living, transparent decisions.</small>
     </footer>
   )
 }
@@ -442,12 +436,15 @@ export function ListingCard({
         <div className="card-image-wrap" onClick={onOpen}>
           <img
             src={listing.images?.[0] || listing.image}
-            alt={`${listing.title} in ${listing.locality}`}
+            alt={`${listing.title} real photo`}
             loading="lazy"
             className="listing-photo-img"
             onError={() => setImgFailed(true)}
           />
           <span className="card-category-badge">{listing.category}</span>
+          <span className="real-photo-badge">
+            <ShieldCheck size={11} /> Real Photos
+          </span>
           <button
             type="button"
             className={`card-wishlist-overlay ${saved ? 'saved' : ''}`}
@@ -458,14 +455,14 @@ export function ListingCard({
             aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
             title={saved ? 'Remove from wishlist' : 'Save to wishlist'}
           >
-            <Heart size={15} fill={saved ? '#C85A32' : 'none'} color={saved ? '#C85A32' : '#122B28'} />
+            <Heart size={16} fill={saved ? '#ef4444' : 'rgba(0,0,0,0.3)'} color={saved ? '#ef4444' : '#ffffff'} />
           </button>
         </div>
       ) : (
         <div className="card-image-wrap card-fallback-wrap" onClick={onOpen}>
           <div className="card-fallback-canvas architectural-card">
             <div className="fallback-category-icon">
-              <Building2 size={28} color="#122B28" />
+              <Building2 size={32} color="#0F2942" />
             </div>
             <span className="fallback-locality">{listing.locality}, Pune</span>
             <span className="fallback-category-sub">{listing.category}</span>
@@ -477,7 +474,7 @@ export function ListingCard({
               onClick={(e) => e.stopPropagation()}
               title="View photos and location on Google Maps"
             >
-              <ExternalLink size={12} /> View on Maps
+              <ExternalLink size={12} /> View on Google Maps
             </a>
           </div>
           <span className="card-category-badge">{listing.category}</span>
@@ -491,12 +488,13 @@ export function ListingCard({
             aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
             title={saved ? 'Remove from wishlist' : 'Save to wishlist'}
           >
-            <Heart size={15} fill={saved ? '#C85A32' : 'none'} color={saved ? '#C85A32' : '#122B28'} />
+            <Heart size={16} fill={saved ? '#ef4444' : 'rgba(0,0,0,0.3)'} color={saved ? '#ef4444' : '#ffffff'} />
           </button>
         </div>
       )}
 
       <div className="card-content">
+        {/* Tier 1: Top Row (Clamped Title + Unified Verified Real Photos Shield Badge + Wishlist) */}
         <div>
           <div className="card-title-row">
             <div className="card-title-wrap">
@@ -511,26 +509,26 @@ export function ListingCard({
                       onClick={(e) => e.stopPropagation()}
                       className="verified-real-shield-badge cursor-help border-0"
                     >
-                      <ShieldCheck size={12} /> Verified Stay
+                      <ShieldCheck size={13} /> Verified Real Photos
                     </button>
                   </HoverCardTrigger>
-                  <HoverCardContent align="start" className="w-72 border-[#E6E1D9] bg-white p-3.5 shadow-lg">
+                  <HoverCardContent align="start" className="w-72 border-emerald-200 bg-white p-3.5 shadow-xl">
                     <div className="flex items-start gap-2.5">
-                      <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#EDF5F1] text-[#1F6B4E]">
+                      <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
                         <ShieldCheck size={15} />
                       </div>
                       <div className="space-y-1">
-                        <h4 className="font-heading text-xs font-bold text-[#122B28]">
-                          Address &amp; Photos Checked
+                        <h4 className="font-heading text-xs font-bold text-[#0F2942]">
+                          Parent & Student Safety Verified
                         </h4>
-                        <p className="text-[11px] leading-relaxed text-[#646C69]">
-                          Property photographs matched with {listing.source || 'Google Maps'} coordinates in {listing.locality}. Direct owner contact with zero brokerage.
+                        <p className="text-[11px] leading-relaxed text-slate-600">
+                          Actual property photographs matched with {listing.source || 'Google Maps'} coordinates in {listing.locality}. Zero brokerage fees.
                         </p>
                         {listing.rating ? (
-                          <div className="flex items-center gap-1.5 pt-1 text-[11px] font-semibold text-[#1F6B4E]">
-                            <Star size={11} className="fill-amber-500 text-amber-500" />
+                          <div className="flex items-center gap-1.5 pt-1 text-[11px] font-semibold text-emerald-700">
+                            <Star size={11} className="fill-amber-400 text-amber-400" />
                             <span>{listing.rating} rating</span>
-                            {listing.userRatingCount ? <span className="text-[#8B918D]">({listing.userRatingCount} reviews)</span> : null}
+                            {listing.userRatingCount ? <span className="text-slate-400">({listing.userRatingCount} reviews)</span> : null}
                           </div>
                         ) : null}
                       </div>
@@ -539,15 +537,30 @@ export function ListingCard({
                 </HoverCard>
               ) : (
                 <span className="verified-badge-subtle">
-                  <BadgeCheck size={12} /> Verified Place
+                  <BadgeCheck size={13} /> Verified Place
                 </span>
               )}
             </div>
+
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  className={`card-wishlist-icon-btn ${saved ? 'saved' : ''}`}
+                  onClick={onSave}
+                  aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
+                >
+                  <Heart size={18} fill={saved ? '#ef4444' : 'none'} color={saved ? '#ef4444' : '#94a3b8'} />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>{saved ? 'Saved in wishlist' : 'Save to wishlist'}</TooltipContent>
+            </Tooltip>
           </div>
 
+          {/* Tier 2: Middle Row (Locality + Near College Chip + Inline Dot-Separated Specs) */}
           <div className="card-location-row">
             <span className="card-loc-text">
-              <MapPin size={12} /> {listing.locality}, {listing.city}
+              <MapPin size={13} /> {listing.locality}, {listing.city}
             </span>
             <a
               href={gmapUrl}
@@ -555,42 +568,42 @@ export function ListingCard({
               rel="noopener noreferrer"
               className="card-gmap-pill"
               onClick={(e) => e.stopPropagation()}
-              title="Open location on Google Maps"
+              title="View on Google Maps"
             >
-              <ExternalLink size={10} /> Maps
+              🗺️ Maps
             </a>
             {listing.collegeName && (
               <span className="card-college-proximity-chip">
-                <GraduationCap size={11} /> {listing.collegeName}{listing.distance !== null ? ` · ${listing.distance} km` : ''}
+                🎓 Near {listing.collegeName} {listing.distance !== null ? `(${listing.distance} km)` : ''}
               </span>
             )}
           </div>
 
           <div className="card-specs-line">
             <span className="spec-item spec-gender">{getGenderTag(listing.genderPreference)}</span>
-            <span className="spec-dot">·</span>
+            <span className="spec-dot">•</span>
             <span className="spec-item">{listing.roomType}</span>
             {listing.wifi && (
               <>
-                <span className="spec-dot">·</span>
+                <span className="spec-dot">•</span>
                 <span className="spec-item"><Wifi size={12} /> Wi-Fi</span>
               </>
             )}
             {listing.food && (
               <>
-                <span className="spec-dot">·</span>
-                <span className="spec-item"><Utensils size={12} /> Meals</span>
+                <span className="spec-dot">•</span>
+                <span className="spec-item">🍽️ Meals</span>
               </>
             )}
             {listing.laundry && (
               <>
-                <span className="spec-dot">·</span>
-                <span className="spec-item"><Shirt size={12} /> Laundry</span>
+                <span className="spec-dot">•</span>
+                <span className="spec-item">🧺 Laundry</span>
               </>
             )}
             {listing.available > 0 && (
               <>
-                <span className="spec-dot">·</span>
+                <span className="spec-dot">•</span>
                 <span className="spec-item spec-vacancy">{listing.available} spots open</span>
               </>
             )}
@@ -950,7 +963,7 @@ export function CategorySelector({
             <div className="toggle-switch-thumb" />
           </div>
           <span className="toggle-label">
-            Verified Photos Only
+            📸 Real Photos Only
             {realCount !== undefined ? ` (${realCount})` : ''}
           </span>
         </button>
