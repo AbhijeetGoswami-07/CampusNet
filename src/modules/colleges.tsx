@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react'
 import {
   MapPin, Users, ExternalLink, Building2, BookOpen, ArrowRight, Star, Utensils,
   Phone, Clock, GraduationCap, Home, Shirt, HeartPulse, Store, ArrowDown,
-  ArrowUpRight, Sparkles, Scissors, ShoppingBag, Calculator, UserCheck
+  ArrowUpRight, Sparkles, Scissors, ShoppingBag, Calculator, UserCheck, Loader2, WifiOff
 } from 'lucide-react'
 import { MapContainer, Marker, Popup, TileLayer, Circle, Tooltip, useMap } from 'react-leaflet'
 import type { LatLngExpression } from 'leaflet'
@@ -303,23 +303,101 @@ function CollegeCard({
   onSelect: (c: College) => void;
   selected: boolean;
 }) {
+  const [imgStatus, setImgStatus] = useState<'loading' | 'loaded' | 'error'>(() =>
+    college.image && college.image.trim().length > 0 ? 'loading' : 'error'
+  )
+  const [retryKey, setRetryKey] = useState(0)
   const gmapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${college.name}, ${college.area}, Pune`)}`
+  const hasImgSrc = Boolean(college.image && college.image.trim().length > 0)
+  const imgSrc = hasImgSrc
+    ? retryKey > 0
+      ? `${college.image}${college.image.includes('?') ? '&' : '?'}retry=${retryKey}`
+      : college.image
+    : ''
 
   return (
     <article
       className={`college-card ${selected ? 'college-card-selected' : ''}`}
       onClick={() => onSelect(college)}
     >
-      <div className="college-card-img">
-        <img
-          src={college.image}
-          alt={college.name}
-          loading="lazy"
-          onError={(e) => {
-            (e.currentTarget as HTMLImageElement).src = '/colleges/coep.jpg'
-          }}
-        />
-        <span className="college-type-badge">{college.type.split('&')[0].trim()}</span>
+      <div className="college-card-img" style={{ position: 'relative', background: '#f1f5f9' }}>
+        {imgStatus === 'loading' && hasImgSrc && (
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 6,
+              background: '#f8fafc',
+              color: '#64748b',
+              fontSize: 12,
+              fontWeight: 600,
+              zIndex: 1
+            }}
+          >
+            <Loader2 size={20} color="#0F2942" className="animate-spin" />
+            <span>Loading campus photo...</span>
+          </div>
+        )}
+
+        {hasImgSrc && imgStatus !== 'error' ? (
+          <img
+            key={`${college.id}-${retryKey}`}
+            src={imgSrc}
+            alt={college.name}
+            loading="lazy"
+            style={{
+              opacity: imgStatus === 'loaded' ? 1 : 0,
+              transition: 'opacity 0.25s ease'
+            }}
+            onLoad={() => setImgStatus('loaded')}
+            onError={() => setImgStatus('error')}
+          />
+        ) : (
+          <div
+            style={{
+              width: '100%',
+              height: '100%',
+              minHeight: 160,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 6,
+              padding: '16px 14px',
+              background: '#f8fafc',
+              borderBottom: '1px solid #e2e8f0',
+              textAlign: 'center',
+              color: '#475569'
+            }}
+          >
+            <WifiOff size={22} color="#64748b" />
+            <span style={{ fontSize: 12, fontWeight: 700, color: '#0F2942' }}>
+              Image not loaded due to network
+            </span>
+            <span style={{ fontSize: 11, color: '#64748b' }}>
+              {college.shortName} campus photo unavailable
+            </span>
+            {hasImgSrc && (
+              <button
+                type="button"
+                className="outline-button"
+                style={{ fontSize: 11, padding: '4px 10px', marginTop: 2 }}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setImgStatus('loading')
+                  setRetryKey((k) => k + 1)
+                }}
+              >
+                Retry image
+              </button>
+            )}
+          </div>
+        )}
+        <span className="college-type-badge" style={{ zIndex: 2 }}>{college.type.split('&')[0].trim()}</span>
       </div>
       <div className="college-card-body">
         <div className="college-shortname">{college.shortName}</div>

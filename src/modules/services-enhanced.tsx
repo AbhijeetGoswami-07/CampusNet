@@ -62,7 +62,9 @@ function ServiceCard({
             <span style={{ fontSize: 30, display: 'block', marginBottom: 4 }}>
               {service.category === 'mess' ? '🍽️' : service.category === 'laundry' ? '👕' : service.category === 'library' ? '📚' : service.category === 'medical' ? '🏥' : '🛒'}
             </span>
-            <span style={{ fontSize: 11, fontWeight: 700, color: '#0F2942' }}>{service.locality || 'Pune'}</span>
+            <span style={{ fontSize: 11, fontWeight: 700, color: '#0F2942', display: 'block' }}>
+              {imgError ? 'Image not loaded due to network' : service.locality || 'Pune'}
+            </span>
           </div>
         )}
         <span
