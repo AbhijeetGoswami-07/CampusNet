@@ -4,6 +4,7 @@ import { CategorySelector, ComparisonTable, CostBreakdown, EmptyState, EnquiryMo
 import SpotlightCard from '@/components/SpotlightCard'
 import CountUp from '@/components/CountUp'
 import AnimatedContent from '@/components/AnimatedContent'
+import RotatingText from '@/components/RotatingText'
 import { puneColleges, puneServices } from './data-pune'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -52,7 +53,24 @@ export function HomePage({ go }: { go: (page: string) => void }) {
       <section className="portal-hero">
         <AnimatedContent trigger="mount" distance={26} duration={0.65} ease="power3.out">
           <p className="eyebrow">VERIFIED PUNE STUDENT LIVING</p>
-          <h1>Find a place that<br /><em>feels like home.</em></h1>
+          <h1>
+            Find a verified{' '}
+            <RotatingText
+              texts={['Hostel', 'PG', 'Flat', 'Room']}
+              effect="slide"
+              direction="up"
+              highlight
+              highlightColor="#0F2942"
+              staggerFrom="last"
+              staggerDuration={0.025}
+              splitLevelClassName="overflow-hidden pb-0.5"
+              mainClassName="inline-flex align-baseline leading-none shadow-sm"
+              rotationInterval={2300}
+              pauseOnHover
+            />
+            <br />
+            <em>that feels like home.</em>
+          </h1>
           <p>Transparent listings for flats, hostels, PGs, messes, and flatmates across Pune — near COEP, Symbiosis, MIT, VIT & SPPU.</p>
           <SearchBar onSearch={(val) => go(`search?q=${encodeURIComponent(val)}`)} />
           <div className="hero-trust">
