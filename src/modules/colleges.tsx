@@ -135,23 +135,24 @@ function ServiceThumbnail({ image, name, category }: { image?: string; name: str
       />
     )
   }
+  const emoji = category === 'mess' ? '🍽️' : category === 'laundry' ? '👕' : category === 'medical' ? '🏥' : category === 'grocery' ? '🛒' : '📚'
   return (
     <div
       style={{
         width: 68,
         height: 68,
         borderRadius: 8,
-        background: '#FAF8F5',
-        border: '1px solid #E6E1D9',
-        color: '#122B28',
+        background: '#f8fafc',
+        border: '1px solid #e2e8f0',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
+        fontSize: 24,
         flexShrink: 0
       }}
       aria-label={name}
     >
-      {category === 'mess' ? <Utensils size={22} /> : category === 'laundry' ? <Shirt size={22} /> : category === 'medical' ? <HeartPulse size={22} /> : category === 'grocery' ? <ShoppingBag size={22} /> : <BookOpen size={22} />}
+      {emoji}
     </div>
   )
 }
@@ -414,15 +415,24 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
       image: l.image || ''
     }))
 
-  const messPool = [...puneServices.filter(s => s.category === 'mess'), ...extraMessFromListings]
-  const laundryPool = [...puneServices.filter(s => s.category === 'laundry'), ...extraLaundryFromListings]
+  const realServices = puneServices.filter(
+    s => Boolean(s.image && s.image.trim().length > 0 && s.hasRealPhoto !== false)
+  )
+  const messPool = [
+    ...realServices.filter(s => s.category === 'mess'),
+    ...extraMessFromListings.filter(m => Boolean(m.image && m.image.trim().length > 0))
+  ]
+  const laundryPool = [
+    ...realServices.filter(s => s.category === 'laundry'),
+    ...extraLaundryFromListings.filter(l => Boolean(l.image && l.image.trim().length > 0))
+  ]
 
   // Adaptive radius: check 2.0 km first; if fewer than 4 options, expand to 3.0 km (and nearest 4 fallback if needed)
   const hostelsResult = getNearbyWithAdaptiveRadius(housingPool, selected, 4, 2.0, 3.0)
   const messesResult = getNearbyWithAdaptiveRadius(messPool, selected, 4, 2.0, 3.0)
   const laundryResult = getNearbyWithAdaptiveRadius(laundryPool, selected, 4, 2.0, 3.0)
-  const medicalResult = getNearbyWithAdaptiveRadius(puneServices.filter(s => s.category === 'medical'), selected, 4, 2.0, 3.0)
-  const martsResult = getNearbyWithAdaptiveRadius(puneServices.filter(s => s.category === 'grocery'), selected, 4, 2.0, 3.0)
+  const medicalResult = getNearbyWithAdaptiveRadius(realServices.filter(s => s.category === 'medical'), selected, 4, 2.0, 3.0)
+  const martsResult = getNearbyWithAdaptiveRadius(realServices.filter(s => s.category === 'grocery'), selected, 4, 2.0, 3.0)
 
   const nearbyListings = hostelsResult.items
   const nearbyMesses = messesResult.items
@@ -556,7 +566,7 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
     <section className="page-section">
       <div className="page-heading">
         <div>
-          <p className="eyebrow">PUNE COLLEGE PROXIMITY ZONES</p>
+          <p className="eyebrow">MODULE 6 · COLLEGE & 2–3 KM PROXIMITY ZONE</p>
           <h1>Pune University & College Hubs</h1>
           <p>
             Explore verified student accommodations, messes, and daily services within <strong>2.0 km</strong> — automatically expanding to <strong>3.0 km</strong> whenever fewer than 4 options exist so every campus shows at least 4 choices per service.
@@ -699,7 +709,7 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                 onClick={() => setMapEngine('google')}
                 title="Google Maps JavaScript API with Satellite & Street View"
               >
-                Google Maps (Precise)
+                🗺️ Google Maps (Precise)
               </button>
               <button
                 type="button"
@@ -707,7 +717,7 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                 onClick={() => setMapEngine('leaflet')}
                 title="OpenStreetMap Standard Tiles"
               >
-                OpenStreetMap
+                🌍 OpenStreetMap
               </button>
             </div>
           </div>
@@ -968,7 +978,7 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                             />
                           ) : (
                             <div className="nearby-listing-fallback-icon">
-                              <Building2 size={22} />
+                              {l.category === 'Hostel' ? '🏢' : l.category === 'Flat' ? '🏠' : l.category === 'Mess' ? '🍽️' : l.category === 'Laundry' ? '🧺' : '🛏️'}
                             </div>
                           )}
                           <div className="listing-info">
@@ -1240,7 +1250,7 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                         Find roommates from {selected.shortName} who match your budget, sleep schedule, study habits, and dietary preferences.
                       </p>
                       <div className="see-other-card-footer">
-                        <span>Matching Directory</span>
+                        <span>Module 2 · Matching Tool</span>
                         <span>Find Flatmate <ArrowRight size={14} style={{ display: 'inline', verticalAlign: '-2px' }} /></span>
                       </div>
                     </div>
@@ -1260,7 +1270,7 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                         Simulate total recurring monthly budget for {selected.shortName} including rent, mess, laundry, Wi-Fi, and daily travel expenses.
                       </p>
                       <div className="see-other-card-footer">
-                        <span>Budget Calculator</span>
+                        <span>Module 4 · Budget Tool</span>
                         <span>Estimate Costs <ArrowRight size={14} style={{ display: 'inline', verticalAlign: '-2px' }} /></span>
                       </div>
                     </div>

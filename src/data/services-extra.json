@@ -14,7 +14,8 @@
     "description": "Verified grocery option near COEP Technological University in Shivajinagar, Pune.",
     "collegeName": "COEP Technological University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-grocery-dmart-ready.jpg"
+    "image": "/services/gm-grocery-dmart-ready.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-dmart-pune-satara-parvati",
@@ -31,7 +32,8 @@
     "description": "Verified grocery option near COEP Technological University in Shivajinagar, Pune.",
     "collegeName": "COEP Technological University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-grocery-dmart-pune-satara-parvati.jpg"
+    "image": "/services/gm-grocery-dmart-pune-satara-parvati.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-dmart-wanawadi",
@@ -48,7 +50,8 @@
     "description": "Verified grocery option near COEP Technological University in Shivajinagar, Pune.",
     "collegeName": "COEP Technological University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-grocery-dmart-wanawadi.jpg"
+    "image": "/services/gm-grocery-dmart-wanawadi.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-dmart-kalyani-nagar",
@@ -65,7 +68,8 @@
     "description": "Verified grocery option near COEP Technological University in Shivajinagar, Pune.",
     "collegeName": "COEP Technological University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-grocery-dmart-kalyani-nagar.jpg"
+    "image": "/services/gm-grocery-dmart-kalyani-nagar.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-reliance-smart-superstore",
@@ -82,7 +86,8 @@
     "description": "Verified grocery option near MIT World Peace University in Kothrud, Pune.",
     "collegeName": "MIT World Peace University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-grocery-reliance-smart-superstore.jpg"
+    "image": "/services/gm-grocery-reliance-smart-superstore.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-dmart-karve-nagar",
@@ -99,7 +104,8 @@
     "description": "Verified grocery option near MIT World Peace University in Kothrud, Pune.",
     "collegeName": "MIT World Peace University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-grocery-dmart-karve-nagar.jpg"
+    "image": "/services/gm-grocery-dmart-karve-nagar.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-reliance-smart-bazaar",
@@ -116,7 +122,8 @@
     "description": "Verified grocery option near Symbiosis Law School in Viman Nagar, Pune.",
     "collegeName": "Symbiosis Law School",
     "source": "Google Maps Verified",
-    "image": "/services/gm-grocery-reliance-smart-bazaar.jpg"
+    "image": "/services/gm-grocery-reliance-smart-bazaar.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-royal-food-mart-qualital",
@@ -133,7 +140,8 @@
     "description": "Verified grocery option near Symbiosis Law School in Viman Nagar, Pune.",
     "collegeName": "Symbiosis Law School",
     "source": "Google Maps Verified",
-    "image": "/services/gm-grocery-royal-food-mart-qualital.jpg"
+    "image": "/services/gm-grocery-royal-food-mart-qualital.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-dmart-ambegaon",
@@ -150,7 +158,8 @@
     "description": "Verified grocery option near Pune Institute of Computer Technology in Dhankawadi, Pune.",
     "collegeName": "Pune Institute of Computer Technology",
     "source": "Google Maps Verified",
-    "image": "/services/gm-grocery-dmart-ambegaon.jpg"
+    "image": "/services/gm-grocery-dmart-ambegaon.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-dmart-minimax",
@@ -167,7 +176,8 @@
     "description": "Verified grocery option near Pune Institute of Computer Technology in Dhankawadi, Pune.",
     "collegeName": "Pune Institute of Computer Technology",
     "source": "Google Maps Verified",
-    "image": "/services/gm-grocery-dmart-minimax.jpg"
+    "image": "/services/gm-grocery-dmart-minimax.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-dmart-abhiruchi-mall",
@@ -184,7 +194,8 @@
     "description": "Verified grocery option near Pune Institute of Computer Technology in Dhankawadi, Pune.",
     "collegeName": "Pune Institute of Computer Technology",
     "source": "Google Maps Verified",
-    "image": "/services/gm-grocery-dmart-abhiruchi-mall.jpg"
+    "image": "/services/gm-grocery-dmart-abhiruchi-mall.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-dmart-kondhwa",
@@ -201,7 +212,8 @@
     "description": "Verified grocery option near Pune Institute of Computer Technology in Dhankawadi, Pune.",
     "collegeName": "Pune Institute of Computer Technology",
     "source": "Google Maps Verified",
-    "image": "/services/gm-grocery-dmart-kondhwa.jpg"
+    "image": "/services/gm-grocery-dmart-kondhwa.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-global-mart",
@@ -218,7 +230,8 @@
     "description": "Verified grocery option near MIT Academy of Engineering in Alandi, Pune.",
     "collegeName": "MIT Academy of Engineering",
     "source": "Google Maps Verified",
-    "image": "/services/grocery-global-mart.jpg"
+    "image": "/services/gm-grocery-global-mart.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-shree-kanhaiya-super-market",
@@ -235,7 +248,8 @@
     "description": "Verified grocery option near MIT Academy of Engineering in Alandi, Pune.",
     "collegeName": "MIT Academy of Engineering",
     "source": "Google Maps Verified",
-    "image": "/services/grocery-shree-kanhaiya-super-market.jpg"
+    "image": "/services/gm-grocery-shree-kanhaiya-super-market.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-balaji-super-shopping",
@@ -252,7 +266,8 @@
     "description": "Verified grocery option near MIT Academy of Engineering in Alandi, Pune.",
     "collegeName": "MIT Academy of Engineering",
     "source": "Google Maps Verified",
-    "image": "/services/gm-grocery-balaji-super-shopping.jpg"
+    "image": "/services/gm-grocery-balaji-super-shopping.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-the-green-grocer",
@@ -269,7 +284,8 @@
     "description": "Verified grocery option near MIT Academy of Engineering in Alandi, Pune.",
     "collegeName": "MIT Academy of Engineering",
     "source": "Google Maps Verified",
-    "image": "/services/gm-grocery-the-green-grocer.jpg"
+    "image": "/services/gm-grocery-the-green-grocer.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-dhanshree-super-market",
@@ -286,7 +302,8 @@
     "description": "Verified grocery option near Symbiosis Institute of Technology in Lavale, Pune.",
     "collegeName": "Symbiosis Institute of Technology",
     "source": "Google Maps Verified",
-    "image": "/services/grocery-dhanshree-super-market.jpg"
+    "image": "/services/gm-grocery-dhanshree-super-market.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-surabhi-super-market",
@@ -303,7 +320,8 @@
     "description": "Verified grocery option near Symbiosis Institute of Technology in Lavale, Pune.",
     "collegeName": "Symbiosis Institute of Technology",
     "source": "Google Maps Verified",
-    "image": "/services/grocery-surabhi-super-market.jpg"
+    "image": "/services/gm-grocery-surabhi-super-market.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-ganesh-super-shoppe",
@@ -320,7 +338,8 @@
     "description": "Verified grocery option near Symbiosis Institute of Technology in Lavale, Pune.",
     "collegeName": "Symbiosis Institute of Technology",
     "source": "Google Maps Verified",
-    "image": "/services/grocery-ganesh-super-shoppe.jpg"
+    "image": "/services/gm-grocery-ganesh-super-shoppe.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-aanandi-foods",
@@ -337,7 +356,8 @@
     "description": "Verified grocery option near Symbiosis Institute of Technology in Lavale, Pune.",
     "collegeName": "Symbiosis Institute of Technology",
     "source": "Google Maps Verified",
-    "image": "/services/grocery-aanandi-foods.jpg"
+    "image": "/services/gm-grocery-aanandi-foods.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-tumbledry-dry-clean-laundry-service",
@@ -354,7 +374,8 @@
     "description": "Verified laundry option near COEP Technological University in Shivajinagar, Pune.",
     "collegeName": "COEP Technological University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-laundry-tumbledry-dry-clean-laundry-service.jpg"
+    "image": "/services/gm-laundry-tumbledry-dry-clean-laundry-service.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-deluxe-dyers-dry-cleaners-laundry-and-dry-cleani",
@@ -371,7 +392,8 @@
     "description": "Verified laundry option near COEP Technological University in Shivajinagar, Pune.",
     "collegeName": "COEP Technological University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-laundry-deluxe-dyers-dry-cleaners-laundry-and-dry-cleani.jpg"
+    "image": "/services/gm-laundry-deluxe-dyers-dry-cleaners-laundry-and-dry-cleani.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-sunbright-and-drycleaners",
@@ -388,7 +410,8 @@
     "description": "Verified laundry option near COEP Technological University in Shivajinagar, Pune.",
     "collegeName": "COEP Technological University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-laundry-sunbright-and-drycleaners.jpg"
+    "image": "/services/gm-laundry-sunbright-and-drycleaners.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-vilas-dry-cleaners",
@@ -405,7 +428,8 @@
     "description": "Verified laundry option near COEP Technological University in Shivajinagar, Pune.",
     "collegeName": "COEP Technological University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-laundry-vilas-dry-cleaners.jpg"
+    "image": "/services/gm-laundry-vilas-dry-cleaners.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-super-drycleaners",
@@ -422,7 +446,8 @@
     "description": "Verified laundry option near MIT World Peace University in Kothrud, Pune.",
     "collegeName": "MIT World Peace University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-laundry-super-drycleaners.jpg"
+    "image": "/services/gm-laundry-super-drycleaners.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-the-laundry-depot",
@@ -439,7 +464,8 @@
     "description": "Verified laundry option near MIT World Peace University in Kothrud, Pune.",
     "collegeName": "MIT World Peace University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-laundry-the-laundry-depot.jpg"
+    "image": "/services/gm-laundry-the-laundry-depot.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-deluxe-dyers-dry-cleaners",
@@ -456,7 +482,8 @@
     "description": "Verified laundry option near MIT World Peace University in Kothrud, Pune.",
     "collegeName": "MIT World Peace University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-laundry-deluxe-dyers-dry-cleaners.jpg"
+    "image": "/services/gm-laundry-deluxe-dyers-dry-cleaners.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-washify-laundry-kothrud-pune-free-pickup-drop",
@@ -473,7 +500,8 @@
     "description": "Verified laundry option near MIT World Peace University in Kothrud, Pune.",
     "collegeName": "MIT World Peace University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-laundry-washify-laundry-kothrud-pune-free-pickup-drop.jpg"
+    "image": "/services/gm-laundry-washify-laundry-kothrud-pune-free-pickup-drop.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-lndry-premium-laundry-dry-clean-shoes-bag-care",
@@ -490,7 +518,8 @@
     "description": "Verified laundry option near Symbiosis Law School in Viman Nagar, Pune.",
     "collegeName": "Symbiosis Law School",
     "source": "Google Maps Verified",
-    "image": "/services/gm-laundry-lndry-premium-laundry-dry-clean-shoes-bag-care.jpg"
+    "image": "/services/gm-laundry-lndry-premium-laundry-dry-clean-shoes-bag-care.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-the-laundry-place-professional-laundry-dry-clean",
@@ -507,7 +536,8 @@
     "description": "Verified laundry option near Symbiosis Law School in Viman Nagar, Pune.",
     "collegeName": "Symbiosis Law School",
     "source": "Google Maps Verified",
-    "image": "/services/gm-laundry-the-laundry-place-professional-laundry-dry-clean.jpg"
+    "image": "/services/gm-laundry-the-laundry-place-professional-laundry-dry-clean.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-my-dhobi-premium-drycleaners-laundromat-services",
@@ -524,7 +554,8 @@
     "description": "Verified laundry option near Symbiosis Law School in Viman Nagar, Pune.",
     "collegeName": "Symbiosis Law School",
     "source": "Google Maps Verified",
-    "image": "/services/gm-laundry-my-dhobi-premium-drycleaners-laundromat-services.jpg"
+    "image": "/services/gm-laundry-my-dhobi-premium-drycleaners-laundromat-services.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-spotless-laundrimate",
@@ -541,7 +572,8 @@
     "description": "Verified laundry option near Symbiosis Law School in Viman Nagar, Pune.",
     "collegeName": "Symbiosis Law School",
     "source": "Google Maps Verified",
-    "image": "/services/gm-laundry-spotless-laundrimate.jpg"
+    "image": "/services/gm-laundry-spotless-laundrimate.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-shree-vighnaharta-drycleaners",
@@ -558,7 +590,8 @@
     "description": "Verified laundry option near VIT Pune in Bibwewadi, Pune.",
     "collegeName": "VIT Pune",
     "source": "Google Maps Verified",
-    "image": "/services/gm-laundry-shree-vighnaharta-drycleaners.jpg"
+    "image": "/services/gm-laundry-shree-vighnaharta-drycleaners.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-refresh-laundry",
@@ -575,7 +608,8 @@
     "description": "Verified laundry option near VIT Pune in Bibwewadi, Pune.",
     "collegeName": "VIT Pune",
     "source": "Google Maps Verified",
-    "image": "/services/gm-laundry-refresh-laundry.jpg"
+    "image": "/services/gm-laundry-refresh-laundry.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-deluxe-dyers-dry-cleaners-laundry-and-dry-cleani-2",
@@ -592,7 +626,8 @@
     "description": "Verified laundry option near VIT Pune in Bibwewadi, Pune.",
     "collegeName": "VIT Pune",
     "source": "Google Maps Verified",
-    "image": "/services/gm-laundry-deluxe-dyers-dry-cleaners-laundry-and-dry-cleani-2.jpg"
+    "image": "/services/gm-laundry-deluxe-dyers-dry-cleaners-laundry-and-dry-cleani-2.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-coins-dry-cleaners",
@@ -609,7 +644,8 @@
     "description": "Verified laundry option near VIT Pune in Bibwewadi, Pune.",
     "collegeName": "VIT Pune",
     "source": "Google Maps Verified",
-    "image": "/services/gm-laundry-coins-dry-cleaners.jpg"
+    "image": "/services/gm-laundry-coins-dry-cleaners.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-uclean-laundry-dry-cleaning-laundry-services-cha",
@@ -626,7 +662,8 @@
     "description": "Verified laundry option near MIT Academy of Engineering in Alandi, Pune.",
     "collegeName": "MIT Academy of Engineering",
     "source": "Google Maps Verified",
-    "image": "/services/gm-laundry-uclean-laundry-dry-cleaning-laundry-services-cha.jpg"
+    "image": "/services/gm-laundry-uclean-laundry-dry-cleaning-laundry-services-cha.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-jagdamb-best-laundry-and-drycleaners-charoli-fre",
@@ -643,7 +680,8 @@
     "description": "Verified laundry option near MIT Academy of Engineering in Alandi, Pune.",
     "collegeName": "MIT Academy of Engineering",
     "source": "Google Maps Verified",
-    "image": "/services/laundry-jagdamb-best-laundry-and-drycleaners-charoli-fre.jpg"
+    "image": "/services/gm-laundry-jagdamb-best-laundry-and-drycleaners-charoli-fre.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-avm-professional-laundrywala-outlet-1",
@@ -660,7 +698,8 @@
     "description": "Verified laundry option near MIT Academy of Engineering in Alandi, Pune.",
     "collegeName": "MIT Academy of Engineering",
     "source": "Google Maps Verified",
-    "image": "/services/laundry-avm-professional-laundrywala-outlet-1.jpg"
+    "image": "/services/gm-laundry-avm-professional-laundrywala-outlet-1.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-sai-laundry-services",
@@ -677,7 +716,8 @@
     "description": "Verified laundry option near MIT Academy of Engineering in Alandi, Pune.",
     "collegeName": "MIT Academy of Engineering",
     "source": "Google Maps Verified",
-    "image": "/services/laundry-sai-laundry-services.jpg"
+    "image": "/services/gm-laundry-sai-laundry-services.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-turbodry-laundry-dighi",
@@ -694,7 +734,8 @@
     "description": "Verified laundry option near Army Institute of Technology in Dighi, Pune.",
     "collegeName": "Army Institute of Technology",
     "source": "Google Maps Verified",
-    "image": "/services/gm-laundry-turbodry-laundry-dighi.jpg"
+    "image": "/services/gm-laundry-turbodry-laundry-dighi.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-one-wash-clean-laundry-dighi",
@@ -711,7 +752,8 @@
     "description": "Verified laundry option near Army Institute of Technology in Dighi, Pune.",
     "collegeName": "Army Institute of Technology",
     "source": "Google Maps Verified",
-    "image": "/services/gm-laundry-one-wash-clean-laundry-dighi.jpg"
+    "image": "/services/gm-laundry-one-wash-clean-laundry-dighi.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-laundrywala-laundry-dry-cleaners",
@@ -728,7 +770,8 @@
     "description": "Verified laundry option near Army Institute of Technology in Dighi, Pune.",
     "collegeName": "Army Institute of Technology",
     "source": "Google Maps Verified",
-    "image": "/services/gm-laundry-laundrywala-laundry-dry-cleaners.jpg"
+    "image": "/services/gm-laundry-laundrywala-laundry-dry-cleaners.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-a-to-z-kwick-wash-laundry-and-dry-cleaning",
@@ -745,7 +788,8 @@
     "description": "Verified laundry option near Army Institute of Technology in Dighi, Pune.",
     "collegeName": "Army Institute of Technology",
     "source": "Google Maps Verified",
-    "image": "/services/gm-laundry-a-to-z-kwick-wash-laundry-and-dry-cleaning.jpg"
+    "image": "/services/gm-laundry-a-to-z-kwick-wash-laundry-and-dry-cleaning.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-wellness-forever-pharmacy-f-c-road-road",
@@ -762,7 +806,8 @@
     "description": "Verified medical option near COEP Technological University in Shivajinagar, Pune.",
     "collegeName": "COEP Technological University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-wellness-forever-pharmacy-f-c-road-road.jpg"
+    "image": "/services/gm-medical-wellness-forever-pharmacy-f-c-road-road.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-sancheti-drug-store",
@@ -779,7 +824,8 @@
     "description": "Verified medical option near COEP Technological University in Shivajinagar, Pune.",
     "collegeName": "COEP Technological University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-sancheti-drug-store.jpg"
+    "image": "/services/gm-medical-sancheti-drug-store.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-mauli-medico",
@@ -796,7 +842,8 @@
     "description": "Verified medical option near COEP Technological University in Shivajinagar, Pune.",
     "collegeName": "COEP Technological University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-mauli-medico.jpg"
+    "image": "/services/gm-medical-mauli-medico.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-wellness-medical-24",
@@ -813,7 +860,8 @@
     "description": "Verified medical option near COEP Technological University in Shivajinagar, Pune.",
     "collegeName": "COEP Technological University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-wellness-medical-24.jpg"
+    "image": "/services/gm-medical-wellness-medical-24.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-krishna-medical-store",
@@ -830,7 +878,8 @@
     "description": "Verified medical option near MIT World Peace University in Kothrud, Pune.",
     "collegeName": "MIT World Peace University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-krishna-medical-store.jpg"
+    "image": "/services/gm-medical-krishna-medical-store.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-vighnaharta-generic-medicine-store",
@@ -847,7 +896,8 @@
     "description": "Verified medical option near MIT World Peace University in Kothrud, Pune.",
     "collegeName": "MIT World Peace University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-vighnaharta-generic-medicine-store.jpg"
+    "image": "/services/gm-medical-vighnaharta-generic-medicine-store.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-med-nx-pharmacy-supermarket",
@@ -864,7 +914,8 @@
     "description": "Verified medical option near MIT World Peace University in Kothrud, Pune.",
     "collegeName": "MIT World Peace University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-med-nx-pharmacy-supermarket.jpg"
+    "image": "/services/gm-medical-med-nx-pharmacy-supermarket.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-shrinath-medicos",
@@ -881,7 +932,8 @@
     "description": "Verified medical option near MIT World Peace University in Kothrud, Pune.",
     "collegeName": "MIT World Peace University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-shrinath-medicos.jpg"
+    "image": "/services/gm-medical-shrinath-medicos.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-wellness-forever-pharmacy-viman-nagar",
@@ -898,7 +950,8 @@
     "description": "Verified medical option near Symbiosis Law School in Viman Nagar, Pune.",
     "collegeName": "Symbiosis Law School",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-wellness-forever-pharmacy-viman-nagar.jpg"
+    "image": "/services/gm-medical-wellness-forever-pharmacy-viman-nagar.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-apollo-pharmacy-pune-viman-nagar",
@@ -915,7 +968,8 @@
     "description": "Verified medical option near Symbiosis Law School in Viman Nagar, Pune.",
     "collegeName": "Symbiosis Law School",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-apollo-pharmacy-pune-viman-nagar.jpg"
+    "image": "/services/gm-medical-apollo-pharmacy-pune-viman-nagar.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-apollo-pharmacy-viman-nagar-clinic-pharmacy",
@@ -932,7 +986,8 @@
     "description": "Verified medical option near Symbiosis Law School in Viman Nagar, Pune.",
     "collegeName": "Symbiosis Law School",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-apollo-pharmacy-viman-nagar-clinic-pharmacy.jpg"
+    "image": "/services/gm-medical-apollo-pharmacy-viman-nagar-clinic-pharmacy.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-new-mahadev-medical-pharmacy",
@@ -949,7 +1004,8 @@
     "description": "Verified medical option near Symbiosis Law School in Viman Nagar, Pune.",
     "collegeName": "Symbiosis Law School",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-new-mahadev-medical-pharmacy.jpg"
+    "image": "/services/gm-medical-new-mahadev-medical-pharmacy.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-zeno-health-pharmacy-dhankawadi-pune",
@@ -966,7 +1022,8 @@
     "description": "Verified medical option near VIT Pune in Bibwewadi, Pune.",
     "collegeName": "VIT Pune",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-zeno-health-pharmacy-dhankawadi-pune.jpg"
+    "image": "/services/gm-medical-zeno-health-pharmacy-dhankawadi-pune.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-zeno-health-pharmacy-bibwewadi-pune",
@@ -983,7 +1040,8 @@
     "description": "Verified medical option near VIT Pune in Bibwewadi, Pune.",
     "collegeName": "VIT Pune",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-zeno-health-pharmacy-bibwewadi-pune.jpg"
+    "image": "/services/gm-medical-zeno-health-pharmacy-bibwewadi-pune.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-gayatri-medical",
@@ -1000,7 +1058,8 @@
     "description": "Verified medical option near VIT Pune in Bibwewadi, Pune.",
     "collegeName": "VIT Pune",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-gayatri-medical.jpg"
+    "image": "/services/gm-medical-gayatri-medical.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-samruddhi-medical-and-general-stores",
@@ -1017,7 +1076,8 @@
     "description": "Verified medical option near VIT Pune in Bibwewadi, Pune.",
     "collegeName": "VIT Pune",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-samruddhi-medical-and-general-stores.jpg"
+    "image": "/services/gm-medical-samruddhi-medical-and-general-stores.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-anand-medical-general-stores",
@@ -1034,7 +1094,8 @@
     "description": "Verified medical option near MIT Academy of Engineering in Alandi, Pune.",
     "collegeName": "MIT Academy of Engineering",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-anand-medical-general-stores.jpg"
+    "image": "/services/gm-medical-anand-medical-general-stores.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-nagar-medico",
@@ -1051,7 +1112,8 @@
     "description": "Verified medical option near MIT Academy of Engineering in Alandi, Pune.",
     "collegeName": "MIT Academy of Engineering",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-nagar-medico.jpg"
+    "image": "/services/gm-medical-nagar-medico.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-krishna-medico",
@@ -1068,7 +1130,8 @@
     "description": "Verified medical option near MIT Academy of Engineering in Alandi, Pune.",
     "collegeName": "MIT Academy of Engineering",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-krishna-medico.jpg"
+    "image": "/services/gm-medical-krishna-medico.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-shivshakti-generic-plus-pharmacy",
@@ -1085,7 +1148,8 @@
     "description": "Verified medical option near MIT Academy of Engineering in Alandi, Pune.",
     "collegeName": "MIT Academy of Engineering",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-shivshakti-generic-plus-pharmacy.jpg"
+    "image": "/services/gm-medical-shivshakti-generic-plus-pharmacy.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-zeno-health-pharmacy-dighi-pune",
@@ -1102,7 +1166,8 @@
     "description": "Verified medical option near Army Institute of Technology in Dighi, Pune.",
     "collegeName": "Army Institute of Technology",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-zeno-health-pharmacy-dighi-pune.jpg"
+    "image": "/services/gm-medical-zeno-health-pharmacy-dighi-pune.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-jj-medicals",
@@ -1119,7 +1184,8 @@
     "description": "Verified medical option near Army Institute of Technology in Dighi, Pune.",
     "collegeName": "Army Institute of Technology",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-jj-medicals.jpg"
+    "image": "/services/gm-medical-jj-medicals.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-medplus-mauli-nagar",
@@ -1136,7 +1202,8 @@
     "description": "Verified medical option near Army Institute of Technology in Dighi, Pune.",
     "collegeName": "Army Institute of Technology",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-medplus-mauli-nagar.jpg"
+    "image": "/services/gm-medical-medplus-mauli-nagar.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-dighi-medico",
@@ -1153,7 +1220,8 @@
     "description": "Verified medical option near Army Institute of Technology in Dighi, Pune.",
     "collegeName": "Army Institute of Technology",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-dighi-medico.jpg"
+    "image": "/services/gm-medical-dighi-medico.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-mess-tiffny-a-homely-tiffin-service",
@@ -1170,7 +1238,8 @@
     "description": "Verified mess option near Symbiosis Law School in Viman Nagar, Pune.",
     "collegeName": "Symbiosis Law School",
     "source": "Google Maps Verified",
-    "image": "/services/mess-tiffny-a-homely-tiffin-service.jpg"
+    "image": "/services/gm-mess-tiffny-a-homely-tiffin-service.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-mess-kitchen-story-best-tiffin-service-near-me-lunch-",
@@ -1187,7 +1256,8 @@
     "description": "Verified mess option near Symbiosis Law School in Viman Nagar, Pune.",
     "collegeName": "Symbiosis Law School",
     "source": "Google Maps Verified",
-    "image": "/services/mess-kitchen-story-best-tiffin-service-near-me-lunch-.jpg"
+    "image": "/services/gm-mess-kitchen-story-best-tiffin-service-near-me-lunch-.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-mess-mummy-s-kitchen",
@@ -1204,7 +1274,8 @@
     "description": "Verified mess option near Symbiosis Law School in Viman Nagar, Pune.",
     "collegeName": "Symbiosis Law School",
     "source": "Google Maps Verified",
-    "image": "/services/mess-mummy-s-kitchen.jpg"
+    "image": "/services/gm-mess-mummy-s-kitchen.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-mess-sai-tiffin-service",
@@ -1221,7 +1292,8 @@
     "description": "Verified mess option near Symbiosis Law School in Viman Nagar, Pune.",
     "collegeName": "Symbiosis Law School",
     "source": "Google Maps Verified",
-    "image": "/services/mess-sai-tiffin-service.jpg"
+    "image": "/services/gm-mess-sai-tiffin-service.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-mess-swami-samarth-mess-tiffin",
@@ -1238,7 +1310,8 @@
     "description": "Verified mess option near VIT Pune in Bibwewadi, Pune.",
     "collegeName": "VIT Pune",
     "source": "Google Maps Verified",
-    "image": "/services/mess-swami-samarth-mess-tiffin.jpg"
+    "image": "/services/gm-mess-swami-samarth-mess-tiffin.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-mess-renuka-catering-mess",
@@ -1255,7 +1328,8 @@
     "description": "Verified mess option near VIT Pune in Bibwewadi, Pune.",
     "collegeName": "VIT Pune",
     "source": "Google Maps Verified",
-    "image": "/services/mess-renuka-catering-mess.jpg"
+    "image": "/services/gm-mess-renuka-catering-mess.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-mess-anjali-tiffin-services",
@@ -1272,7 +1346,8 @@
     "description": "Verified mess option near VIT Pune in Bibwewadi, Pune.",
     "collegeName": "VIT Pune",
     "source": "Google Maps Verified",
-    "image": "/services/mess-anjali-tiffin-services.jpg"
+    "image": "/services/gm-mess-anjali-tiffin-services.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-mess-saiba-mess-and-tiffin-service",
@@ -1289,7 +1364,8 @@
     "description": "Verified mess option near VIT Pune in Bibwewadi, Pune.",
     "collegeName": "VIT Pune",
     "source": "Google Maps Verified",
-    "image": "/services/gm-mess-saiba-mess-and-tiffin-service.jpg"
+    "image": "/services/gm-mess-saiba-mess-and-tiffin-service.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-mess-sb-mess-bhojnalay",
@@ -1306,7 +1382,8 @@
     "description": "Verified mess option near MIT Academy of Engineering in Alandi, Pune.",
     "collegeName": "MIT Academy of Engineering",
     "source": "Google Maps Verified",
-    "image": "/services/gm-mess-sb-mess-bhojnalay.jpg"
+    "image": "/services/gm-mess-sb-mess-bhojnalay.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-mess-yadnya-bhojnalay-mess",
@@ -1323,7 +1400,8 @@
     "description": "Verified mess option near MIT Academy of Engineering in Alandi, Pune.",
     "collegeName": "MIT Academy of Engineering",
     "source": "Google Maps Verified",
-    "image": "/services/mess-yadnya-bhojnalay-mess.jpg"
+    "image": "/services/gm-mess-yadnya-bhojnalay-mess.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-mess-mathura-boys-hostel-alandi",
@@ -1340,7 +1418,8 @@
     "description": "Verified mess option near MIT Academy of Engineering in Alandi, Pune.",
     "collegeName": "MIT Academy of Engineering",
     "source": "Google Maps Verified",
-    "image": "/services/mess-mathura-boys-hostel-alandi.jpg"
+    "image": "/services/gm-mess-mathura-boys-hostel-alandi.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-mess-dyanwardhini-hostel",
@@ -1357,7 +1436,8 @@
     "description": "Verified mess option near MIT Academy of Engineering in Alandi, Pune.",
     "collegeName": "MIT Academy of Engineering",
     "source": "Google Maps Verified",
-    "image": "/services/gm-mess-dyanwardhini-hostel.jpg"
+    "image": "/services/gm-mess-dyanwardhini-hostel.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-mess-devyani-monthly-mess",
@@ -1374,7 +1454,8 @@
     "description": "Verified mess option near Army Institute of Technology in Dighi, Pune.",
     "collegeName": "Army Institute of Technology",
     "source": "Google Maps Verified",
-    "image": "/services/mess-devyani-monthly-mess.jpg"
+    "image": "/services/gm-mess-devyani-monthly-mess.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-mess-seema-s-tiffin",
@@ -1391,7 +1472,8 @@
     "description": "Verified mess option near Army Institute of Technology in Dighi, Pune.",
     "collegeName": "Army Institute of Technology",
     "source": "Google Maps Verified",
-    "image": "/services/mess-seema-s-tiffin.jpg"
+    "image": "/services/gm-mess-seema-s-tiffin.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-mess-jyoti-tiffin-service",
@@ -1408,7 +1490,8 @@
     "description": "Verified mess option near Army Institute of Technology in Dighi, Pune.",
     "collegeName": "Army Institute of Technology",
     "source": "Google Maps Verified",
-    "image": "/services/gm-mess-jyoti-tiffin-service.jpg"
+    "image": "",
+    "hasRealPhoto": false
   },
   {
     "id": "gm-mess-ekttara-caterers-and-mess-fresh-homemade-food-av",
@@ -1425,7 +1508,8 @@
     "description": "Verified mess option near Army Institute of Technology in Dighi, Pune.",
     "collegeName": "Army Institute of Technology",
     "source": "Google Maps Verified",
-    "image": "/services/mess-ekttara-caterers-and-mess-fresh-homemade-food-av.jpg"
+    "image": "/services/gm-mess-ekttara-caterers-and-mess-fresh-homemade-food-av.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-mess-",
@@ -1442,7 +1526,8 @@
     "description": "Verified mess option near Savitribai Phule Pune University in Ganeshkhind, Pune.",
     "collegeName": "Savitribai Phule Pune University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-mess-.jpg"
+    "image": "/services/gm-mess-.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-mess-sunita-mess-tiffin-service",
@@ -1459,7 +1544,8 @@
     "description": "Verified mess option near Savitribai Phule Pune University in Ganeshkhind, Pune.",
     "collegeName": "Savitribai Phule Pune University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-mess-sunita-mess-tiffin-service.jpg"
+    "image": "/services/gm-mess-sunita-mess-tiffin-service.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-mess-bangalore-tiffin-room",
@@ -1476,7 +1562,8 @@
     "description": "Verified mess option near Savitribai Phule Pune University in Ganeshkhind, Pune.",
     "collegeName": "Savitribai Phule Pune University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-mess-bangalore-tiffin-room.jpg"
+    "image": "/services/gm-mess-bangalore-tiffin-room.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-mess-youthville-sb-road-1",
@@ -1493,7 +1580,8 @@
     "description": "Verified mess option near Savitribai Phule Pune University in Ganeshkhind, Pune.",
     "collegeName": "Savitribai Phule Pune University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-mess-youthville-sb-road-1.jpg"
+    "image": "/services/gm-mess-youthville-sb-road-1.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-mess-main-canteen",
@@ -1510,7 +1598,8 @@
     "description": "Verified mess option near Symbiosis Institute of Technology in Lavale, Pune.",
     "collegeName": "Symbiosis Institute of Technology",
     "source": "Google Maps Verified",
-    "image": "/services/mess-main-canteen.jpg"
+    "image": "/services/gm-mess-main-canteen.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-mess-sims-mess",
@@ -1527,7 +1616,8 @@
     "description": "Verified mess option near Symbiosis Institute of Technology in Lavale, Pune.",
     "collegeName": "Symbiosis Institute of Technology",
     "source": "Google Maps Verified",
-    "image": "/services/mess-sims-mess.jpg"
+    "image": "/services/gm-mess-sims-mess.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-mess-mane-mess",
@@ -1544,7 +1634,8 @@
     "description": "Verified mess option near Symbiosis Institute of Technology in Lavale, Pune.",
     "collegeName": "Symbiosis Institute of Technology",
     "source": "Google Maps Verified",
-    "image": "/services/mess-mane-mess.jpg"
+    "image": "/services/gm-mess-mane-mess.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-mess-composite-officer-s-mess-pune",
@@ -1561,7 +1652,8 @@
     "description": "Verified mess option near Symbiosis Institute of Technology in Lavale, Pune.",
     "collegeName": "Symbiosis Institute of Technology",
     "source": "Google Maps Verified",
-    "image": "/services/gm-mess-composite-officer-s-mess-pune.jpg"
+    "image": "/services/gm-mess-composite-officer-s-mess-pune.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-a1-dry-cleaners",
@@ -1578,7 +1670,8 @@
     "description": "Verified laundry option near Symbiosis Institute of Technology in Lavale, Pune.",
     "collegeName": "Symbiosis Institute of Technology",
     "source": "Google Maps Verified",
-    "image": "/services/gm-laundry-a1-dry-cleaners.jpg"
+    "image": "/services/gm-laundry-a1-dry-cleaners.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-alldone-laundromat-dry-cleaning-baner-pune",
@@ -1595,7 +1688,8 @@
     "description": "Verified laundry option near Symbiosis Institute of Technology in Lavale, Pune.",
     "collegeName": "Symbiosis Institute of Technology",
     "source": "Google Maps Verified",
-    "image": "/services/gm-laundry-alldone-laundromat-dry-cleaning-baner-pune.jpg"
+    "image": "/services/gm-laundry-alldone-laundromat-dry-cleaning-baner-pune.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-bubbleiq-laundry-dry-clean",
@@ -1612,7 +1706,8 @@
     "description": "Verified laundry option near Symbiosis Institute of Technology in Lavale, Pune.",
     "collegeName": "Symbiosis Institute of Technology",
     "source": "Google Maps Verified",
-    "image": "/services/gm-laundry-bubbleiq-laundry-dry-clean.jpg"
+    "image": "/services/gm-laundry-bubbleiq-laundry-dry-clean.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-whiten-dry",
@@ -1629,7 +1724,8 @@
     "description": "Verified laundry option near Symbiosis Institute of Technology in Lavale, Pune.",
     "collegeName": "Symbiosis Institute of Technology",
     "source": "Google Maps Verified",
-    "image": "/services/gm-laundry-whiten-dry.jpg"
+    "image": "/services/gm-laundry-whiten-dry.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-shri-balaji-medical",
@@ -1646,7 +1742,8 @@
     "description": "Verified medical option near Symbiosis Institute of Technology in Lavale, Pune.",
     "collegeName": "Symbiosis Institute of Technology",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-shri-balaji-medical.jpg"
+    "image": "/services/gm-medical-shri-balaji-medical.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-new-shree-balaji-medical",
@@ -1663,7 +1760,8 @@
     "description": "Verified medical option near Symbiosis Institute of Technology in Lavale, Pune.",
     "collegeName": "Symbiosis Institute of Technology",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-new-shree-balaji-medical.jpg"
+    "image": "/services/gm-medical-new-shree-balaji-medical.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-raj-medical-pharmacy",
@@ -1680,7 +1778,8 @@
     "description": "Verified medical option near Symbiosis Institute of Technology in Lavale, Pune.",
     "collegeName": "Symbiosis Institute of Technology",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-raj-medical-pharmacy.jpg"
+    "image": "/services/gm-medical-raj-medical-pharmacy.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-drx-medical",
@@ -1697,7 +1796,8 @@
     "description": "Verified medical option near Symbiosis Institute of Technology in Lavale, Pune.",
     "collegeName": "Symbiosis Institute of Technology",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-drx-medical.jpg"
+    "image": "/services/gm-medical-drx-medical.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-g-a-super-market",
@@ -1714,7 +1814,8 @@
     "description": "Verified grocery option near Symbiosis Institute of Technology in Lavale, Pune.",
     "collegeName": "Symbiosis Institute of Technology",
     "source": "Google Maps Verified",
-    "image": "/services/grocery-g-a-super-market.jpg"
+    "image": "/services/gm-grocery-g-a-super-market.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-grocery-shop",
@@ -1731,7 +1832,8 @@
     "description": "Verified grocery option near Symbiosis Institute of Technology in Lavale, Pune.",
     "collegeName": "Symbiosis Institute of Technology",
     "source": "Google Maps Verified",
-    "image": "/services/gm-grocery-grocery-shop.jpg"
+    "image": "/services/gm-grocery-grocery-shop.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-raj-super-market-and-vagitable-dealer-s",
@@ -1748,7 +1850,8 @@
     "description": "Verified grocery option near Symbiosis Institute of Technology in Lavale, Pune.",
     "collegeName": "Symbiosis Institute of Technology",
     "source": "Google Maps Verified",
-    "image": "/services/grocery-raj-super-market-and-vagitable-dealer-s.jpg"
+    "image": "/services/gm-grocery-raj-super-market-and-vagitable-dealer-s.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-k-c-oza",
@@ -1765,7 +1868,8 @@
     "description": "Verified grocery option near Symbiosis Institute of Technology in Lavale, Pune.",
     "collegeName": "Symbiosis Institute of Technology",
     "source": "Google Maps Verified",
-    "image": "/services/grocery-k-c-oza.jpg"
+    "image": "/services/gm-grocery-k-c-oza.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-mess-shree-sai-mess",
@@ -1782,7 +1886,8 @@
     "description": "Verified mess option near Ajeenkya DY Patil University in Charholi, Pune.",
     "collegeName": "Ajeenkya DY Patil University",
     "source": "Google Maps Verified",
-    "image": "/services/mess-shree-sai-mess.jpg"
+    "image": "/services/gm-mess-shree-sai-mess.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-mess-sairam-mess-south",
@@ -1799,7 +1904,8 @@
     "description": "Verified mess option near Ajeenkya DY Patil University in Charholi, Pune.",
     "collegeName": "Ajeenkya DY Patil University",
     "source": "Google Maps Verified",
-    "image": "/services/mess-sairam-mess-south.jpg"
+    "image": "/services/gm-mess-sairam-mess-south.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-mess-amma-s-canteen",
@@ -1816,7 +1922,8 @@
     "description": "Verified mess option near Ajeenkya DY Patil University in Charholi, Pune.",
     "collegeName": "Ajeenkya DY Patil University",
     "source": "Google Maps Verified",
-    "image": "/services/mess-amma-s-canteen.jpg"
+    "image": "/services/gm-mess-amma-s-canteen.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-mess-greeshma-mess",
@@ -1833,7 +1940,8 @@
     "description": "Verified mess option near Ajeenkya DY Patil University in Charholi, Pune.",
     "collegeName": "Ajeenkya DY Patil University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-mess-greeshma-mess.jpg"
+    "image": "/services/gm-mess-greeshma-mess.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-one-touch-clean-best-laundry",
@@ -1850,7 +1958,8 @@
     "description": "Verified laundry option near Ajeenkya DY Patil University in Charholi, Pune.",
     "collegeName": "Ajeenkya DY Patil University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-laundry-one-touch-clean-best-laundry.jpg"
+    "image": "/services/gm-laundry-one-touch-clean-best-laundry.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-rinsee-cleaners-laundry-dry-clean-lohegaon",
@@ -1867,7 +1976,8 @@
     "description": "Verified laundry option near Ajeenkya DY Patil University in Charholi, Pune.",
     "collegeName": "Ajeenkya DY Patil University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-laundry-rinsee-cleaners-laundry-dry-clean-lohegaon.jpg"
+    "image": "/services/gm-laundry-rinsee-cleaners-laundry-dry-clean-lohegaon.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-one-touch-clean-laundry-lohagaon",
@@ -1884,7 +1994,8 @@
     "description": "Verified laundry option near Ajeenkya DY Patil University in Charholi, Pune.",
     "collegeName": "Ajeenkya DY Patil University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-laundry-one-touch-clean-laundry-lohagaon.jpg"
+    "image": "/services/gm-laundry-one-touch-clean-laundry-lohagaon.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-chandan-dry-cleaners-and-laundry",
@@ -1901,7 +2012,8 @@
     "description": "Verified laundry option near Ajeenkya DY Patil University in Charholi, Pune.",
     "collegeName": "Ajeenkya DY Patil University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-laundry-chandan-dry-cleaners-and-laundry.jpg"
+    "image": "/services/gm-laundry-chandan-dry-cleaners-and-laundry.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-genericart-medicine-store-mauli-medical-charholi",
@@ -1918,7 +2030,8 @@
     "description": "Verified medical option near Ajeenkya DY Patil University in Charholi, Pune.",
     "collegeName": "Ajeenkya DY Patil University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-genericart-medicine-store-mauli-medical-charholi.jpg"
+    "image": "/services/gm-medical-genericart-medicine-store-mauli-medical-charholi.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-medicare-pharma",
@@ -1935,7 +2048,8 @@
     "description": "Verified medical option near Ajeenkya DY Patil University in Charholi, Pune.",
     "collegeName": "Ajeenkya DY Patil University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-medicare-pharma.jpg"
+    "image": "/services/gm-medical-medicare-pharma.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-sarveshwar-medical-and-general-store",
@@ -1952,7 +2066,8 @@
     "description": "Verified medical option near Ajeenkya DY Patil University in Charholi, Pune.",
     "collegeName": "Ajeenkya DY Patil University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-sarveshwar-medical-and-general-store.jpg"
+    "image": "/services/gm-medical-sarveshwar-medical-and-general-store.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-mauli-medical",
@@ -1969,7 +2084,8 @@
     "description": "Verified medical option near Ajeenkya DY Patil University in Charholi, Pune.",
     "collegeName": "Ajeenkya DY Patil University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-mauli-medical.jpg"
+    "image": "/services/gm-medical-mauli-medical.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-krishna-mart",
@@ -1986,7 +2102,8 @@
     "description": "Verified grocery option near Ajeenkya DY Patil University in Charholi, Pune.",
     "collegeName": "Ajeenkya DY Patil University",
     "source": "Google Maps Verified",
-    "image": "/services/grocery-krishna-mart.jpg"
+    "image": "/services/gm-grocery-krishna-mart.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-h-mart-qualitail",
@@ -2003,7 +2120,8 @@
     "description": "Verified grocery option near Ajeenkya DY Patil University in Charholi, Pune.",
     "collegeName": "Ajeenkya DY Patil University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-grocery-h-mart-qualitail.jpg"
+    "image": "/services/gm-grocery-h-mart-qualitail.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-royal-fresh-mart",
@@ -2020,7 +2138,8 @@
     "description": "Verified grocery option near Ajeenkya DY Patil University in Charholi, Pune.",
     "collegeName": "Ajeenkya DY Patil University",
     "source": "Google Maps Verified",
-    "image": "/services/grocery-royal-fresh-mart.jpg"
+    "image": "/services/gm-grocery-royal-fresh-mart.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-ankul-super-market",
@@ -2037,7 +2156,8 @@
     "description": "Verified grocery option near Ajeenkya DY Patil University in Charholi, Pune.",
     "collegeName": "Ajeenkya DY Patil University",
     "source": "Google Maps Verified",
-    "image": "/services/grocery-ankul-super-market.jpg"
+    "image": "/services/gm-grocery-ankul-super-market.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-mess-shree-swami-samarth-tiffin-services-in-aundh-pun",
@@ -2054,7 +2174,8 @@
     "description": "Verified mess option near Savitribai Phule Pune University in Ganeshkhind, Pune.",
     "collegeName": "Savitribai Phule Pune University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-mess-shree-swami-samarth-tiffin-services-in-aundh-pun.jpg"
+    "image": "/services/gm-mess-shree-swami-samarth-tiffin-services-in-aundh-pun.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-mess-dabba-station",
@@ -2071,7 +2192,8 @@
     "description": "Verified mess option near Savitribai Phule Pune University in Ganeshkhind, Pune.",
     "collegeName": "Savitribai Phule Pune University",
     "source": "Google Maps Verified",
-    "image": "/services/mess-dabba-station.jpg"
+    "image": "/services/gm-mess-dabba-station.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-mess-vedant-tiffins-and-caters",
@@ -2088,7 +2210,8 @@
     "description": "Verified mess option near Savitribai Phule Pune University in Ganeshkhind, Pune.",
     "collegeName": "Savitribai Phule Pune University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-mess-vedant-tiffins-and-caters.jpg"
+    "image": "/services/gm-mess-vedant-tiffins-and-caters.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-mess-akshay-annapurna-best-tiffin-services-in-pune",
@@ -2105,7 +2228,8 @@
     "description": "Verified mess option near Savitribai Phule Pune University in Ganeshkhind, Pune.",
     "collegeName": "Savitribai Phule Pune University",
     "source": "Google Maps Verified",
-    "image": "/services/mess-akshay-annapurna-best-tiffin-services-in-pune.jpg"
+    "image": "/services/gm-mess-akshay-annapurna-best-tiffin-services-in-pune.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-deluxe-dyers-dry-cleaners-laundry-and-dry-cleani-3",
@@ -2122,7 +2246,8 @@
     "description": "Verified laundry option near Savitribai Phule Pune University in Ganeshkhind, Pune.",
     "collegeName": "Savitribai Phule Pune University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-laundry-deluxe-dyers-dry-cleaners-laundry-and-dry-cleani-3.jpg"
+    "image": "/services/gm-laundry-deluxe-dyers-dry-cleaners-laundry-and-dry-cleani-3.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-sunbright-dry-cleaners",
@@ -2139,7 +2264,8 @@
     "description": "Verified laundry option near Savitribai Phule Pune University in Ganeshkhind, Pune.",
     "collegeName": "Savitribai Phule Pune University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-laundry-sunbright-dry-cleaners.jpg"
+    "image": "/services/gm-laundry-sunbright-dry-cleaners.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-alldone-ifb-laundromat-dry-cleaning-aundh-pune",
@@ -2156,7 +2282,8 @@
     "description": "Verified laundry option near Savitribai Phule Pune University in Ganeshkhind, Pune.",
     "collegeName": "Savitribai Phule Pune University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-laundry-alldone-ifb-laundromat-dry-cleaning-aundh-pune.jpg"
+    "image": "/services/gm-laundry-alldone-ifb-laundromat-dry-cleaning-aundh-pune.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-trueclean-laundry-specialist",
@@ -2173,7 +2300,8 @@
     "description": "Verified laundry option near Savitribai Phule Pune University in Ganeshkhind, Pune.",
     "collegeName": "Savitribai Phule Pune University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-laundry-trueclean-laundry-specialist.jpg"
+    "image": "/services/gm-laundry-trueclean-laundry-specialist.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-medplus-pharmacy-aundh-rd",
@@ -2190,7 +2318,8 @@
     "description": "Verified medical option near Savitribai Phule Pune University in Ganeshkhind, Pune.",
     "collegeName": "Savitribai Phule Pune University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-medplus-pharmacy-aundh-rd.jpg"
+    "image": "/services/gm-medical-medplus-pharmacy-aundh-rd.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-shree-ram-medicals",
@@ -2207,7 +2336,8 @@
     "description": "Verified medical option near Savitribai Phule Pune University in Ganeshkhind, Pune.",
     "collegeName": "Savitribai Phule Pune University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-shree-ram-medicals.jpg"
+    "image": "/services/gm-medical-shree-ram-medicals.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-apollo-pharmacy-pune-aundh-khadki-bopodi",
@@ -2224,7 +2354,8 @@
     "description": "Verified medical option near Savitribai Phule Pune University in Ganeshkhind, Pune.",
     "collegeName": "Savitribai Phule Pune University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-apollo-pharmacy-pune-aundh-khadki-bopodi.jpg"
+    "image": "/services/gm-medical-apollo-pharmacy-pune-aundh-khadki-bopodi.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-apollo-pharmacy-aundh-pune",
@@ -2241,7 +2372,8 @@
     "description": "Verified medical option near Savitribai Phule Pune University in Ganeshkhind, Pune.",
     "collegeName": "Savitribai Phule Pune University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-apollo-pharmacy-aundh-pune.jpg"
+    "image": "/services/gm-medical-apollo-pharmacy-aundh-pune.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-new-shree-ram-super-market",
@@ -2258,7 +2390,8 @@
     "description": "Verified grocery option near Savitribai Phule Pune University in Ganeshkhind, Pune.",
     "collegeName": "Savitribai Phule Pune University",
     "source": "Google Maps Verified",
-    "image": "/services/grocery-new-shree-ram-super-market.jpg"
+    "image": "/services/gm-grocery-new-shree-ram-super-market.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-mamata-super-market-raagdari-society",
@@ -2275,7 +2408,8 @@
     "description": "Verified grocery option near Savitribai Phule Pune University in Ganeshkhind, Pune.",
     "collegeName": "Savitribai Phule Pune University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-grocery-mamata-super-market-raagdari-society.jpg"
+    "image": "/services/gm-grocery-mamata-super-market-raagdari-society.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-fresh-signature",
@@ -2292,7 +2426,8 @@
     "description": "Verified grocery option near Savitribai Phule Pune University in Ganeshkhind, Pune.",
     "collegeName": "Savitribai Phule Pune University",
     "source": "Google Maps Verified",
-    "image": "/services/grocery-fresh-signature.jpg"
+    "image": "/services/gm-grocery-fresh-signature.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-jai-hind-super-market",
@@ -2309,7 +2444,8 @@
     "description": "Verified grocery option near Savitribai Phule Pune University in Ganeshkhind, Pune.",
     "collegeName": "Savitribai Phule Pune University",
     "source": "Google Maps Verified",
-    "image": "/services/grocery-jai-hind-super-market.jpg"
+    "image": "/services/gm-grocery-jai-hind-super-market.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-cottonspa-laundry-and-dry-clean-services",
@@ -2326,7 +2462,8 @@
     "description": "Verified laundry option near MIT Academy of Engineering in Alandi, Pune.",
     "collegeName": "MIT Academy of Engineering",
     "source": "Google Maps Verified",
-    "image": "/services/gm-laundry-cottonspa-laundry-and-dry-clean-services.jpg"
+    "image": "/services/gm-laundry-cottonspa-laundry-and-dry-clean-services.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-turbodry-dryclean-and-laundry-alandi",
@@ -2343,7 +2480,8 @@
     "description": "Verified laundry option near MIT Academy of Engineering in Alandi, Pune.",
     "collegeName": "MIT Academy of Engineering",
     "source": "Google Maps Verified",
-    "image": "/services/gm-laundry-turbodry-dryclean-and-laundry-alandi.jpg"
+    "image": "/services/gm-laundry-turbodry-dryclean-and-laundry-alandi.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-shree-swami-samarth-loundry-and-dry-clean-shop",
@@ -2360,7 +2498,8 @@
     "description": "Verified laundry option near MIT Academy of Engineering in Alandi, Pune.",
     "collegeName": "MIT Academy of Engineering",
     "source": "Google Maps Verified",
-    "image": "/services/gm-laundry-shree-swami-samarth-loundry-and-dry-clean-shop.jpg"
+    "image": "/services/gm-laundry-shree-swami-samarth-loundry-and-dry-clean-shop.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-laundry-expresz-laundry-services",
@@ -2377,7 +2516,8 @@
     "description": "Verified laundry option near MIT Academy of Engineering in Alandi, Pune.",
     "collegeName": "MIT Academy of Engineering",
     "source": "Google Maps Verified",
-    "image": "/services/gm-laundry-expresz-laundry-services.jpg"
+    "image": "/services/gm-laundry-expresz-laundry-services.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-samarth-medical",
@@ -2394,7 +2534,8 @@
     "description": "Verified medical option near MIT Academy of Engineering in Alandi, Pune.",
     "collegeName": "MIT Academy of Engineering",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-samarth-medical.jpg"
+    "image": "/services/gm-medical-samarth-medical.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-shree-medicare",
@@ -2411,7 +2552,8 @@
     "description": "Verified medical option near MIT Academy of Engineering in Alandi, Pune.",
     "collegeName": "MIT Academy of Engineering",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-shree-medicare.jpg"
+    "image": "/services/gm-medical-shree-medicare.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-medplus-alandi",
@@ -2428,7 +2570,8 @@
     "description": "Verified medical option near MIT Academy of Engineering in Alandi, Pune.",
     "collegeName": "MIT Academy of Engineering",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-medplus-alandi.jpg"
+    "image": "/services/gm-medical-medplus-alandi.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-medical-genericart-medicine-store-shree-mauli-swast-aush",
@@ -2445,7 +2588,8 @@
     "description": "Verified medical option near MIT Academy of Engineering in Alandi, Pune.",
     "collegeName": "MIT Academy of Engineering",
     "source": "Google Maps Verified",
-    "image": "/services/gm-medical-genericart-medicine-store-shree-mauli-swast-aush.jpg"
+    "image": "/services/gm-medical-genericart-medicine-store-shree-mauli-swast-aush.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-nikhil-grocery-world",
@@ -2462,7 +2606,8 @@
     "description": "Verified grocery option near MIT Academy of Engineering in Alandi, Pune.",
     "collegeName": "MIT Academy of Engineering",
     "source": "Google Maps Verified",
-    "image": "/services/grocery-nikhil-grocery-world.jpg"
+    "image": "/services/gm-grocery-nikhil-grocery-world.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-mahaveer-super-shopee",
@@ -2479,7 +2624,8 @@
     "description": "Verified grocery option near MIT Academy of Engineering in Alandi, Pune.",
     "collegeName": "MIT Academy of Engineering",
     "source": "Google Maps Verified",
-    "image": "/services/grocery-mahaveer-super-shopee.jpg"
+    "image": "/services/gm-grocery-mahaveer-super-shopee.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-super-bazar-alandi",
@@ -2496,7 +2642,8 @@
     "description": "Verified grocery option near MIT Academy of Engineering in Alandi, Pune.",
     "collegeName": "MIT Academy of Engineering",
     "source": "Google Maps Verified",
-    "image": "/services/grocery-super-bazar-alandi.jpg"
+    "image": "/services/gm-grocery-super-bazar-alandi.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-mahalaxmi-supermarket",
@@ -2513,7 +2660,8 @@
     "description": "Verified grocery option near MIT Academy of Engineering in Alandi, Pune.",
     "collegeName": "MIT Academy of Engineering",
     "source": "Google Maps Verified",
-    "image": "/services/grocery-mahalaxmi-supermarket.jpg"
+    "image": "/services/gm-grocery-mahalaxmi-supermarket.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-atul-mini-market",
@@ -2530,7 +2678,8 @@
     "description": "Verified grocery option near COEP Technological University in Shivajinagar, Pune.",
     "collegeName": "COEP Technological University",
     "source": "Google Maps Verified",
-    "image": "/services/grocery-atul-mini-market.jpg"
+    "image": "/services/gm-grocery-atul-mini-market.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-vijay-market",
@@ -2547,7 +2696,8 @@
     "description": "Verified grocery option near COEP Technological University in Shivajinagar, Pune.",
     "collegeName": "COEP Technological University",
     "source": "Google Maps Verified",
-    "image": "/services/grocery-vijay-market.jpg"
+    "image": "",
+    "hasRealPhoto": false
   },
   {
     "id": "gm-grocery-new-adarsh-super-market",
@@ -2564,7 +2714,8 @@
     "description": "Verified grocery option near COEP Technological University in Shivajinagar, Pune.",
     "collegeName": "COEP Technological University",
     "source": "Google Maps Verified",
-    "image": "/services/grocery-new-adarsh-super-market.jpg"
+    "image": "/services/gm-grocery-new-adarsh-super-market.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-om-super-market",
@@ -2581,7 +2732,8 @@
     "description": "Verified grocery option near COEP Technological University in Shivajinagar, Pune.",
     "collegeName": "COEP Technological University",
     "source": "Google Maps Verified",
-    "image": "/services/grocery-om-super-market.jpg"
+    "image": "/services/gm-grocery-om-super-market.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-balaji-super-market",
@@ -2598,7 +2750,8 @@
     "description": "Verified grocery option near MIT World Peace University in Kothrud, Pune.",
     "collegeName": "MIT World Peace University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-grocery-balaji-super-market.jpg"
+    "image": "/services/gm-grocery-balaji-super-market.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-gsmarket-geetanjalee-super-market-pvt-ltd",
@@ -2615,7 +2768,8 @@
     "description": "Verified grocery option near MIT World Peace University in Kothrud, Pune.",
     "collegeName": "MIT World Peace University",
     "source": "Google Maps Verified",
-    "image": "/services/grocery-gsmarket-geetanjalee-super-market-pvt-ltd.jpg"
+    "image": "/services/gm-grocery-gsmarket-geetanjalee-super-market-pvt-ltd.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-chandradeep-market-and-varieties",
@@ -2632,7 +2786,8 @@
     "description": "Verified grocery option near MIT World Peace University in Kothrud, Pune.",
     "collegeName": "MIT World Peace University",
     "source": "Google Maps Verified",
-    "image": "/services/gm-grocery-chandradeep-market-and-varieties.jpg"
+    "image": "/services/gm-grocery-chandradeep-market-and-varieties.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-dinesh-super-market",
@@ -2649,7 +2804,8 @@
     "description": "Verified grocery option near MIT World Peace University in Kothrud, Pune.",
     "collegeName": "MIT World Peace University",
     "source": "Google Maps Verified",
-    "image": "/services/grocery-dinesh-super-market.jpg"
+    "image": "/services/gm-grocery-dinesh-super-market.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-kailash-super-market",
@@ -2666,7 +2822,8 @@
     "description": "Verified grocery option near Symbiosis Law School in Viman Nagar, Pune.",
     "collegeName": "Symbiosis Law School",
     "source": "Google Maps Verified",
-    "image": "/services/grocery-kailash-super-market.jpg"
+    "image": "/services/gm-grocery-kailash-super-market.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-dorabjee-s-viman-nagar",
@@ -2683,7 +2840,8 @@
     "description": "Verified grocery option near Symbiosis Law School in Viman Nagar, Pune.",
     "collegeName": "Symbiosis Law School",
     "source": "Google Maps Verified",
-    "image": "/services/grocery-dorabjee-s-viman-nagar.jpg"
+    "image": "/services/gm-grocery-dorabjee-s-viman-nagar.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-hitesh-super-market",
@@ -2700,7 +2858,8 @@
     "description": "Verified grocery option near Symbiosis Law School in Viman Nagar, Pune.",
     "collegeName": "Symbiosis Law School",
     "source": "Google Maps Verified",
-    "image": "/services/grocery-hitesh-super-market.jpg"
+    "image": "/services/gm-grocery-hitesh-super-market.jpg",
+    "hasRealPhoto": true
   },
   {
     "id": "gm-grocery-jeevan-super-market",
@@ -2717,6 +2876,7 @@
     "description": "Verified grocery option near Symbiosis Law School in Viman Nagar, Pune.",
     "collegeName": "Symbiosis Law School",
     "source": "Google Maps Verified",
-    "image": "/services/grocery-jeevan-super-market.jpg"
+    "image": "/services/gm-grocery-jeevan-super-market.jpg",
+    "hasRealPhoto": true
   }
 ]

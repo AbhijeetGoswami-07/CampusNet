@@ -52,6 +52,7 @@ export type Service = {
   priceRange: string;
   description: string;
   image?: string;
+  hasRealPhoto?: boolean;
   collegeName?: string;
   source?: string;
 }

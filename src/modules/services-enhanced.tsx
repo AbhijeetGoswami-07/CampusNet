@@ -1,18 +1,18 @@
 import { GoogleMapView } from '../components/google-map-view'
 import { useState } from 'react'
-import { MapPin, Phone, Clock, Star, Search, ExternalLink, GraduationCap, Utensils, Shirt, BookOpen, HeartPulse, ShoppingBag } from 'lucide-react'
+import { MapPin, Phone, Clock, Star, Search, ExternalLink, GraduationCap, Camera } from 'lucide-react'
 import { MapContainer, Marker, Popup, TileLayer, Tooltip } from 'react-leaflet'
 import type { LatLngExpression } from 'leaflet'
 import { puneServices, puneColleges, type Service } from '../data-pune'
 import { getCustomMapIcon } from './colleges'
 
 const CATEGORY_LABELS: Record<string, string> = {
-  mess: 'Mess & Tiffin',
-  laundry: 'Laundry & Dry Cleaning',
-  library: 'Libraries & Abhyasikas',
-  medical: 'Medical & Hospitals',
-  grocery: 'Grocery & Supermarket',
-  salon: 'Salons & Grooming'
+  mess: '🍽️ Mess & Tiffin',
+  laundry: '👕 Laundry & Dry Cleaning',
+  library: '📚 Libraries & Abhyasikas',
+  medical: '🏥 Medical & Hospitals',
+  grocery: '🛒 Grocery & Supermarket',
+  salon: '✂️ Salons & Grooming'
 }
 
 const CATEGORY_COLORS: Record<string, string> = {
@@ -22,53 +22,6 @@ const CATEGORY_COLORS: Record<string, string> = {
   medical: '#ef4444',
   grocery: '#4a9e7d',
   salon: '#8b5cf6'
-}
-
-const SERVICE_FALLBACK_POOLS: Record<string, string[]> = {
-  mess: [
-    '/services/annapurna-maharashtrian-thali.jpg',
-    '/services/vaishali-masala-dosa.jpg',
-    '/services/roopali-idli-sambar.jpg',
-    '/services/durga-tiffin-dabba.jpg',
-    '/services/spice-garden-paneer.jpg',
-    '/services/shreyas-pune-thali.jpg',
-    '/services/sukanta-rajasthani-thali.jpg',
-    '/services/badshahi-indian-thali.jpg',
-    '/services/wadeshwar-pav-bhaji.jpg',
-    '/services/punjabi-chole-bhature.jpg',
-    '/services/sagar-dal-makhani.jpg',
-    '/services/south-indian-bhojanam.jpg',
-    '/services/gujarati-thali-pune.jpg',
-    '/services/dabbawala-tiffin-service.jpg'
-  ],
-  laundry: [
-    '/services/laundromat.jpg',
-    '/services/laundry-care.jpg'
-  ],
-  library: [
-    '/services/abhyasika-study-hall.jpg',
-    '/services/digital-library.jpg',
-    '/services/library-1.jpg'
-  ],
-  medical: [
-    '/services/medical-chemist-store.jpg',
-    '/services/pharmacy.jpg',
-    '/services/emergency-clinic.jpg'
-  ],
-  grocery: [
-    '/services/supermarket.jpg'
-  ],
-  salon: [
-    '/services/salon.jpg'
-  ]
-}
-
-export function getDefaultServiceImage(cat: string, seed: string = ''): string {
-  const pool = SERVICE_FALLBACK_POOLS[cat] || SERVICE_FALLBACK_POOLS.mess
-  if (!seed) return pool[0]
-  let hash = 0
-  for (let i = 0; i < seed.length; i++) hash = (hash * 31 + seed.charCodeAt(i)) >>> 0
-  return pool[hash % pool.length]
 }
 
 function calcDistanceKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
@@ -87,7 +40,12 @@ function ServiceCard({
   campusShortName?: string
 }) {
   const [imgError, setImgError] = useState(false)
-  const hasImage = Boolean(service.image && service.image.trim().length > 0 && !imgError)
+  const hasImage = Boolean(
+    service.image &&
+    service.image.trim().length > 0 &&
+    service.hasRealPhoto !== false &&
+    !imgError
+  )
   return (
     <article className="service-detail-card" style={{ padding: 0, overflow: 'hidden' }}>
       <div style={{ position: 'relative', width: '100%', height: 160, background: '#f8fafc', borderBottom: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -100,9 +58,11 @@ function ServiceCard({
             onError={() => setImgError(true)}
           />
         ) : (
-          <div style={{ textAlign: 'center', padding: '16px', color: '#384E4A', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-            {service.category === 'mess' ? <Utensils size={26} /> : service.category === 'laundry' ? <Shirt size={26} /> : service.category === 'library' ? <BookOpen size={26} /> : service.category === 'medical' ? <HeartPulse size={26} /> : <ShoppingBag size={26} />}
-            <span style={{ fontSize: 11, fontWeight: 700, color: '#122B28' }}>{service.locality || 'Pune'}</span>
+          <div style={{ textAlign: 'center', padding: '16px', color: '#475569' }}>
+            <span style={{ fontSize: 30, display: 'block', marginBottom: 4 }}>
+              {service.category === 'mess' ? '🍽️' : service.category === 'laundry' ? '👕' : service.category === 'library' ? '📚' : service.category === 'medical' ? '🏥' : '🛒'}
+            </span>
+            <span style={{ fontSize: 11, fontWeight: 700, color: '#0F2942' }}>{service.locality || 'Pune'}</span>
           </div>
         )}
         <span
@@ -203,7 +163,7 @@ function ServiceCard({
               style={{ fontSize: 11, padding: '7px 11px' }}
               title="Open on Google Maps"
             >
-              <MapPin size={11} /> Maps <ExternalLink size={11} />
+              🗺️ Maps <ExternalLink size={11} />
             </a>
             <a href={`tel:${service.phone}`} className="outline-button service-call">
               <Phone size={13} /> {service.phone}
@@ -219,6 +179,7 @@ export function EnhancedServicesPage() {
   const [activeCategory, setActiveCategory] = useState<string>('all')
   const [selectedCollege, setSelectedCollege] = useState<string>('all')
   const [searchQuery, setSearchQuery] = useState('')
+  const [realPhotosOnly, setRealPhotosOnly] = useState(true)
   const [showMap, setShowMap] = useState(false)
   const [mapEngine, setMapEngine] = useState<'google' | 'leaflet'>('google')
 
@@ -228,7 +189,13 @@ export function EnhancedServicesPage() {
     ? puneColleges.find(c => c.name === selectedCollege) || null
     : null
 
+  const hasVerifiedImage = (s: Service) =>
+    Boolean(s.image && s.image.trim().length > 0 && s.hasRealPhoto !== false)
+
+  const totalRealPhotoCount = puneServices.filter(hasVerifiedImage).length
+
   const baseMatches = puneServices.filter(s => {
+    if (realPhotosOnly && !hasVerifiedImage(s)) return false
     if (activeCategory !== 'all' && s.category !== activeCategory) return false
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase()
@@ -267,7 +234,7 @@ export function EnhancedServicesPage() {
     <section className="page-section">
       <div className="page-heading">
         <div>
-          <p className="eyebrow">ESSENTIAL STUDENT SERVICES</p>
+          <p className="eyebrow">MODULE 3 · ESSENTIAL SERVICES</p>
           <h1>Everyday Student Services across Pune</h1>
           <p>Verified tiffin services, laundromats, 24/7 study libraries (abhyasikas), pharmacies, and groceries near colleges.</p>
         </div>
@@ -319,7 +286,7 @@ export function EnhancedServicesPage() {
             minWidth: 260
           }}
         >
-          <option value="all">All Colleges &amp; Pune City (Show All)</option>
+          <option value="all">📍 All Colleges & Pune City (Show All)</option>
           {puneColleges.map(c => (
             <option key={c.id} value={c.name}>{c.shortName} — {c.name}</option>
           ))}
@@ -344,10 +311,32 @@ export function EnhancedServicesPage() {
               className={`service-tab ${activeCategory === cat ? 'service-tab-active' : ''}`}
               onClick={() => setActiveCategory(cat)}
             >
-              {cat === 'all' ? 'All Services' : CATEGORY_LABELS[cat] || cat}
+              {cat === 'all' ? '✨ All Services' : CATEGORY_LABELS[cat] || cat}
             </button>
           ))}
         </div>
+        <button
+          type="button"
+          onClick={() => setRealPhotosOnly(prev => !prev)}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 6,
+            padding: '8px 14px',
+            borderRadius: 20,
+            fontSize: 12.5,
+            fontWeight: 600,
+            cursor: 'pointer',
+            border: realPhotosOnly ? '1px solid #059669' : '1px solid #cbd5e1',
+            background: realPhotosOnly ? '#ecfdf5' : '#ffffff',
+            color: realPhotosOnly ? '#047857' : '#475569',
+            whiteSpace: 'nowrap'
+          }}
+          title="Filter services with verified Google Maps photos"
+        >
+          <Camera size={14} />
+          {realPhotosOnly ? `Real Photos Only (${totalRealPhotoCount})` : `All Services (${puneServices.length})`}
+        </button>
         <div style={{ position: 'relative', minWidth: 240 }}>
           <Search size={15} style={{ position: 'absolute', left: 10, top: 11, color: 'var(--muted)' }} />
           <input
@@ -376,7 +365,7 @@ export function EnhancedServicesPage() {
               onClick={() => setMapEngine('google')}
               title="Google Maps JavaScript API with Satellite & Street View"
             >
-              Google Maps (Precise)
+              🗺️ Google Maps (Precise)
             </button>
             <button
               type="button"
@@ -384,7 +373,7 @@ export function EnhancedServicesPage() {
               onClick={() => setMapEngine('leaflet')}
               title="OpenStreetMap Standard Tiles"
             >
-              OpenStreetMap
+              🌍 OpenStreetMap
             </button>
           </div>
         </div>
@@ -448,7 +437,7 @@ export function EnhancedServicesPage() {
                         rel="noopener noreferrer"
                         className="google-maps-btn"
                       >
-                        Maps
+                        🗺️ Maps
                       </a>
                     </div>
                   </div>
