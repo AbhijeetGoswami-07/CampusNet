@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowRight, BarChart3, Building2, CheckCircle2, CheckSquare, ClipboardList, Compass, FileText, Heart, IndianRupee, Map, MapPin, MessageSquare, Plus, Scale, Search, Settings, ShieldCheck, Square, Star, UserCheck, Users, Utensils } from 'lucide-react'
+import { ArrowRight, BarChart3, Building2, CheckCircle2, CheckSquare, ClipboardList, Compass, FileText, Heart, Image as ImageIcon, IndianRupee, Map, MapPin, MessageSquare, Plus, Scale, Search, Settings, ShieldCheck, Shirt, Square, Star, Upload, UserCheck, Users, Utensils, Wifi, X } from 'lucide-react'
 import { CategorySelector, ComparisonTable, CostBreakdown, EmptyState, EnquiryModal, FilterSidebar, ImageGallery, Listing, ListingCard, MapView, RatingStars, ReportListingModal, RoleBanner, SearchBar, VerificationBadge, VacancyFreshness, VacancyStatus, sampleListings } from './components'
 import SpotlightCard from '@/components/SpotlightCard'
 import CountUp from '@/components/CountUp'
@@ -1660,7 +1660,479 @@ export function LiveListingPage({ id, go }: { id: string; go: (page: string) => 
 export const LiveAuthPage = AuthPage;
 
 
-export function ProviderListingForm({ go }: { go: (page: string) => void }) { const [title, setTitle] = useState(''); const [category, setCategory] = useState<'flat' | 'hostel' | 'pg' | 'mess' | 'laundry'>('pg'); const [address, setAddress] = useState(''); const [rent, setRent] = useState(''); const [capacity, setCapacity] = useState(''); const [description, setDescription] = useState(''); const [files, setFiles] = useState<File[]>([]); const [error, setError] = useState(''); const [busy, setBusy] = useState(false); const submit = async (event: React.FormEvent) => { event.preventDefault(); if (!files.length) { setError('Add at least one photograph.'); return } setBusy(true); setError(''); try { await createListing({ title, category, description, address, locality: address, city: '', college_name: '', monthly_rent: Number(rent), security_deposit: 0, room_type: 'Private room', gender_preference: 'any', total_capacity: Number(capacity), available_capacity: Number(capacity), food_available: false, laundry_available: false, wifi_available: false }, files); go('provider-dashboard') } catch (caught) { setError(caught instanceof Error ? caught.message : 'Could not submit listing.') } finally { setBusy(false) } }; return <section className="page-section"><div className="page-heading"><div><p className="eyebrow">PROVIDER AREA</p><h1>Add a listing</h1><p>New listings are submitted for administrator approval.</p></div></div><form className="auth-card listing-form" onSubmit={submit}><label>Title<input required value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. The Olive House" /></label><label>Category<select value={category} onChange={(event) => setCategory(event.target.value as typeof category)}><option value="flat">Flat</option><option value="hostel">Hostel</option><option value="pg">PG</option><option value="mess">Mess</option><option value="laundry">Laundry</option></select></label><label>Address<input required value={address} onChange={(event) => setAddress(event.target.value)} /></label><label>Monthly rent<input required min="0" type="number" value={rent} onChange={(event) => setRent(event.target.value)} /></label><label>Total capacity<input required min="1" type="number" value={capacity} onChange={(event) => setCapacity(event.target.value)} /></label><label>Description<textarea required value={description} onChange={(event) => setDescription(event.target.value)} /></label><label>Photographs<input required type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={(event) => setFiles(Array.from(event.target.files ?? []))} /></label>{error && <p className="form-error">{error}</p>}<button className="solid-button wide-button" disabled={busy}>{busy ? 'Submitting...' : 'Submit for approval'} <ArrowRight size={16} /></button></form></section> }
+export function ProviderListingForm({ go }: { go: (page: string) => void }) {
+  const [title, setTitle] = useState('')
+  const [category, setCategory] = useState<'flat' | 'hostel' | 'pg' | 'mess' | 'laundry'>('pg')
+  const [locality, setLocality] = useState('Kothrud')
+  const [collegeName, setCollegeName] = useState(puneColleges[0]?.name || 'COEP Technological University')
+  const [address, setAddress] = useState('')
+  const [rent, setRent] = useState('')
+  const [deposit, setDeposit] = useState('')
+  const [capacity, setCapacity] = useState('')
+  const [roomType, setRoomType] = useState('Double Sharing')
+  const [genderPreference, setGenderPreference] = useState<'Any' | 'Men' | 'Women'>('Any')
+  const [wifiAvailable, setWifiAvailable] = useState(true)
+  const [foodAvailable, setFoodAvailable] = useState(false)
+  const [laundryAvailable, setLaundryAvailable] = useState(false)
+  const [description, setDescription] = useState('')
+  const [files, setFiles] = useState<File[]>([])
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  const previews = useMemo(
+    () => files.map((file) => ({ name: file.name, url: URL.createObjectURL(file) })),
+    [files]
+  )
+
+  useEffect(() => {
+    return () => {
+      previews.forEach((p) => URL.revokeObjectURL(p.url))
+    }
+  }, [previews])
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault()
+    if (!files.length) {
+      setError('Please upload at least one real photograph of your property.')
+      return
+    }
+    setBusy(true)
+    setError('')
+    setSuccess('')
+    try {
+      const payload = {
+        title: title.trim(),
+        category,
+        description: description.trim(),
+        address: address.trim(),
+        locality: locality.trim(),
+        city: 'Pune',
+        college_name: collegeName,
+        monthly_rent: Number(rent),
+        security_deposit: Number(deposit || 0),
+        room_type: roomType,
+        gender_preference: genderPreference,
+        total_capacity: Number(capacity),
+        available_capacity: Number(capacity),
+        food_available: foodAvailable,
+        laundry_available: laundryAvailable,
+        wifi_available: wifiAvailable,
+      }
+
+      if (supabase) {
+        const { data: authData } = await supabase.auth.getUser()
+        if (authData?.user) {
+          await createListing(payload, files)
+          setSuccess('Listing submitted for administrator approval! Redirecting to workspace...')
+          setTimeout(() => go('provider-dashboard'), 700)
+          return
+        }
+      }
+
+      // Demo / offline fallback when using Quick Provider Demo
+      try {
+        const raw = localStorage.getItem('campusnet_provider_drafts') || '[]'
+        const drafts = JSON.parse(raw)
+        drafts.unshift({
+          id: 'draft_' + Date.now(),
+          ...payload,
+          status: 'pending',
+          created_at: new Date().toISOString(),
+        })
+        localStorage.setItem('campusnet_provider_drafts', JSON.stringify(drafts))
+      } catch {}
+      setSuccess('Listing saved in demo preview! Sign in with a real Provider account to publish to Supabase.')
+      setTimeout(() => go('provider-dashboard'), 900)
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Could not submit listing.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const removeFile = (index: number) => {
+    setFiles((prev) => prev.filter((_, i) => i !== index))
+  }
+
+  const inputClass =
+    'mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-[#0F2942] outline-none transition focus:border-[#F97316] focus:ring-2 focus:ring-orange-100'
+  const labelClass = 'block text-xs font-bold uppercase tracking-wide text-slate-600'
+
+  return (
+    <section className="page-section">
+      <div className="page-heading" style={{ alignItems: 'center', marginBottom: 24 }}>
+        <div>
+          <p className="eyebrow">PROVIDER AREA · VERIFIED SUBMISSION</p>
+          <h1 style={{ marginBottom: 6 }}>Add a listing</h1>
+          <p style={{ margin: 0, color: '#64748B' }}>
+            Submit real property details and photos for student discovery and administrator approval.
+          </p>
+        </div>
+        <button
+          type="button"
+          className="outline-button"
+          onClick={() => go('provider-dashboard')}
+        >
+          ← Back to Workspace
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(310px,0.85fr)] lg:items-start">
+        <form
+          onSubmit={submit}
+          className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
+        >
+          <div>
+            <h2 className="font-heading text-base font-bold text-[#0F2942]">1. Property Identity & Location</h2>
+            <p className="mt-0.5 text-xs text-slate-500">Provide the real business/hostel name and Pune address.</p>
+
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <label className={labelClass}>
+                  Property Title <span className="text-[#F97316]">*</span>
+                </label>
+                <input
+                  required
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="e.g. Scholar's Comfort PG, Kothrud"
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label className={labelClass}>Category</label>
+                <select
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value as typeof category)}
+                  className={inputClass}
+                >
+                  <option value="pg">PG Accommodation</option>
+                  <option value="hostel">Student Hostel</option>
+                  <option value="flat">Shared Flat / 1RK</option>
+                  <option value="mess">Mess / Tiffin</option>
+                  <option value="laundry">Laundry Service</option>
+                </select>
+              </div>
+
+              <div>
+                <label className={labelClass}>Room Sharing Type</label>
+                <select
+                  value={roomType}
+                  onChange={(e) => setRoomType(e.target.value)}
+                  className={inputClass}
+                >
+                  <option value="Single Private Room">Single Private Room</option>
+                  <option value="Double Sharing">Double Sharing</option>
+                  <option value="Triple Sharing">Triple Sharing</option>
+                  <option value="1BHK / 2BHK Shared">1BHK / 2BHK Shared</option>
+                  <option value="Studio / 1RK">Studio / 1RK</option>
+                </select>
+              </div>
+
+              <div>
+                <label className={labelClass}>Pune Locality</label>
+                <select
+                  value={locality}
+                  onChange={(e) => setLocality(e.target.value)}
+                  className={inputClass}
+                >
+                  {[
+                    'Kothrud', 'Shivajinagar', 'Viman Nagar', 'Alandi', 'Karve Nagar',
+                    'Baner', 'Wakad', 'Hinjewadi', 'Deccan Gymkhana', 'Dhankawadi',
+                    'Bibwewadi', 'Dighi', 'Hadapsar', 'Aundh', 'Lavale', 'Lohegaon'
+                  ].map((loc) => (
+                    <option key={loc} value={loc}>{loc}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className={labelClass}>Nearest Campus</label>
+                <select
+                  value={collegeName}
+                  onChange={(e) => setCollegeName(e.target.value)}
+                  className={inputClass}
+                >
+                  {puneColleges.map((c) => (
+                    <option key={c.id} value={c.name}>{c.shortName} — {c.area}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="sm:col-span-2">
+                <label className={labelClass}>
+                  Street Address <span className="text-[#F97316]">*</span>
+                </label>
+                <input
+                  required
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  placeholder="e.g. Plot 14, Paud Road, near MIT-WPU Gate"
+                  className={inputClass}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="border-t border-slate-100 pt-6">
+            <h2 className="font-heading text-base font-bold text-[#0F2942]">2. Rent, Capacity & Amenities</h2>
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div>
+                <label className={labelClass}>
+                  Monthly Rent (₹) <span className="text-[#F97316]">*</span>
+                </label>
+                <input
+                  required
+                  min="0"
+                  type="number"
+                  value={rent}
+                  onChange={(e) => setRent(e.target.value)}
+                  placeholder="e.g. 8500"
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label className={labelClass}>Security Deposit (₹)</label>
+                <input
+                  min="0"
+                  type="number"
+                  value={deposit}
+                  onChange={(e) => setDeposit(e.target.value)}
+                  placeholder="e.g. 15000"
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label className={labelClass}>
+                  Total Beds / Capacity <span className="text-[#F97316]">*</span>
+                </label>
+                <input
+                  required
+                  min="1"
+                  type="number"
+                  value={capacity}
+                  onChange={(e) => setCapacity(e.target.value)}
+                  placeholder="e.g. 20"
+                  className={inputClass}
+                />
+              </div>
+            </div>
+
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <span className={labelClass}>Tenant Preference</span>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {[
+                    { value: 'Any' as const, label: 'Co-ed / Any' },
+                    { value: 'Men' as const, label: 'Boys Only' },
+                    { value: 'Women' as const, label: 'Girls Only' },
+                  ].map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => setGenderPreference(opt.value)}
+                      className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+                        genderPreference === opt.value
+                          ? 'border-[#0F2942] bg-[#0F2942] text-white'
+                          : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <span className={labelClass}>Included Amenities</span>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {[
+                    { active: wifiAvailable, toggle: () => setWifiAvailable((v) => !v), label: 'Wi-Fi', Icon: Wifi },
+                    { active: foodAvailable, toggle: () => setFoodAvailable((v) => !v), label: 'Meals', Icon: Utensils },
+                    { active: laundryAvailable, toggle: () => setLaundryAvailable((v) => !v), label: 'Laundry', Icon: Shirt },
+                  ].map(({ active, toggle, label, Icon }) => (
+                    <button
+                      key={label}
+                      type="button"
+                      onClick={toggle}
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+                        active
+                          ? 'border-[#059669] bg-[#ECFDF5] text-[#059669]'
+                          : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300'
+                      }`}
+                    >
+                      <Icon size={13} />
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-4">
+              <label className={labelClass}>
+                Description & Rules <span className="text-[#F97316]">*</span>
+              </label>
+              <textarea
+                required
+                rows={4}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Describe room furnishings, CCTV/security, curfew timings, nearby bus stops, and mess inclusions..."
+                className={`${inputClass} min-h-[104px] resize-y`}
+              />
+            </div>
+          </div>
+
+          <div className="border-t border-slate-100 pt-6">
+            <label className={labelClass}>
+              Real Property Photographs <span className="text-[#F97316]">*</span>
+            </label>
+            <p className="mt-1 text-xs text-slate-500">
+              Upload up to 4 clear JPG, PNG, or WebP photos (max 5 MB each). Stock images are rejected.
+            </p>
+
+            <label className="mt-3 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/70 px-4 py-6 text-center transition hover:border-[#F97316] hover:bg-orange-50/30">
+              <Upload size={22} className="text-[#F97316]" />
+              <span className="mt-2 text-sm font-semibold text-[#0F2942]">
+                Click to select photos ({files.length} selected)
+              </span>
+              <span className="mt-0.5 text-xs text-slate-500">JPG, PNG or WebP · Recommended 800px+ width</span>
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+                onChange={(e) => setFiles(Array.from(e.target.files ?? []).slice(0, 4))}
+                className="sr-only"
+              />
+            </label>
+
+            {previews.length > 0 && (
+              <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {previews.map((item, idx) => (
+                  <div key={item.url} className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+                    <img src={item.url} alt={item.name} className="h-full w-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => removeFile(idx)}
+                      aria-label={`Remove ${item.name}`}
+                      className="absolute right-1.5 top-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-900/75 text-white hover:bg-red-600"
+                    >
+                      <X size={13} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {error && (
+            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+              {error}
+            </div>
+          )}
+          {success && (
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
+              {success}
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 pt-5">
+            <button
+              type="button"
+              onClick={() => go('provider-dashboard')}
+              className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={busy}
+              className="inline-flex items-center gap-2 rounded-xl bg-[#F97316] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#EA580C] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {busy ? 'Submitting...' : 'Submit for Approval'} <ArrowRight size={16} />
+            </button>
+          </div>
+        </form>
+
+        <aside className="space-y-4 lg:sticky lg:top-24">
+          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div className="border-b border-slate-100 bg-slate-50 px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              Live Student Card Preview
+            </div>
+            <div className="aspect-[16/10] w-full bg-slate-100">
+              {previews[0] ? (
+                <img src={previews[0].url} alt="Listing preview" className="h-full w-full object-cover" />
+              ) : (
+                <div className="flex h-full flex-col items-center justify-center gap-1.5 text-slate-400">
+                  <ImageIcon size={28} />
+                  <span className="text-xs font-medium">Upload a photo to preview</span>
+                </div>
+              )}
+            </div>
+            <div className="p-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="rounded-full bg-[#ECFDF5] px-2.5 py-0.5 text-[11px] font-bold text-[#059669]">
+                  {category.toUpperCase()} · Verified Review
+                </span>
+                <span className="text-xs font-semibold text-slate-500">
+                  {genderPreference === 'Any' ? 'Co-ed' : `${genderPreference} Only`}
+                </span>
+              </div>
+              <h3 className="mt-2 line-clamp-2 font-heading text-base font-bold text-[#0F2942]">
+                {title.trim() || 'Your Property Title'}
+              </h3>
+              <p className="mt-1 flex items-center gap-1 text-xs text-slate-500">
+                <MapPin size={12} className="text-[#F97316]" /> {locality}, Pune · Near {collegeName.split(' ')[0]}
+              </p>
+              <div className="mt-2.5 flex flex-wrap gap-2 text-xs text-slate-600">
+                <span>{roomType}</span>
+                {wifiAvailable && <span>· Wi-Fi</span>}
+                {foodAvailable && <span>· Meals</span>}
+                {laundryAvailable && <span>· Laundry</span>}
+              </div>
+              <div className="mt-4 flex items-baseline justify-between border-t border-slate-100 pt-3">
+                <div>
+                  <strong className="font-heading text-lg font-extrabold text-[#0F2942]">
+                    ₹{Number(rent || 0).toLocaleString('en-IN')}
+                  </strong>
+                  <span className="text-xs text-slate-500">/mo</span>
+                </div>
+                <span className="text-xs font-semibold text-slate-500">
+                  {capacity ? `${capacity} spots` : 'Capacity TBD'}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h3 className="flex items-center gap-2 font-heading text-sm font-bold text-[#0F2942]">
+              <ShieldCheck size={16} className="text-[#059669]" /> CampusNest Listing Standards
+            </h3>
+            <ul className="mt-3 space-y-2 text-xs leading-relaxed text-slate-600">
+              <li className="flex items-start gap-2">
+                <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-[#059669]" />
+                <span>Only upload genuine photos of your actual rooms, exterior, and common areas.</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-[#059669]" />
+                <span>State true monthly rent and refundable deposit with zero hidden brokerage fees.</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-[#059669]" />
+                <span>Listings stay pending until reviewed and approved by an administrator.</span>
+              </li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+  )
+}
 
 export function SavedListingsPage({ go }: { go: (page: string) => void }) {
   const [listings, setListings] = useState<Listing[]>([]);
@@ -1733,7 +2205,142 @@ export function SavedListingsPage({ go }: { go: (page: string) => void }) {
   );
 }
 
-export function ProviderWorkspace({ go }: { go: (page: string) => void }) { const [listings, setListings] = useState<Listing[]>([]); const [error, setError] = useState(''); const [busy, setBusy] = useState<string | null>(null); const load = async () => { if (!supabase) { setListings(sampleListings); return } try { setListings(await fetchProviderListings()) } catch (caught) { setError(caught instanceof Error ? caught.message : 'Could not load your listings.') } }; useEffect(() => { void load() }, []); const confirm = async (listing: Listing) => { setBusy(listing.id); try { await confirmVacancy(listing.id, listing.available); await load() } catch (caught) { setError(caught instanceof Error ? caught.message : 'Could not confirm vacancy.') } finally { setBusy(null) } }; return <section className="page-section workspace"><RoleBanner role="provider" /><div className="workspace-heading"><div><p className="eyebrow">PROVIDER WORKSPACE</p><h1>Keep your listings trustworthy.</h1><p>Confirm availability regularly so seekers can make informed decisions.</p></div><button className="solid-button" onClick={() => go('add-listing')}>Add listing <ArrowRight size={16} /></button></div>{error && <div className="error-state">{error}</div>}<div className="provider-listings">{listings.map((listing) => <article className="provider-listing-row" key={listing.id}><div><h3>{listing.title}</h3><p>{listing.locality}, {listing.city} · {listing.available} of {listing.total} available</p><VacancyFreshness lastVerifiedAt={listing.lastVerifiedAt} /></div><div className="provider-listing-actions"><button className="outline-button" onClick={() => go(`listing/${listing.id}`)}>View</button><button className="solid-button" disabled={busy === listing.id} onClick={() => void confirm(listing)}>{busy === listing.id ? 'Confirming...' : 'Confirm vacancy'} <CheckCircle2 size={15} /></button></div></article>)}</div>{!listings.length && !error && <EmptyState title="No listings yet" text="Add your first property to start receiving enquiries." />}</section> }
+export function ProviderWorkspace({ go }: { go: (page: string) => void }) {
+  const [listings, setListings] = useState<Listing[]>([])
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState<string | null>(null)
+
+  const loadDemoListings = () => {
+    try {
+      const raw = localStorage.getItem('campusnet_provider_drafts') || '[]'
+      const drafts = JSON.parse(raw) as Array<{
+        id: string
+        title: string
+        category: string
+        locality: string
+        city?: string
+        monthly_rent: number
+        total_capacity: number
+        available_capacity: number
+        room_type: string
+        gender_preference: string
+        food_available: boolean
+        laundry_available: boolean
+        wifi_available: boolean
+      }>
+      const mappedDrafts: Listing[] = drafts.map((d) => ({
+        id: d.id,
+        title: d.title,
+        category: d.category,
+        locality: d.locality,
+        city: d.city || 'Pune',
+        latitude: 18.5204,
+        longitude: 73.8567,
+        price: d.monthly_rent,
+        foodCost: null,
+        electricityCost: null,
+        wifiCost: null,
+        laundryCost: null,
+        maintenanceCost: null,
+        travelCost: null,
+        securityDeposit: null,
+        distance: null,
+        rating: null,
+        lastVerifiedAt: new Date().toISOString(),
+        available: d.available_capacity,
+        total: d.total_capacity,
+        roomType: d.room_type,
+        genderPreference: d.gender_preference,
+        image: '',
+        verified: false,
+        food: d.food_available,
+        laundry: d.laundry_available,
+        wifi: d.wifi_available,
+      }))
+      setListings([...mappedDrafts, ...sampleListings.slice(0, 6)])
+    } catch {
+      setListings(sampleListings.slice(0, 6))
+    }
+  }
+
+  const load = async () => {
+    if (!supabase) {
+      loadDemoListings()
+      return
+    }
+    try {
+      const { data: authData } = await supabase.auth.getUser()
+      if (!authData?.user) {
+        loadDemoListings()
+        return
+      }
+      setListings(await fetchProviderListings())
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Could not load your listings.')
+    }
+  }
+
+  useEffect(() => {
+    void load()
+  }, [])
+
+  const confirm = async (listing: Listing) => {
+    setBusy(listing.id)
+    try {
+      await confirmVacancy(listing.id, listing.available)
+      await load()
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Could not confirm vacancy.')
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  return (
+    <section className="page-section workspace">
+      <RoleBanner role="provider" />
+      <div className="workspace-heading">
+        <div>
+          <p className="eyebrow">PROVIDER WORKSPACE</p>
+          <h1>Keep your listings trustworthy.</h1>
+          <p>Confirm availability regularly so seekers can make informed decisions.</p>
+        </div>
+        <button className="solid-button" onClick={() => go('add-listing')}>
+          Add listing <ArrowRight size={16} />
+        </button>
+      </div>
+      {error && <div className="error-state">{error}</div>}
+      <div className="provider-listings">
+        {listings.map((listing) => (
+          <article className="provider-listing-row" key={listing.id}>
+            <div>
+              <h3>{listing.title}</h3>
+              <p>
+                {listing.locality}, {listing.city} · {listing.available} of {listing.total} available
+              </p>
+              <VacancyFreshness lastVerifiedAt={listing.lastVerifiedAt} />
+            </div>
+            <div className="provider-listing-actions">
+              <button className="outline-button" onClick={() => go(`listing/${listing.id}`)}>
+                View
+              </button>
+              <button
+                className="solid-button"
+                disabled={busy === listing.id}
+                onClick={() => void confirm(listing)}
+              >
+                {busy === listing.id ? 'Confirming...' : 'Confirm vacancy'} <CheckCircle2 size={15} />
+              </button>
+            </div>
+          </article>
+        ))}
+      </div>
+      {!listings.length && !error && (
+        <EmptyState title="No listings yet" text="Add your first property to start receiving enquiries." />
+      )}
+    </section>
+  )
+}
 
 export function CompareSearchPage({
   go,
