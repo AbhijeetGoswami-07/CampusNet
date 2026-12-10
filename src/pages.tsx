@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowRight, BarChart3, Building2, CheckCircle2, CheckSquare, ClipboardList, Compass, FileText, GraduationCap, Heart, IndianRupee, Map, MapPin, MessageSquare, Plus, Scale, Search, Settings, ShieldCheck, Shirt, Square, Star, UserCheck, Users, Utensils, Wifi } from 'lucide-react'
+import { ArrowRight, BarChart3, Building2, CheckCircle2, CheckSquare, ClipboardList, Compass, FileText, Heart, IndianRupee, Map, MapPin, MessageSquare, Plus, Scale, Search, Settings, ShieldCheck, Square, Star, UserCheck, Users, Utensils } from 'lucide-react'
 import { CategorySelector, ComparisonTable, CostBreakdown, EmptyState, EnquiryModal, FilterSidebar, ImageGallery, Listing, ListingCard, MapView, RatingStars, ReportListingModal, RoleBanner, SearchBar, VerificationBadge, VacancyFreshness, VacancyStatus, sampleListings } from './components'
+import SpotlightCard from '@/components/SpotlightCard'
+import CountUp from '@/components/CountUp'
+import { puneColleges, puneServices } from './data-pune'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -20,7 +23,9 @@ export { FlatmateMatchingPage, ExpenseEstimatorPage, CollegesNearbyPage, Enhance
 
 export function HomePage({ go }: { go: (page: string) => void }) {
   const [showAllHomes, setShowAllHomes] = useState(false)
+  const [filterRealOnly, setFilterRealOnly] = useState(true)
 
+  // Sort listings: Real photos first
   const sortedListings = useMemo(() => {
     return [...sampleListings].sort((a, b) => {
       const aReal = a.hasRealPhotos && a.images && a.images.length > 0
@@ -31,127 +36,199 @@ export function HomePage({ go }: { go: (page: string) => void }) {
     })
   }, [])
 
-  const homeDisplayListings = showAllHomes ? sortedListings : sortedListings.slice(0, 6)
+  const realCount = useMemo(() => {
+    return sampleListings.filter(l => l.hasRealPhotos && l.images && l.images.length > 0).length
+  }, [])
 
-  const directoryTools = [
-    {
-      page: 'search',
-      num: '01',
-      title: 'Accommodation Search & Filters',
-      desc: 'Filter PGs, hostels, and shared flats by rent cap, campus distance, meals, Wi-Fi, and verified occupancy.',
-      cta: 'Browse stays',
-      Icon: Compass,
-    },
-    {
-      page: 'flatmates',
-      num: '02',
-      title: 'Flatmate Matching',
-      desc: 'Connect with verified Pune college students matched by campus, monthly rent budget, diet, and daily schedule.',
-      cta: 'Meet flatmates',
-      Icon: UserCheck,
-    },
-    {
-      page: 'services',
-      num: '03',
-      title: 'Tiffins, Laundry & Daily Essentials',
-      desc: 'Browse trusted neighborhood messes, laundromats, 24-hour pharmacies, study halls, and supermarkets near campus.',
-      cta: 'Explore services',
-      Icon: Utensils,
-    },
-    {
-      page: 'expense-estimator',
-      num: '04',
-      title: 'Monthly Living Cost Calculator',
-      desc: 'Model rent, tiffin plans, Metro/bus travel, electricity, and broadband before signing a lease.',
-      cta: 'Estimate budget',
-      Icon: IndianRupee,
-    },
-    {
-      page: 'map',
-      num: '05',
-      title: 'Pune Neighborhood Map',
-      desc: 'Inspect street locations across Kothrud, Shivajinagar, Viman Nagar, Baner, and Alandi on one interactive map.',
-      cta: 'Open city map',
-      Icon: Map,
-    },
-    {
-      page: 'colleges',
-      num: '06',
-      title: 'Campus Proximity Zones',
-      desc: 'Explore verified stays and essential services within 2 to 3 km of COEP, MIT-WPU, Symbiosis, VIT, SPPU, PICT, and AIT.',
-      cta: 'View campus hubs',
-      Icon: Building2,
-    },
-  ]
+  const activePool = filterRealOnly
+    ? sortedListings.filter(l => l.hasRealPhotos && l.images && l.images.length > 0)
+    : sortedListings
+
+  const homeDisplayListings = showAllHomes ? activePool : activePool.slice(0, 9)
 
   return (
     <>
-      <section className="editorial-hero">
+      <section className="portal-hero">
         <div>
-          <p className="eyebrow">PUNE STUDENT HOUSING DIRECTORY</p>
-          <h1>
-            Thoughtfully vetted stays across <em>Pune&apos;s university neighborhoods.</em>
-          </h1>
-          <p className="editorial-hero-lead">
-            Direct owner contacts, real property photographs, and honest monthly cost estimates for PGs, hostels, and flats near COEP, MIT-WPU, Symbiosis, VIT, and SPPU.
-          </p>
+          <p className="eyebrow">VERIFIED PUNE STUDENT LIVING</p>
+          <h1>Find a place that<br /><em>feels like home.</em></h1>
+          <p>Transparent listings for flats, hostels, PGs, messes, and flatmates across Pune — near COEP, Symbiosis, MIT, VIT & SPPU.</p>
           <SearchBar onSearch={(val) => go(`search?q=${encodeURIComponent(val)}`)} />
-          <div className="editorial-hero-metrics">
-            <div>
-              <span className="editorial-metric-value">{sampleListings.length}</span>
-              <span className="editorial-metric-label">Verified accommodations</span>
-            </div>
-            <div>
-              <span className="editorial-metric-value">14</span>
-              <span className="editorial-metric-label">Pune campus zones</span>
-            </div>
-            <div>
-              <span className="editorial-metric-value">0%</span>
-              <span className="editorial-metric-label">Student brokerage</span>
-            </div>
+          <div className="hero-trust">
+            <VerificationBadge />
+            <span>Real vacancies</span>
+            <span>Safe enquiries</span>
+            <span>0 Brokerage</span>
           </div>
         </div>
-
-        <div className="editorial-hero-media">
-          <div className="editorial-hero-frame">
-            <img src="/hostels/hero-pune-student-living.jpg" alt="Sunlit student accommodation interior in Pune" />
-          </div>
-          <div className="editorial-hero-caption">
-            <strong><ShieldCheck size={14} color="#1F6B4E" /> Provider &amp; address checked</strong>
-            <span>Kothrud · Shivajinagar · Viman Nagar · Baner</span>
-          </div>
+        <div className="hero-photo">
+          <img src="/hostels/hero-pune-student-living.jpg" alt="Bright verified student apartment in Pune" />
+          <span><ShieldCheck size={16} /> 100% provider verified</span>
         </div>
       </section>
 
-      <section className="editorial-index-section" aria-label="Platform tools directory">
-        <div className="editorial-index-intro">
-          <p className="eyebrow">STUDENT RELOCATION PLATFORM</p>
-          <h2>Everything needed to settle into Pune with clarity.</h2>
-          <p>
-            Six connected tools designed around how students and families actually evaluate neighborhoods, monthly expenses, and daily commutes.
-          </p>
-        </div>
-
-        <div className="editorial-index-grid">
-          {directoryTools.map(({ page, num, title, desc, cta, Icon }) => (
+      {/* VERIFIED PUNE METRICS STRIP (React Bits CountUp) */}
+      <section className="mx-auto w-full max-w-[1720px] px-[clamp(20px,3.5vw,64px)] pb-10">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          {[
+            {
+              value: sampleListings.length,
+              suffix: '+',
+              label: 'Verified Pune Stays',
+              sub: 'PGs, Hostels & Student Flats',
+              accent: 'text-[#0F2942]',
+              onClick: () => go('search'),
+            },
+            {
+              value: puneServices.length,
+              suffix: '+',
+              label: 'Essential Student Services',
+              sub: 'Messes, Laundry, Medical & Marts',
+              accent: 'text-[#F97316]',
+              onClick: () => go('services'),
+            },
+            {
+              value: puneColleges.length,
+              suffix: '',
+              label: 'Pune College Hubs',
+              sub: '2–3 km Adaptive Proximity Zone',
+              accent: 'text-[#0F2942]',
+              onClick: () => go('colleges'),
+            },
+            {
+              value: 100,
+              suffix: '%',
+              label: 'Real Photos & Verified',
+              sub: 'Zero Fake Listings · Zero Brokerage',
+              accent: 'text-[#059669]',
+              onClick: () => go('safety'),
+            },
+          ].map((stat) => (
             <button
-              key={page}
+              key={stat.label}
               type="button"
+              onClick={stat.onClick}
+              className="group rounded-2xl border border-slate-200 bg-white px-5 py-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md"
+            >
+              <div className={`font-heading text-2xl font-extrabold tracking-tight sm:text-3xl ${stat.accent}`}>
+                <CountUp
+                  from={0}
+                  to={stat.value}
+                  suffix={stat.suffix}
+                  separator=","
+                  duration={1.4}
+                  easing="easeOut"
+                  trigger="view"
+                  replayOnHover
+                />
+              </div>
+              <div className="mt-1 text-sm font-bold text-[#0F2942] group-hover:text-[#F97316] transition-colors">
+                {stat.label}
+              </div>
+              <div className="mt-0.5 text-xs text-slate-500">{stat.sub}</div>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* 6 CORE MODULES SHOWCASE (React Bits SpotlightCard + shadcn Badge) */}
+      <section className="modules-showcase">
+        <div className="section-top">
+          <div>
+            <p className="eyebrow">INTEGRATED CAMPUSNEST MODULES</p>
+            <h2>6 Essential Student Tools for Pune</h2>
+          </div>
+        </div>
+        <div className="modules-grid">
+          {[
+            {
+              page: 'search',
+              num: 'MODULE 1',
+              title: 'Accommodation Search & Filter',
+              desc: 'Explore verified PGs, hostels & apartments in Shivajinagar, Kothrud, Baner, and Viman Nagar with zero hidden fees.',
+              cta: 'Explore Search',
+              Icon: Compass,
+              spotlight: 'rgba(249, 115, 22, 0.18)',
+              iconBg: 'bg-orange-50 text-[#F97316] border-orange-100',
+            },
+            {
+              page: 'flatmates',
+              num: 'MODULE 2',
+              title: 'Flatmate Matching',
+              desc: 'Match with compatible Pune college students based on university, daily budget, food preference, and cleanliness habits.',
+              cta: 'Find Flatmates',
+              Icon: UserCheck,
+              spotlight: 'rgba(5, 150, 105, 0.16)',
+              iconBg: 'bg-emerald-50 text-[#059669] border-emerald-100',
+            },
+            {
+              page: 'services',
+              num: 'MODULE 3',
+              title: 'Essential Services',
+              desc: 'Find home-style tiffin messes (Annapurna, Vaishali), laundry drop-offs, 24/7 pharmacies & student grocery hubs.',
+              cta: 'Explore Services',
+              Icon: Utensils,
+              spotlight: 'rgba(249, 115, 22, 0.18)',
+              iconBg: 'bg-orange-50 text-[#F97316] border-orange-100',
+            },
+            {
+              page: 'expense-estimator',
+              num: 'MODULE 4',
+              title: 'Monthly Expense Estimation',
+              desc: 'Interactive student budget calculator with realistic Pune presets for rent, food, commute, utilities and leisure.',
+              cta: 'Calculate Budget',
+              Icon: IndianRupee,
+              spotlight: 'rgba(15, 41, 66, 0.14)',
+              iconBg: 'bg-slate-100 text-[#0F2942] border-slate-200',
+            },
+            {
+              page: 'map',
+              num: 'MODULE 5',
+              title: 'Location & Map Explorer',
+              desc: 'Interactive GIS map covering Pune city with multi-layer overlays for housing, daily services, and college campuses.',
+              cta: 'Explore Map',
+              Icon: Map,
+              spotlight: 'rgba(5, 150, 105, 0.16)',
+              iconBg: 'bg-emerald-50 text-[#059669] border-emerald-100',
+            },
+            {
+              page: 'colleges',
+              num: 'MODULE 6',
+              title: 'College & Nearby Places',
+              desc: 'Detailed campus hubs (COEP, SIT, VIT, MIT-WPU, Fergusson, SPPU, PICT) with 4.5 km proximity housing circles.',
+              cta: 'Browse Colleges',
+              Icon: Building2,
+              spotlight: 'rgba(15, 41, 66, 0.14)',
+              iconBg: 'bg-slate-100 text-[#0F2942] border-slate-200',
+            },
+          ].map(({ page, num, title, desc, cta, Icon, spotlight, iconBg }) => (
+            <SpotlightCard
+              key={page}
+              theme="light"
+              spotlightColor={spotlight}
+              intensity={0.42}
+              borderGlow={0.7}
               onClick={() => go(page)}
-              className="editorial-index-item"
+              className="cn-spotlight-module group flex cursor-pointer flex-col justify-between bg-white"
             >
               <div>
-                <div className="editorial-index-head">
-                  <span className="editorial-index-num">{num}</span>
-                  <Icon size={17} className="editorial-index-icon" />
+                <div className="mb-3.5 flex items-center justify-between gap-2">
+                  <Badge variant="secondary" className="rounded-md bg-slate-100 px-2.5 py-0.5 font-heading text-[10px] font-bold tracking-wider text-[#0F2942]">
+                    {num}
+                  </Badge>
+                  <div className={`flex h-9 w-9 items-center justify-center rounded-xl border ${iconBg}`}>
+                    <Icon size={17} />
+                  </div>
                 </div>
-                <h3>{title}</h3>
-                <p>{desc}</p>
+                <h3 className="font-heading text-[17px] font-bold tracking-tight text-[#0F2942] group-hover:text-[#F97316] transition-colors">
+                  {title}
+                </h3>
+                <p className="mt-2 text-[13px] leading-relaxed text-slate-600">{desc}</p>
               </div>
-              <span className="editorial-index-cta">
-                {cta} <ArrowRight size={13} />
+              <span className="card-action mt-5 inline-flex items-center gap-1.5 text-xs font-bold text-[#F97316]">
+                <Icon size={15} /> {cta} <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
               </span>
-            </button>
+            </SpotlightCard>
           ))}
         </div>
       </section>
@@ -159,21 +236,24 @@ export function HomePage({ go }: { go: (page: string) => void }) {
       <section className="home-section">
         <div className="section-top">
           <div>
-            <p className="eyebrow">FEATURED ACCOMMODATIONS</p>
-            <h2>Verified stays open for booking</h2>
+            <p className="eyebrow">VERIFIED HOMES IN PUNE</p>
+            <h2>Start with what you need</h2>
           </div>
-          <button className="text-action" onClick={() => go('search')}>
-            View all {sampleListings.length} homes <ArrowRight size={15} />
-          </button>
+          <button className="text-action" onClick={() => go('search')}>View all homes <ArrowRight size={16} /></button>
         </div>
-
         <CategorySelector
           onSelect={(cat) => go(cat === 'All homes' ? 'search' : `search?category=${encodeURIComponent(cat.toLowerCase().replace(/s$/, ''))}`)}
+          realPhotosOnly={filterRealOnly}
+          onToggleRealPhotos={setFilterRealOnly}
+          realCount={realCount}
         />
 
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, margin: '0 0 18px' }}>
-          <span style={{ fontSize: '13px', color: '#646C69', fontWeight: 500 }}>
-            Showing <b>{homeDisplayListings.length}</b> of <b>{sortedListings.length}</b> stays across Pune
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, margin: '8px 0 20px' }}>
+          <span style={{ fontSize: '13px', color: '#64748B', fontWeight: 500 }}>
+            Showing <b>{homeDisplayListings.length}</b> of <b>{activePool.length}</b> verified places in Pune
+          </span>
+          <span style={{ fontSize: '12px', color: '#059669', background: '#ECFDF5', border: '1px solid #A7F3D0', padding: '3px 10px', borderRadius: '12px', fontWeight: 600 }}>
+            🛡️ 100% Address & Photos Verified
           </span>
         </div>
 
@@ -182,70 +262,53 @@ export function HomePage({ go }: { go: (page: string) => void }) {
             <ListingCard key={listing.id} listing={listing} onOpen={() => go(`listing/${listing.id}`)} />
           ))}
         </div>
-
-        <div style={{ textAlign: 'center', marginTop: 32, display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
+        <div style={{ textAlign: 'center', marginTop: 32, display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap' }}>
           {!showAllHomes ? (
             <button
               className="outline-button"
-              style={{ padding: '11px 22px', fontSize: 13 }}
+              style={{ padding: '12px 24px', fontSize: 13 }}
               onClick={() => setShowAllHomes(true)}
             >
-              Load all {sampleListings.length} verified stays
+              Show all {sampleListings.length} verified homes ({sampleListings.length - 9} more)
             </button>
           ) : (
             <button
               className="outline-button"
-              style={{ padding: '11px 22px', fontSize: 13 }}
+              style={{ padding: '12px 24px', fontSize: 13 }}
               onClick={() => setShowAllHomes(false)}
             >
-              Show compact view
+              Show 3 rows only
             </button>
           )}
           <button
             className="solid-button"
-            style={{ padding: '11px 24px', fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 8 }}
+            style={{ padding: '12px 28px', fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 8 }}
             onClick={() => go('search')}
           >
-            Search &amp; compare on map <ArrowRight size={15} />
+            Explore on Interactive Map <ArrowRight size={16} />
           </button>
         </div>
       </section>
 
-      <section className="editorial-trust-band">
-        <div className="editorial-trust-inner">
-          <div>
-            <p className="eyebrow" style={{ color: '#E9A188' }}>PARENT &amp; STUDENT STANDARDS</p>
-            <h2>
-              Clear facts first.<br /><em>Confident moves in Pune.</em>
-            </h2>
-            <p className="editorial-trust-lead">
-              Moving to a new city should never rely on stock photos or guesswork. Every residence listed on CampusNest prioritizes transparency before you visit.
-            </p>
-          </div>
-
-          <div className="editorial-trust-list">
-            <div className="editorial-trust-row">
-              <CheckCircle2 size={18} />
-              <div>
-                <b>Authentic property photography</b>
-                <span>Room, exterior, and neighborhood photographs matched directly with verified Pune street coordinates.</span>
-              </div>
-            </div>
-            <div className="editorial-trust-row">
-              <CheckCircle2 size={18} />
-              <div>
-                <b>Transparent recurring monthly budget</b>
-                <span>Compare base rent alongside security deposits, tiffin meals, utilities, and daily campus commute distances.</span>
-              </div>
-            </div>
-            <div className="editorial-trust-row">
-              <CheckCircle2 size={18} />
-              <div>
-                <b>Direct private enquiries</b>
-                <span>Connect directly with property owners without broker commissions, spam calls, or forced online advances.</span>
-              </div>
-            </div>
-          </div>
+      <section className="home-trust">
+        <div>
+          <ShieldCheck size={27} />
+          <h2>More clarity.<br /><em>Better moves in Pune.</em></h2>
+        </div>
+        <div>
+          <CheckCircle2 size={19} />
+          <b>Verified by people, not algorithms</b>
+          <span>Provider identity, exact Pune address, and room photographs are checked.</span>
+        </div>
+        <div>
+          <CheckCircle2 size={19} />
+          <b>Know the real monthly cost</b>
+          <span>See rent, mess costs, and travel estimates before enquiring.</span>
+        </div>
+        <div>
+          <CheckCircle2 size={19} />
+          <b>Your enquiry stays private</b>
+          <span>No spam, no broker calls, and no advance deposits required online.</span>
         </div>
       </section>
     </>
@@ -447,7 +510,7 @@ export function ListingPage({ id, go }: { id: string; go: (page: string) => void
             rel="noopener noreferrer"
             className="google-maps-nav-btn"
           >
-            <MapPin size={13} /> Open in Google Maps
+            🗺️ Open in Google Maps
           </a>
           <button
             className={`save-control ${saved ? 'saved' : ''}`}
@@ -521,11 +584,11 @@ export function ListingPage({ id, go }: { id: string; go: (page: string) => void
                   </h4>
                   <div className="amenity-list">
                     <span>{listing.roomType}</span>
-                    {listing.wifi && <span><Wifi size={13} /> High-Speed Wi-Fi included</span>}
-                    {listing.food ? <span><Utensils size={13} /> Daily Meals / Mess included</span> : <span>Kitchen access available</span>}
-                    {listing.laundry && <span><Shirt size={13} /> In-house Laundry available</span>}
-                    <span><ShieldCheck size={13} /> 24/7 Security &amp; CCTV</span>
-                    <span>Power Backup</span>
+                    {listing.wifi && <span>📶 High-Speed Wi-Fi included</span>}
+                    {listing.food ? <span>🍽️ Nutritious Food / Mess included</span> : <span>🍳 Kitchen access available</span>}
+                    {listing.laundry && <span>👕 In-house Laundry available</span>}
+                    <span>🔒 24/7 Security & CCTV</span>
+                    <span>⚡ Power Backup</span>
                   </div>
                 </CardContent>
               </Card>
@@ -1112,8 +1175,8 @@ export function AuthPage({ register: initialRegister, go }: { register?: boolean
                   onChange={(e) => setRole(e.target.value as 'student' | 'provider')}
                   style={{ width: '100%', padding: '10px 12px', border: '1px solid #dce5df', borderRadius: 4, fontSize: 13, background: '#fff' }}
                 >
-                  <option value="student">Student (Looking for housing or flatmates)</option>
-                  <option value="provider">Accommodation Provider (Hostel or PG owner)</option>
+                  <option value="student">🎓 Student (Looking for housing / flatmates)</option>
+                  <option value="provider">🏢 Accommodation Provider (Hostel / PG Owner)</option>
                 </select>
               </div>
 
@@ -1186,9 +1249,9 @@ export function AuthPage({ register: initialRegister, go }: { register?: boolean
           </button>
         </div>
 
-        <div style={{ marginTop: 22, paddingTop: 18, borderTop: '1px dashed #E6E1D9', textAlign: 'center' }}>
-          <span style={{ fontSize: 11, fontWeight: 700, color: '#646C69', letterSpacing: '0.5px', textTransform: 'uppercase', display: 'block', marginBottom: 10 }}>
-            Instant Preview Access (Demo Accounts)
+        <div style={{ marginTop: 22, paddingTop: 18, borderTop: '1px dashed #dce5df', textAlign: 'center' }}>
+          <span style={{ fontSize: 11, fontWeight: 700, color: '#64748b', letterSpacing: '0.5px', textTransform: 'uppercase', display: 'block', marginBottom: 10 }}>
+            ⚡ Instant Quick Test (One-Click Demo)
           </span>
           <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
             <button
@@ -1199,13 +1262,13 @@ export function AuthPage({ register: initialRegister, go }: { register?: boolean
                 fontSize: 12,
                 fontWeight: 600,
                 borderRadius: 6,
-                border: '1px solid #D4CDC2',
-                background: '#FAF8F5',
-                color: '#122B28',
+                border: '1px solid #cbd5e1',
+                background: '#f8fafc',
+                color: '#334155',
                 cursor: 'pointer'
               }}
             >
-              Student Demo (Rahul Patil)
+              🎓 Student Demo (Rahul Patil)
             </button>
             <button
               type="button"
@@ -1215,13 +1278,13 @@ export function AuthPage({ register: initialRegister, go }: { register?: boolean
                 fontSize: 12,
                 fontWeight: 600,
                 borderRadius: 6,
-                border: '1px solid #D4CDC2',
-                background: '#FAF8F5',
-                color: '#122B28',
+                border: '1px solid #cbd5e1',
+                background: '#f8fafc',
+                color: '#334155',
                 cursor: 'pointer'
               }}
             >
-              Provider Demo (Sharma PG)
+              🏢 Provider Demo (Sharma PG)
             </button>
           </div>
         </div>
@@ -1464,7 +1527,7 @@ export function LiveListingPage({ id, go }: { id: string; go: (page: string) => 
             rel="noopener noreferrer"
             className="google-maps-nav-btn"
           >
-            <MapPin size={13} /> Open in Google Maps
+            🗺️ Open in Google Maps
           </a>
           <button
             className={`save-control ${saved ? 'saved' : ''}`}
@@ -1515,11 +1578,11 @@ export function LiveListingPage({ id, go }: { id: string; go: (page: string) => 
           <h2>What this home offers</h2>
           <div className="amenity-list">
             <span>{listing.roomType}</span>
-            {listing.wifi && <span><Wifi size={13} /> High-Speed Wi-Fi</span>}
-            {listing.food ? <span><Utensils size={13} /> Daily Meals / Mess</span> : <span>Kitchen Access</span>}
-            {listing.laundry && <span><Shirt size={13} /> Laundry Facility</span>}
-            <span><ShieldCheck size={13} /> 24/7 Security &amp; CCTV</span>
-            <span>Power Backup</span>
+            {listing.wifi && <span>📶 High-Speed Wi-Fi</span>}
+            {listing.food ? <span>🍽️ Nutritious Food / Mess</span> : <span>🍳 Kitchen Access</span>}
+            {listing.laundry && <span>👕 Laundry Facility</span>}
+            <span>🔒 24/7 Security & CCTV</span>
+            <span>⚡ Power Backup</span>
           </div>
 
           <div className="detail-location-card">
@@ -1797,7 +1860,7 @@ export function CompareSearchPage({
     <section className="page-section">
       <div className="page-heading">
         <div>
-          <p className="eyebrow">ACCOMMODATION SEARCH &amp; COMPARE</p>
+          <p className="eyebrow">MODULE 1 · ACCOMMODATION SEARCH & COMPARE</p>
           <h1>Verified Accommodations in Pune</h1>
           <p>Compare recurring rent, deposits, distance to campus, and availability side by side.</p>
         </div>
@@ -1850,21 +1913,21 @@ export function CompareSearchPage({
               className={`quick-cat-pill ${activeFilters.category === 'PG' ? 'active' : ''}`}
               onClick={() => applyFilters({ ...activeFilters, category: 'PG' })}
             >
-              PGs ({baseListings.filter(l => l.category === 'PG').length})
+              🏠 PGs ({baseListings.filter(l => l.category === 'PG').length})
             </button>
             <button
               type="button"
               className={`quick-cat-pill ${activeFilters.category === 'Hostel' ? 'active' : ''}`}
               onClick={() => applyFilters({ ...activeFilters, category: 'Hostel' })}
             >
-              Hostels ({baseListings.filter(l => l.category === 'Hostel').length})
+              🏢 Hostels ({baseListings.filter(l => l.category === 'Hostel').length})
             </button>
             <button
               type="button"
               className={`quick-cat-pill ${activeFilters.category === 'Flat' ? 'active' : ''}`}
               onClick={() => applyFilters({ ...activeFilters, category: 'Flat' })}
             >
-              Flats &amp; Shares ({baseListings.filter(l => l.category === 'Flat').length})
+              🛋️ Flats & Shares ({baseListings.filter(l => l.category === 'Flat').length})
             </button>
           </div>
 
@@ -2020,7 +2083,7 @@ export function CompareSearchPage({
         <section id="comparison-section" className="comparison-section" style={{ scrollMarginTop: 90 }}>
           <div className="section-top">
             <div>
-              <p className="eyebrow">SIDE-BY-SIDE COMPARISON</p>
+              <p className="eyebrow">MODULE 1 · SIDE-BY-SIDE PROPERTY COMPARISON</p>
               <h2>Comparing {selected.length} Selected Homes in Pune</h2>
               <p style={{ color: 'var(--muted)', fontSize: 13, margin: '4px 0 0' }}>
                 Full recurring breakdown, security deposits, distance to colleges, and amenities check.
