@@ -2208,6 +2208,7 @@ export function SavedListingsPage({ go }: { go: (page: string) => void }) {
 export function ProviderWorkspace({ go }: { go: (page: string) => void }) {
   const [listings, setListings] = useState<Listing[]>([])
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState<string | null>(null)
 
   const loadDemoListings = () => {
@@ -2284,11 +2285,31 @@ export function ProviderWorkspace({ go }: { go: (page: string) => void }) {
     void load()
   }, [])
 
+  const isUuid = (value: string) =>
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)
+
   const confirm = async (listing: Listing) => {
     setBusy(listing.id)
+    setError('')
+    setNotice('')
     try {
-      await confirmVacancy(listing.id, listing.available)
-      await load()
+      const authData = supabase ? (await supabase.auth.getUser()).data : null
+      if (supabase && authData?.user && isUuid(listing.id)) {
+        await confirmVacancy(listing.id, listing.available)
+        await load()
+      } else {
+        const now = new Date().toISOString()
+        setListings((prev) =>
+          prev.map((item) => (item.id === listing.id ? { ...item, lastVerifiedAt: now } : item))
+        )
+        try {
+          const raw = localStorage.getItem('campusnet_provider_drafts') || '[]'
+          const drafts = JSON.parse(raw) as Array<{ id: string; lastVerifiedAt?: string }>
+          const updated = drafts.map((d) => (d.id === listing.id ? { ...d, lastVerifiedAt: now } : d))
+          localStorage.setItem('campusnet_provider_drafts', JSON.stringify(updated))
+        } catch {}
+      }
+      setNotice(`Vacancy confirmed for "${listing.title}" (${listing.available} of ${listing.total} spots open).`)
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Could not confirm vacancy.')
     } finally {
@@ -2309,6 +2330,22 @@ export function ProviderWorkspace({ go }: { go: (page: string) => void }) {
           Add listing <ArrowRight size={16} />
         </button>
       </div>
+      {notice && (
+        <div
+          style={{
+            marginBottom: 14,
+            padding: '12px 16px',
+            borderRadius: 10,
+            background: '#ECFDF5',
+            border: '1px solid #A7F3D0',
+            color: '#065F46',
+            fontSize: 13,
+            fontWeight: 600,
+          }}
+        >
+          ✓ {notice}
+        </div>
+      )}
       {error && <div className="error-state">{error}</div>}
       <div className="provider-listings">
         {listings.map((listing) => (

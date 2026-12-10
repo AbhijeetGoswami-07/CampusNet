@@ -231,7 +231,22 @@ export async function submitReview(listingId: string, rating: number, comment: s
     } catch {}
   }
 }
-export async function reportListing(listingId: string, reason: string, description: string) { const client = requireSupabase(); const { data: user } = await client.auth.getUser(); if (!user.user) throw new Error('Sign in to report a listing.'); const { error } = await client.from('reports').insert({ listing_id: listingId, reporter_id: user.user.id, reason, description }); if (error) throw error }
+export async function reportListing(listingId: string, reason: string, description: string) {
+  try {
+    const raw = localStorage.getItem('campusnet_reports') || '[]'
+    const list = JSON.parse(raw)
+    list.unshift({ id: 'rep_' + Date.now(), listing_id: listingId, reason, description, created_at: new Date().toISOString() })
+    localStorage.setItem('campusnet_reports', JSON.stringify(list))
+  } catch {}
+
+  if (supabase) {
+    const { data: user } = await supabase.auth.getUser()
+    if (user?.user && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(listingId)) {
+      const { error } = await supabase.from('reports').insert({ listing_id: listingId, reporter_id: user.user.id, reason, description })
+      if (error) throw error
+    }
+  }
+}
 export async function fetchMyEnquiries() {
   if (supabase) {
     try {
