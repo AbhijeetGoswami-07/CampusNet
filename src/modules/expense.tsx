@@ -160,7 +160,7 @@ export function ExpenseEstimatorPage() {
     <section className="page-section">
       <div className="page-heading">
         <div>
-          <p className="eyebrow">MODULE 4 · MONTHLY EXPENSE ESTIMATION</p>
+          <p className="eyebrow">MONTHLY LIVING BUDGET</p>
           <h1>Plan your real cost of living in Pune</h1>
           <p>Fine-tune each recurring cost slider to calculate your accurate monthly living budget.</p>
         </div>
@@ -181,19 +181,19 @@ export function ExpenseEstimatorPage() {
           className={`outline-button ${activePreset === 'budget' ? 'preset-active' : ''}`}
           onClick={() => applyPreset('budget')}
         >
-          🎒 Budget (Shared PG) · ~₹11,000/mo
+          Budget (Shared PG) · ~₹11,000/mo
         </button>
         <button
           className={`outline-button ${activePreset === 'midrange' ? 'preset-active' : ''}`}
           onClick={() => applyPreset('midrange')}
         >
-          🏠 Balanced (Private Room) · ~₹16,700/mo
+          Balanced (Private Room) · ~₹16,700/mo
         </button>
         <button
           className={`outline-button ${activePreset === 'premium' ? 'preset-active' : ''}`}
           onClick={() => applyPreset('premium')}
         >
-          ✨ Comfort (Furnished Flat) · ~₹24,400/mo
+          Comfort (Furnished Flat) · ~₹24,400/mo
         </button>
       </div>
 

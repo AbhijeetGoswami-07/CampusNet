@@ -135,24 +135,23 @@ function ServiceThumbnail({ image, name, category }: { image?: string; name: str
       />
     )
   }
-  const emoji = category === 'mess' ? '🍽️' : category === 'laundry' ? '👕' : category === 'medical' ? '🏥' : category === 'grocery' ? '🛒' : '📚'
   return (
     <div
       style={{
         width: 68,
         height: 68,
         borderRadius: 8,
-        background: '#f8fafc',
-        border: '1px solid #e2e8f0',
+        background: '#FAF8F5',
+        border: '1px solid #E6E1D9',
+        color: '#122B28',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        fontSize: 24,
         flexShrink: 0
       }}
       aria-label={name}
     >
-      {emoji}
+      {category === 'mess' ? <Utensils size={22} /> : category === 'laundry' ? <Shirt size={22} /> : category === 'medical' ? <HeartPulse size={22} /> : category === 'grocery' ? <ShoppingBag size={22} /> : <BookOpen size={22} />}
     </div>
   )
 }
@@ -557,7 +556,7 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
     <section className="page-section">
       <div className="page-heading">
         <div>
-          <p className="eyebrow">MODULE 6 · COLLEGE & 2–3 KM PROXIMITY ZONE</p>
+          <p className="eyebrow">PUNE COLLEGE PROXIMITY ZONES</p>
           <h1>Pune University & College Hubs</h1>
           <p>
             Explore verified student accommodations, messes, and daily services within <strong>2.0 km</strong> — automatically expanding to <strong>3.0 km</strong> whenever fewer than 4 options exist so every campus shows at least 4 choices per service.
@@ -700,7 +699,7 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                 onClick={() => setMapEngine('google')}
                 title="Google Maps JavaScript API with Satellite & Street View"
               >
-                🗺️ Google Maps (Precise)
+                Google Maps (Precise)
               </button>
               <button
                 type="button"
@@ -708,7 +707,7 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                 onClick={() => setMapEngine('leaflet')}
                 title="OpenStreetMap Standard Tiles"
               >
-                🌍 OpenStreetMap
+                OpenStreetMap
               </button>
             </div>
           </div>
@@ -969,7 +968,7 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                             />
                           ) : (
                             <div className="nearby-listing-fallback-icon">
-                              {l.category === 'Hostel' ? '🏢' : l.category === 'Flat' ? '🏠' : l.category === 'Mess' ? '🍽️' : l.category === 'Laundry' ? '🧺' : '🛏️'}
+                              <Building2 size={22} />
                             </div>
                           )}
                           <div className="listing-info">
@@ -1241,7 +1240,7 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                         Find roommates from {selected.shortName} who match your budget, sleep schedule, study habits, and dietary preferences.
                       </p>
                       <div className="see-other-card-footer">
-                        <span>Module 2 · Matching Tool</span>
+                        <span>Matching Directory</span>
                         <span>Find Flatmate <ArrowRight size={14} style={{ display: 'inline', verticalAlign: '-2px' }} /></span>
                       </div>
                     </div>
@@ -1261,7 +1260,7 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                         Simulate total recurring monthly budget for {selected.shortName} including rent, mess, laundry, Wi-Fi, and daily travel expenses.
                       </p>
                       <div className="see-other-card-footer">
-                        <span>Module 4 · Budget Tool</span>
+                        <span>Budget Calculator</span>
                         <span>Estimate Costs <ArrowRight size={14} style={{ display: 'inline', verticalAlign: '-2px' }} /></span>
                       </div>
                     </div>

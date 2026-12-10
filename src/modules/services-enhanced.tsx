@@ -1,18 +1,18 @@
 import { GoogleMapView } from '../components/google-map-view'
 import { useState } from 'react'
-import { MapPin, Phone, Clock, Star, Search, ExternalLink, GraduationCap } from 'lucide-react'
+import { MapPin, Phone, Clock, Star, Search, ExternalLink, GraduationCap, Utensils, Shirt, BookOpen, HeartPulse, ShoppingBag } from 'lucide-react'
 import { MapContainer, Marker, Popup, TileLayer, Tooltip } from 'react-leaflet'
 import type { LatLngExpression } from 'leaflet'
 import { puneServices, puneColleges, type Service } from '../data-pune'
 import { getCustomMapIcon } from './colleges'
 
 const CATEGORY_LABELS: Record<string, string> = {
-  mess: '🍽️ Mess & Tiffin',
-  laundry: '👕 Laundry & Dry Cleaning',
-  library: '📚 Libraries & Abhyasikas',
-  medical: '🏥 Medical & Hospitals',
-  grocery: '🛒 Grocery & Supermarket',
-  salon: '✂️ Salons & Grooming'
+  mess: 'Mess & Tiffin',
+  laundry: 'Laundry & Dry Cleaning',
+  library: 'Libraries & Abhyasikas',
+  medical: 'Medical & Hospitals',
+  grocery: 'Grocery & Supermarket',
+  salon: 'Salons & Grooming'
 }
 
 const CATEGORY_COLORS: Record<string, string> = {
@@ -100,11 +100,9 @@ function ServiceCard({
             onError={() => setImgError(true)}
           />
         ) : (
-          <div style={{ textAlign: 'center', padding: '16px', color: '#475569' }}>
-            <span style={{ fontSize: 30, display: 'block', marginBottom: 4 }}>
-              {service.category === 'mess' ? '🍽️' : service.category === 'laundry' ? '👕' : service.category === 'library' ? '📚' : service.category === 'medical' ? '🏥' : '🛒'}
-            </span>
-            <span style={{ fontSize: 11, fontWeight: 700, color: '#0F2942' }}>{service.locality || 'Pune'}</span>
+          <div style={{ textAlign: 'center', padding: '16px', color: '#384E4A', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+            {service.category === 'mess' ? <Utensils size={26} /> : service.category === 'laundry' ? <Shirt size={26} /> : service.category === 'library' ? <BookOpen size={26} /> : service.category === 'medical' ? <HeartPulse size={26} /> : <ShoppingBag size={26} />}
+            <span style={{ fontSize: 11, fontWeight: 700, color: '#122B28' }}>{service.locality || 'Pune'}</span>
           </div>
         )}
         <span
@@ -205,7 +203,7 @@ function ServiceCard({
               style={{ fontSize: 11, padding: '7px 11px' }}
               title="Open on Google Maps"
             >
-              🗺️ Maps <ExternalLink size={11} />
+              <MapPin size={11} /> Maps <ExternalLink size={11} />
             </a>
             <a href={`tel:${service.phone}`} className="outline-button service-call">
               <Phone size={13} /> {service.phone}
@@ -269,7 +267,7 @@ export function EnhancedServicesPage() {
     <section className="page-section">
       <div className="page-heading">
         <div>
-          <p className="eyebrow">MODULE 3 · ESSENTIAL SERVICES</p>
+          <p className="eyebrow">ESSENTIAL STUDENT SERVICES</p>
           <h1>Everyday Student Services across Pune</h1>
           <p>Verified tiffin services, laundromats, 24/7 study libraries (abhyasikas), pharmacies, and groceries near colleges.</p>
         </div>
@@ -321,7 +319,7 @@ export function EnhancedServicesPage() {
             minWidth: 260
           }}
         >
-          <option value="all">📍 All Colleges & Pune City (Show All)</option>
+          <option value="all">All Colleges &amp; Pune City (Show All)</option>
           {puneColleges.map(c => (
             <option key={c.id} value={c.name}>{c.shortName} — {c.name}</option>
           ))}
@@ -346,7 +344,7 @@ export function EnhancedServicesPage() {
               className={`service-tab ${activeCategory === cat ? 'service-tab-active' : ''}`}
               onClick={() => setActiveCategory(cat)}
             >
-              {cat === 'all' ? '✨ All Services' : CATEGORY_LABELS[cat] || cat}
+              {cat === 'all' ? 'All Services' : CATEGORY_LABELS[cat] || cat}
             </button>
           ))}
         </div>
@@ -378,7 +376,7 @@ export function EnhancedServicesPage() {
               onClick={() => setMapEngine('google')}
               title="Google Maps JavaScript API with Satellite & Street View"
             >
-              🗺️ Google Maps (Precise)
+              Google Maps (Precise)
             </button>
             <button
               type="button"
@@ -386,7 +384,7 @@ export function EnhancedServicesPage() {
               onClick={() => setMapEngine('leaflet')}
               title="OpenStreetMap Standard Tiles"
             >
-              🌍 OpenStreetMap
+              OpenStreetMap
             </button>
           </div>
         </div>
@@ -450,7 +448,7 @@ export function EnhancedServicesPage() {
                         rel="noopener noreferrer"
                         className="google-maps-btn"
                       >
-                        🗺️ Maps
+                        Maps
                       </a>
                     </div>
                   </div>

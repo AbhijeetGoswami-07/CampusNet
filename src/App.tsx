@@ -32,6 +32,7 @@ import './map.css'
 import './ai-search.css'
 import './modules-styles.css'
 import './premium.css'
+import './editorial.css'
 
 function parseRoute() {
   const hash = window.location.hash.replace(/^#\/?/, '') || 'home'

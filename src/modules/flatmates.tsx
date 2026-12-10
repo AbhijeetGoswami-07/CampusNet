@@ -156,7 +156,7 @@ export function FlatmateMatchingPage() {
     <section className="page-section">
       <div className="page-heading">
         <div>
-          <p className="eyebrow">MODULE 2 · FLATMATE MATCHING</p>
+          <p className="eyebrow">FLATMATE MATCHING</p>
           <h1>Find verified flatmates across Pune</h1>
           <p>{filtered.length} active student profiles in Kothrud, Shivajinagar, Baner, Viman Nagar & beyond.</p>
         </div>
