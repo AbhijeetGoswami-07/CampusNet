@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight, BarChart3, Building2, CheckCircle2, CheckSquare, ClipboardList, Compass, FileText, Heart, Image as ImageIcon, IndianRupee, Map, MapPin, MessageSquare, Plus, Scale, Search, Settings, ShieldCheck, Shirt, Square, Star, Upload, UserCheck, Users, Utensils, Wifi, X } from 'lucide-react'
-import { CategorySelector, ComparisonTable, CostBreakdown, EmptyState, EnquiryModal, FilterSidebar, ImageGallery, Listing, ListingCard, MapView, RatingStars, ReportListingModal, RoleBanner, SearchBar, VerificationBadge, VacancyFreshness, VacancyStatus, sampleListings } from './components'
+import { CategorySelector, ComparisonTable, CostBreakdown, EmptyState, EnquiryModal, FilterSidebar, ImageGallery, Listing, ListingCard, MapView, RatingStars, ReportListingModal, RoleBanner, SearchBar, VerificationBadge, VacancyFreshness, VacancyStatus, findLocalListingById, getProviderDraftListings, sampleListings } from './components'
 import SpotlightCard from '@/components/SpotlightCard'
 import CountUp from '@/components/CountUp'
 import AnimatedContent from '@/components/AnimatedContent'
@@ -491,7 +491,7 @@ export function SearchPage({ go }: { go: (page: string) => void }) {
 }
 
 export function ListingPage({ id, go }: { id: string; go: (page: string) => void }) {
-  const listing = sampleListings.find((item) => item.id === id) ?? sampleListings[0]
+  const listing = findLocalListingById(id) ?? sampleListings[0]
   const [enquiry, setEnquiry] = useState(false)
   const [report, setReport] = useState(false)
   const [saved, setSaved] = useState(() => {
@@ -1519,7 +1519,7 @@ export function LiveListingPage({ id, go }: { id: string; go: (page: string) => 
   const [message, setMessage] = useState('')
 
   useEffect(() => {
-    const localMatch = sampleListings.find((item) => item.id === id)
+    const localMatch = findLocalListingById(id)
     if (!supabase || localMatch) {
       setListing(localMatch ?? sampleListings[0])
       return
@@ -1731,12 +1731,42 @@ export function ProviderListingForm({ go }: { go: (page: string) => void }) {
       }
 
       // Demo / offline fallback when using Quick Provider Demo
+      const fileToDataUrl = (file: File) =>
+        new Promise<string>((resolve) => {
+          const reader = new FileReader()
+          reader.onload = () => {
+            const rawUrl = typeof reader.result === 'string' ? reader.result : ''
+            const img = new Image()
+            img.onload = () => {
+              const maxW = 800
+              const scale = img.width > maxW ? maxW / img.width : 1
+              const canvas = document.createElement('canvas')
+              canvas.width = Math.round(img.width * scale)
+              canvas.height = Math.round(img.height * scale)
+              const ctx = canvas.getContext('2d')
+              if (ctx) {
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+                resolve(canvas.toDataURL('image/jpeg', 0.78))
+              } else {
+                resolve(rawUrl)
+              }
+            }
+            img.onerror = () => resolve(rawUrl)
+            img.src = rawUrl
+          }
+          reader.onerror = () => resolve('')
+          reader.readAsDataURL(file)
+        })
+
+      const savedImages = (await Promise.all(files.slice(0, 4).map(fileToDataUrl))).filter(Boolean)
+
       try {
         const raw = localStorage.getItem('campusnet_provider_drafts') || '[]'
         const drafts = JSON.parse(raw)
         drafts.unshift({
           id: 'draft_' + Date.now(),
           ...payload,
+          images: savedImages,
           status: 'pending',
           created_at: new Date().toISOString(),
         })
@@ -2212,56 +2242,8 @@ export function ProviderWorkspace({ go }: { go: (page: string) => void }) {
   const [busy, setBusy] = useState<string | null>(null)
 
   const loadDemoListings = () => {
-    try {
-      const raw = localStorage.getItem('campusnet_provider_drafts') || '[]'
-      const drafts = JSON.parse(raw) as Array<{
-        id: string
-        title: string
-        category: string
-        locality: string
-        city?: string
-        monthly_rent: number
-        total_capacity: number
-        available_capacity: number
-        room_type: string
-        gender_preference: string
-        food_available: boolean
-        laundry_available: boolean
-        wifi_available: boolean
-      }>
-      const mappedDrafts: Listing[] = drafts.map((d) => ({
-        id: d.id,
-        title: d.title,
-        category: d.category,
-        locality: d.locality,
-        city: d.city || 'Pune',
-        latitude: 18.5204,
-        longitude: 73.8567,
-        price: d.monthly_rent,
-        foodCost: null,
-        electricityCost: null,
-        wifiCost: null,
-        laundryCost: null,
-        maintenanceCost: null,
-        travelCost: null,
-        securityDeposit: null,
-        distance: null,
-        rating: null,
-        lastVerifiedAt: new Date().toISOString(),
-        available: d.available_capacity,
-        total: d.total_capacity,
-        roomType: d.room_type,
-        genderPreference: d.gender_preference,
-        image: '',
-        verified: false,
-        food: d.food_available,
-        laundry: d.laundry_available,
-        wifi: d.wifi_available,
-      }))
-      setListings([...mappedDrafts, ...sampleListings.slice(0, 6)])
-    } catch {
-      setListings(sampleListings.slice(0, 6))
-    }
+    const mappedDrafts = getProviderDraftListings()
+    setListings([...mappedDrafts, ...sampleListings.slice(0, 6)])
   }
 
   const load = async () => {

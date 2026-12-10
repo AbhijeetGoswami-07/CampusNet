@@ -86,6 +86,76 @@ export const sampleListings: Listing[] = puneListings.map(p => ({
   userRatingCount: p.userRatingCount
 }))
 
+export function getProviderDraftListings(): Listing[] {
+  try {
+    const raw = localStorage.getItem('campusnet_provider_drafts') || '[]'
+    const drafts = JSON.parse(raw) as Array<{
+      id: string
+      title: string
+      category: string
+      address?: string
+      locality: string
+      city?: string
+      college_name?: string
+      monthly_rent: number
+      security_deposit?: number
+      total_capacity: number
+      available_capacity: number
+      room_type: string
+      gender_preference: string
+      food_available: boolean
+      laundry_available: boolean
+      wifi_available: boolean
+      images?: string[]
+      lastVerifiedAt?: string
+      created_at?: string
+    }>
+    return drafts.map((d) => {
+      const imgs = (d.images || []).filter(Boolean)
+      const cat = d.category ? d.category.charAt(0).toUpperCase() + d.category.slice(1) : 'PG'
+      return {
+        id: d.id,
+        title: d.title,
+        category: cat === 'Pg' ? 'PG' : cat,
+        locality: d.locality || 'Pune',
+        city: d.city || 'Pune',
+        address: d.address || `${d.locality || 'Pune'}, Pune`,
+        collegeName: d.college_name,
+        latitude: 18.5204,
+        longitude: 73.8567,
+        price: Number(d.monthly_rent || 0),
+        foodCost: null,
+        electricityCost: null,
+        wifiCost: null,
+        laundryCost: null,
+        maintenanceCost: null,
+        travelCost: null,
+        securityDeposit: d.security_deposit ? Number(d.security_deposit) : null,
+        distance: null,
+        rating: null,
+        lastVerifiedAt: d.lastVerifiedAt || d.created_at || new Date().toISOString(),
+        available: Number(d.available_capacity || 1),
+        total: Number(d.total_capacity || 1),
+        roomType: d.room_type || 'Private room',
+        genderPreference: d.gender_preference || 'Any',
+        image: imgs[0] || '',
+        images: imgs,
+        hasRealPhotos: imgs.length > 0,
+        verified: false,
+        food: Boolean(d.food_available),
+        laundry: Boolean(d.laundry_available),
+        wifi: Boolean(d.wifi_available),
+      }
+    })
+  } catch {
+    return []
+  }
+}
+
+export function findLocalListingById(id: string): Listing | undefined {
+  return getProviderDraftListings().find((item) => item.id === id) ?? sampleListings.find((item) => item.id === id)
+}
+
 export function Navbar({ onNavigate, active = 'home', signedIn = false, role, onLogout }: { onNavigate: (page: string) => void; active?: string; signedIn?: boolean; role?: 'student' | 'provider' | 'admin' | null; onLogout?: () => void }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [commandOpen, setCommandOpen] = useState(false)
@@ -1216,24 +1286,34 @@ export function ImageGallery({ listing }: { listing: Listing }) {
     )
   }
 
+  const visibleThumbnails = validImages
+    .slice(1, 3)
+    .map((img, idx) => ({ img, idx: idx + 1 }))
+    .filter(({ idx }) => !failedImages[idx])
+
+  const layoutModifier =
+    visibleThumbnails.length === 0
+      ? 'image-gallery--single'
+      : visibleThumbnails.length === 1
+      ? 'image-gallery--double'
+      : ''
+
   return (
-    <div className="image-gallery">
+    <div className={`image-gallery ${layoutModifier}`.trim()}>
       <img
         src={validImages[0]}
         alt={`${listing.title} main photo`}
         onError={() => setFailedImages((prev) => ({ ...prev, 0: true }))}
       />
-      {validImages.length > 1 ? (
+      {visibleThumbnails.length > 0 ? (
         <div>
-          {validImages.slice(1, 3).map((img, idx) => (
-            !failedImages[idx + 1] ? (
-              <img
-                key={idx}
-                src={img}
-                alt={`${listing.title} photo ${idx + 2}`}
-                onError={() => setFailedImages((prev) => ({ ...prev, [idx + 1]: true }))}
-              />
-            ) : null
+          {visibleThumbnails.map(({ img, idx }) => (
+            <img
+              key={idx}
+              src={img}
+              alt={`${listing.title} photo ${idx + 1}`}
+              onError={() => setFailedImages((prev) => ({ ...prev, [idx]: true }))}
+            />
           ))}
         </div>
       ) : null}

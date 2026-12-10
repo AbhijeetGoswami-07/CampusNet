@@ -1934,6 +1934,41 @@ header.site-nav {
   box-shadow: var(--shadow-hover) !important;
 }
 
+.image-gallery.image-gallery--single {
+  grid-template-columns: 1fr !important;
+}
+
+.image-gallery.image-gallery--double div {
+  grid-template-rows: 1fr !important;
+}
+
+.image-gallery.image-gallery--double div img {
+  height: 400px !important;
+}
+
+@media (max-width: 800px) {
+  .image-gallery {
+    grid-template-columns: 1fr !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+  .image-gallery > img {
+    height: 260px !important;
+  }
+  .image-gallery div {
+    grid-template-columns: 1fr 1fr !important;
+    grid-template-rows: 1fr !important;
+    height: 150px !important;
+  }
+  .image-gallery.image-gallery--double div {
+    grid-template-columns: 1fr !important;
+  }
+  .image-gallery div img,
+  .image-gallery.image-gallery--double div img {
+    height: 150px !important;
+  }
+}
+
 .cost-breakdown {
   background: #ffffff !important;
   border: 1px solid var(--line) !important;
