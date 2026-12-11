@@ -7,8 +7,7 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        display: ['Fraunces', 'Georgia', 'serif'],
-        sans: ['Inter', 'sans-serif'],
+        sans: ['Inter', 'Plus Jakarta Sans', 'sans-serif'],
         heading: ['Plus Jakarta Sans', 'sans-serif'],
       },
       colors: {
