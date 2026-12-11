@@ -1,3 +1,8 @@
+/**
+ * @file Interactive Pune Map Explorer (Module 5).
+ * Displays housing-only accommodations, essential services, and university campuses
+ * across Google Maps and Leaflet/OpenStreetMap with locality quick-jump and search.
+ */
 import { GoogleMapView, type GoogleMapMarker } from '../components/google-map-view'
 import { useState, useEffect } from 'react'
 import { Layers, ArrowRight, Search, MapPin, ExternalLink, Navigation } from 'lucide-react'

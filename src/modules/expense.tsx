@@ -1,3 +1,8 @@
+/**
+ * @file Monthly Expense Estimator module (Module 4).
+ * Interactive student living cost calculator with Pune budget/midrange/premium
+ * presets and a visual category breakdown bar.
+ */
 import { useState, useMemo } from 'react'
 import { TrendingDown, Info, RotateCcw } from 'lucide-react'
 import CountUp from '@/components/CountUp'

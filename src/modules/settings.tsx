@@ -1,3 +1,8 @@
+/**
+ * @file Account & Profile Settings page.
+ * Allows students, providers, and admins to update profile info, Pune locality preferences,
+ * notification toggles, and demo password settings.
+ */
 import { useEffect, useState } from 'react'
 import {
   ArrowLeft,

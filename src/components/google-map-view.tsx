@@ -1,3 +1,8 @@
+/**
+ * @file GoogleMapView component.
+ * Renders an interactive Google Maps canvas with custom category SVG pins,
+ * shared InfoWindow popups, and optional proximity radius circles.
+ */
 import React, { useEffect, useRef, useState } from 'react'
 import { loadGoogleMaps } from '../utils/google-maps-loader'
 

@@ -1,3 +1,8 @@
+/**
+ * @file Root application router and session state controller.
+ * Parses hash routes (`#home`, `#search`, `#colleges`, `#services`, etc.),
+ * synchronizes Supabase and localStorage auth sessions, and enforces role-based views.
+ */
 import { useEffect, useState } from 'react'
 import { CompareFloatingDock, Footer, Navbar } from './components'
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -33,6 +38,7 @@ import './ai-search.css'
 import './modules-styles.css'
 import './premium.css'
 
+/** Parses `window.location.hash` into section route, item id, and URL query parameters. */
 function parseRoute() {
   const hash = window.location.hash.replace(/^#\/?/, '') || 'home'
   const [pathPart, queryPart] = hash.split('?')

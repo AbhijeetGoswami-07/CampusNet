@@ -1,3 +1,8 @@
+/**
+ * @file Top-level page components and role workspaces.
+ * Implements HomePage, CompareSearchPage, ListingPage/LiveListingPage, ComparePage,
+ * AuthPage, SavedListingsPage, ProviderListingForm, and Student/Provider/Admin workspaces.
+ */
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight, BarChart3, Building2, CheckCircle2, CheckSquare, ClipboardList, Compass, FileText, Heart, Image as ImageIcon, IndianRupee, Map, MapPin, MessageSquare, Plus, Scale, Search, Settings, ShieldCheck, Shirt, Square, Star, Upload, UserCheck, Users, Utensils, Wifi, X } from 'lucide-react'
 import { CategorySelector, ComparisonTable, CostBreakdown, EmptyState, EnquiryModal, FilterSidebar, ImageGallery, Listing, ListingCard, MapView, RatingStars, ReportListingModal, RoleBanner, SearchBar, VerificationBadge, VacancyFreshness, VacancyStatus, findLocalListingById, getProviderDraftListings, sampleListings } from './components'
@@ -23,6 +28,7 @@ import { UnderDevelopmentModule } from './modules/under-development'
 
 export { FlatmateMatchingPage, ExpenseEstimatorPage, CollegesNearbyPage, EnhancedServicesPage, FullMapPage, SettingsPage, UnderDevelopmentModule }
 
+/** Landing page featuring hero search, module spotlight cards, and housing-only Pune stays. */
 export function HomePage({ go }: { go: (page: string) => void }) {
   const [showAllHomes, setShowAllHomes] = useState(false)
   const [filterRealOnly, setFilterRealOnly] = useState(true)

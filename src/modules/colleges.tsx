@@ -1,3 +1,8 @@
+/**
+ * @file Colleges & Nearby Places hub (Module 6).
+ * Renders Pune college cards with loading/network-error fallbacks and an adaptive 2–3 km
+ * proximity explorer across verified Hostels/PGs, Messes, Laundries, Medical stores, and Marts.
+ */
 import { GoogleMapView, type GoogleMapMarker } from '../components/google-map-view'
 import { useState, useEffect } from 'react'
 import {
@@ -77,6 +82,7 @@ type AdaptiveRadiusResult<T> = {
   usedNearestFallback: boolean;
 }
 
+/** Filters `pool` around `college` starting at `baseRadiusKm` (2 km), expanding to `expandedRadiusKm` (3 km) or nearest `minOptions` if needed. */
 function getNearbyWithAdaptiveRadius<T extends { latitude: number; longitude: number }>(
   pool: T[],
   college: College | null,

@@ -1,3 +1,8 @@
+/**
+ * @file Application entry point.
+ * Configures global Leaflet default marker icon URLs for Vite bundling
+ * and mounts the root React application inside StrictMode.
+ */
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import L from 'leaflet'

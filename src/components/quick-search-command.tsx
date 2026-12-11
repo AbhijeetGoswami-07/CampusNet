@@ -1,3 +1,8 @@
+/**
+ * @file QuickSearchCommand palette (Ctrl/Cmd + K).
+ * Provides instant keyboard-driven navigation to CampusNest modules, Pune colleges,
+ * popular localities, and real-photo verified listings.
+ */
 import { useEffect } from 'react'
 import {
   Building2,

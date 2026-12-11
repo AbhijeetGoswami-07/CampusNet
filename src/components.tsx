@@ -1,3 +1,8 @@
+/**
+ * @file Shared CampusNest UI components.
+ * Includes Navbar, Footer, SearchBar, CategorySelector, ListingCard, FilterSidebar,
+ * ComparisonTable, CostBreakdown, ImageGallery, MapView, and Enquiry/Report modals.
+ */
 import { ReactNode, useEffect, useState } from 'react'
 import { ArrowRight, BadgeCheck, Building2, CheckCircle2, CheckSquare, ChevronRight, Command as CommandIcon, ExternalLink, Heart, LogOut, MapPin, Menu, Plus, Scale, Search, ShieldCheck, Square, Star, User, Wifi, X } from 'lucide-react'
 import { isListingCompared, toggleComparedListing, getComparedListings, clearComparedListings } from './data'

@@ -1,3 +1,8 @@
+/**
+ * @file Data-access and persistence helpers for CampusNest.
+ * Wraps Supabase queries, image uploads, saved/compared listing state,
+ * enquiries, reviews, and reports with localStorage fallbacks for offline demo mode.
+ */
 import { supabase } from './supabase'
 import type { Listing } from './components'
 import { puneListings } from './data-pune'
@@ -6,6 +11,7 @@ export type ListingFilters = { query?: string; category?: string; collegeName?: 
 export type NaturalSearchFilters = Pick<ListingFilters, 'category' | 'collegeName' | 'maxTotal' | 'maxDistance' | 'gender' | 'food' | 'laundry' | 'wifi'>
 export type ListingInput = { title: string; category: 'flat' | 'hostel' | 'pg' | 'mess' | 'laundry'; description: string; address: string; locality: string; city: string; college_name: string; monthly_rent: number; security_deposit: number; electricity_cost?: number | null; food_cost?: number | null; wifi_cost?: number | null; laundry_cost?: number | null; maintenance_cost?: number | null; travel_cost_estimate?: number | null; room_type: string; gender_preference: string; total_capacity: number; available_capacity: number; food_available: boolean; laundry_available: boolean; wifi_available: boolean }
 
+/** Ensures Supabase is configured before running authenticated cloud operations. */
 export function requireSupabase() { if (!supabase) throw new Error('Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.'); return supabase }
 function mapListing(row: any): Listing {
   const images = (row.listing_images || []).map((item: any) => item.image_url).filter(Boolean);

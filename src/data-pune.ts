@@ -1,5 +1,10 @@
-// Pune-specific real data for CampusNet modules with authentic Indian student living & Pune campus imagery
+/**
+ * @file Core Pune dataset and domain types.
+ * Exports verified student accommodations (`puneListings`), essential services (`puneServices`),
+ * Pune university campuses (`puneColleges`), and flatmate profiles (`flatmateProfiles`).
+ */
 
+/** Verified student accommodation (Hostel, PG, or Co-living Flat) entry. */
 export type PuneListing = {
   id: string;
   title: string;

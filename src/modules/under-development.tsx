@@ -1,3 +1,7 @@
+/**
+ * @file Fallback UI template for preview modules.
+ * Displays placeholder cards for module previews when dedicated views are not active.
+ */
 import { useState } from 'react'
 import {
   Calculator,

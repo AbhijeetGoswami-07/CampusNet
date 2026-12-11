@@ -1,3 +1,8 @@
+/**
+ * @file Essential Student Services directory (Module 3).
+ * Filters Pune mess, laundry, library, medical, and grocery services by category,
+ * campus proximity (2–3 km adaptive radius), and verified Google Maps real photos.
+ */
 import { GoogleMapView } from '../components/google-map-view'
 import { useEffect, useState } from 'react'
 import { MapPin, Phone, Clock, Star, Search, ExternalLink, GraduationCap, Camera } from 'lucide-react'
@@ -30,6 +35,7 @@ function calcDistanceKm(lat1: number, lon1: number, lat2: number, lon2: number):
   return Math.sqrt(dLat * dLat + dLon * dLon)
 }
 
+/** Renders an individual verified service card with image fallback, campus badge, and Maps/call links. */
 function ServiceCard({
   service,
   distanceKm,

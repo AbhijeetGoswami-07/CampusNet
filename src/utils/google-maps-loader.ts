@@ -1,8 +1,14 @@
+/**
+ * @file Google Maps JavaScript SDK singleton loader.
+ * Ensures the Maps script (with `places` and `geometry` libraries) is injected once
+ * and reuses the pending promise across multiple map views.
+ */
 export const GOOGLE_MAPS_API_KEY =
   (import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string) || 'AIzaSyA41aicn4Bt-FX8mZ_nNYqSVCd7kmSiOUI'
 
 let loadPromise: Promise<typeof google> | null = null
 
+/** Loads the Google Maps JS API once per session and resolves with `window.google`. */
 export function loadGoogleMaps(): Promise<typeof google> {
   if (typeof window === 'undefined') {
     return Promise.reject(new Error('Window not available'))

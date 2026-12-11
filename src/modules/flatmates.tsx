@@ -1,3 +1,8 @@
+/**
+ * @file Flatmate Matching module (Module 2).
+ * Displays student flatmate profiles with filters for locality, gender, diet,
+ * sleep schedule, and monthly budget, plus a connection request modal.
+ */
 import { useState } from 'react'
 import { MapPin, Heart, MessageCircle, Filter, X, GraduationCap, Moon, Sun, Clock, Utensils, Sparkles, CheckCircle2 } from 'lucide-react'
 import { flatmateProfiles, type FlatmateProfile } from '../data-pune'
@@ -156,7 +161,7 @@ export function FlatmateMatchingPage() {
     <section className="page-section">
       <div className="page-heading">
         <div>
-          <p className="eyebrow">FLATMATE MATCHING</p>
+          <p className="eyebrow">MODULE 2 · FLATMATE MATCHING</p>
           <h1>Find verified flatmates across Pune</h1>
           <p>{filtered.length} active student profiles in Kothrud, Shivajinagar, Baner, Viman Nagar & beyond.</p>
         </div>
