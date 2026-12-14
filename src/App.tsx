@@ -4,7 +4,7 @@
  * synchronizes Supabase and localStorage auth sessions, and enforces role-based views.
  */
 import { Suspense, lazy, useEffect, useState } from 'react'
-import { CompareFloatingDock, Footer, LoadingState, Navbar } from './components'
+import { CompareFloatingDock, ErrorBoundary, Footer, LoadingState, Navbar } from './components'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import {
   AboutPage,
@@ -240,8 +240,13 @@ export default function App() {
 
   return (
     <TooltipProvider delayDuration={250}>
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       <Navbar onNavigate={go} active={section} signedIn={session} role={role} onLogout={() => { void supabase?.auth.signOut(); localStorage.removeItem('campusnet_session'); window.dispatchEvent(new Event('campusnet_auth_change')); setSession(false); setRole(null); go('home') }} />
-      <main><Suspense fallback={<LoadingState />}>{page}</Suspense></main>
+      <main id="main-content" tabIndex={-1}>
+        <ErrorBoundary resetKey={`${section}:${id ?? ''}`}>
+          <Suspense fallback={<LoadingState />}>{page}</Suspense>
+        </ErrorBoundary>
+      </main>
       <CompareFloatingDock go={go} />
       <Footer onNavigate={go} />
     </TooltipProvider>

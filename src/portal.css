@@ -1601,3 +1601,24 @@
     width: 100%;
   }
 }
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 2000;
+  background: #0F2942;
+  color: #FFFFFF;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(15, 41, 66, 0.25);
+}
+
+.skip-link:focus {
+  left: 16px;
+  outline: 3px solid #F97316;
+  outline-offset: 2px;
+}

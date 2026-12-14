@@ -1349,6 +1349,8 @@
 }
 
 .detail-top-nav {
+  flex-wrap: wrap;
+  gap: 10px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1356,6 +1358,7 @@
 }
 
 .detail-top-actions {
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   gap: 12px;
