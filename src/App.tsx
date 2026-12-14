@@ -3,19 +3,14 @@
  * Parses hash routes (`#home`, `#search`, `#colleges`, `#services`, etc.),
  * synchronizes Supabase and localStorage auth sessions, and enforces role-based views.
  */
-import { useEffect, useState } from 'react'
-import { CompareFloatingDock, Footer, Navbar } from './components'
+import { Suspense, lazy, useEffect, useState } from 'react'
+import { CompareFloatingDock, Footer, LoadingState, Navbar } from './components'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import {
   AboutPage,
   AuthPage,
-  CollegesNearbyPage,
   ComparePage,
   CompareSearchPage,
-  EnhancedServicesPage,
-  ExpenseEstimatorPage,
-  FlatmateMatchingPage,
-  FullMapPage,
   HomePage,
   LiveAuthPage,
   LiveListingPage,
@@ -26,9 +21,15 @@ import {
   ProviderWorkspace,
   SafetyPage,
   SavedListingsPage,
-  SettingsPage,
   Workspace
 } from './pages'
+
+const CollegesNearbyPage = lazy(() => import('./modules/colleges').then(m => ({ default: m.CollegesNearbyPage })))
+const EnhancedServicesPage = lazy(() => import('./modules/services-enhanced').then(m => ({ default: m.EnhancedServicesPage })))
+const ExpenseEstimatorPage = lazy(() => import('./modules/expense').then(m => ({ default: m.ExpenseEstimatorPage })))
+const FlatmateMatchingPage = lazy(() => import('./modules/flatmates').then(m => ({ default: m.FlatmateMatchingPage })))
+const FullMapPage = lazy(() => import('./modules/map-full').then(m => ({ default: m.FullMapPage })))
+const SettingsPage = lazy(() => import('./modules/settings').then(m => ({ default: m.SettingsPage })))
 import { supabase } from './supabase'
 import './portal.css'
 import './styles.css'
@@ -240,7 +241,7 @@ export default function App() {
   return (
     <TooltipProvider delayDuration={250}>
       <Navbar onNavigate={go} active={section} signedIn={session} role={role} onLogout={() => { void supabase?.auth.signOut(); localStorage.removeItem('campusnet_session'); window.dispatchEvent(new Event('campusnet_auth_change')); setSession(false); setRole(null); go('home') }} />
-      <main>{page}</main>
+      <main><Suspense fallback={<LoadingState />}>{page}</Suspense></main>
       <CompareFloatingDock go={go} />
       <Footer onNavigate={go} />
     </TooltipProvider>

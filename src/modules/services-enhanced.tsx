@@ -9,7 +9,7 @@ import { MapPin, Phone, Clock, Star, Search, ExternalLink, GraduationCap, Camera
 import { MapContainer, Marker, Popup, TileLayer, Tooltip } from 'react-leaflet'
 import type { LatLngExpression } from 'leaflet'
 import { puneServices, puneColleges, type Service } from '../data-pune'
-import { getCustomMapIcon } from './colleges'
+import { getCustomMapIcon } from '../utils/map-icons'
 
 const CATEGORY_LABELS: Record<string, string> = {
   mess: '🍽️ Mess & Tiffin',

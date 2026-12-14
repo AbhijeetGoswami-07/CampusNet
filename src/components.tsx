@@ -9,7 +9,7 @@ import { isListingCompared, toggleComparedListing, getComparedListings, clearCom
 import { MapContainer, Marker, Popup, TileLayer, Tooltip as LeafletTooltip } from 'react-leaflet'
 import type { LatLngExpression } from 'leaflet'
 import { puneListings } from './data-pune'
-import { getCustomMapIcon } from './modules/colleges'
+import { getCustomMapIcon } from './utils/map-icons'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {

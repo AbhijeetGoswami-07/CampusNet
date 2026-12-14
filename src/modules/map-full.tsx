@@ -9,7 +9,7 @@ import { Layers, ArrowRight, Search, MapPin, ExternalLink, Navigation } from 'lu
 import { MapContainer, Marker, Popup, TileLayer, Tooltip, useMap } from 'react-leaflet'
 import type { LatLngExpression } from 'leaflet'
 import { puneListings, puneServices, puneColleges } from '../data-pune'
-import { getCustomMapIcon } from './colleges'
+import { getCustomMapIcon } from '../utils/map-icons'
 
 const LOCALITY_COORDS: Record<string, [number, number]> = {
   all: [18.5204, 73.8567],

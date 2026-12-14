@@ -18,15 +18,6 @@ import { Separator } from '@/components/ui/separator'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { clearComparedListings, confirmVacancy, createListing, fetchListings, fetchMyEnquiries, fetchProviderListings, fetchSaved, getComparedListingIds, getComparedListings, isListingCompared, toggleComparedListing, getListing, parseNaturalSearch, reportListing, sendEnquiry, submitReview, toggleSaved, type ListingFilters } from './data'
 import { supabase } from './supabase'
-import { FlatmateMatchingPage } from './modules/flatmates'
-import { ExpenseEstimatorPage } from './modules/expense'
-import { CollegesNearbyPage } from './modules/colleges'
-import { EnhancedServicesPage } from './modules/services-enhanced'
-import { FullMapPage } from './modules/map-full'
-import { SettingsPage } from './modules/settings'
-import { UnderDevelopmentModule } from './modules/under-development'
-
-export { FlatmateMatchingPage, ExpenseEstimatorPage, CollegesNearbyPage, EnhancedServicesPage, FullMapPage, SettingsPage, UnderDevelopmentModule }
 
 /** Landing page featuring hero search, module spotlight cards, and housing-only Pune stays. */
 export function HomePage({ go }: { go: (page: string) => void }) {
