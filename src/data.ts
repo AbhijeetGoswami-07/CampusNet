@@ -11,6 +11,85 @@ export type ListingFilters = { query?: string; category?: string; collegeName?: 
 export type NaturalSearchFilters = Pick<ListingFilters, 'category' | 'collegeName' | 'maxTotal' | 'maxDistance' | 'gender' | 'food' | 'laundry' | 'wifi'>
 export type ListingInput = { title: string; category: 'flat' | 'hostel' | 'pg' | 'mess' | 'laundry'; description: string; address: string; locality: string; city: string; college_name: string; monthly_rent: number; security_deposit: number; electricity_cost?: number | null; food_cost?: number | null; wifi_cost?: number | null; laundry_cost?: number | null; maintenance_cost?: number | null; travel_cost_estimate?: number | null; room_type: string; gender_preference: string; total_capacity: number; available_capacity: number; food_available: boolean; laundry_available: boolean; wifi_available: boolean }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** Returns true when an ID matches a Postgres UUID (used before Supabase FK queries). */
+export function isUuid(value: string): boolean {
+  return UUID_RE.test(value)
+}
+
+/** Reads locally created provider draft listings stored in localStorage. */
+export function getProviderDraftListings(): Listing[] {
+  try {
+    const raw = localStorage.getItem('campusnet_provider_drafts') || '[]'
+    const drafts = JSON.parse(raw) as Array<{
+      id: string
+      title: string
+      category: string
+      address?: string
+      locality: string
+      city?: string
+      college_name?: string
+      monthly_rent: number
+      security_deposit?: number
+      total_capacity: number
+      available_capacity: number
+      room_type: string
+      gender_preference: string
+      food_available: boolean
+      laundry_available: boolean
+      wifi_available: boolean
+      images?: string[]
+      lastVerifiedAt?: string
+      created_at?: string
+    }>
+    return drafts.map((d) => {
+      const imgs = (d.images || []).filter(Boolean)
+      const cat = d.category ? d.category.charAt(0).toUpperCase() + d.category.slice(1) : 'PG'
+      return {
+        id: d.id,
+        title: d.title,
+        category: cat === 'Pg' ? 'PG' : cat,
+        locality: d.locality || 'Pune',
+        city: d.city || 'Pune',
+        address: d.address || `${d.locality || 'Pune'}, Pune`,
+        collegeName: d.college_name,
+        latitude: 18.5204,
+        longitude: 73.8567,
+        price: Number(d.monthly_rent || 0),
+        foodCost: null,
+        electricityCost: null,
+        wifiCost: null,
+        laundryCost: null,
+        maintenanceCost: null,
+        travelCost: null,
+        securityDeposit: d.security_deposit ? Number(d.security_deposit) : null,
+        distance: null,
+        rating: null,
+        lastVerifiedAt: d.lastVerifiedAt || d.created_at || new Date().toISOString(),
+        available: Number(d.available_capacity || 1),
+        total: Number(d.total_capacity || 1),
+        roomType: d.room_type || 'Private room',
+        genderPreference: d.gender_preference || 'Any',
+        image: imgs[0] || '',
+        images: imgs,
+        hasRealPhotos: imgs.length > 0,
+        verified: false,
+        food: Boolean(d.food_available),
+        laundry: Boolean(d.laundry_available),
+        wifi: Boolean(d.wifi_available),
+      }
+    })
+  } catch {
+    return []
+  }
+}
+
+/** Finds a local provider draft or static curated Pune listing by ID. */
+export function findLocalListingById(id: string): Listing | undefined {
+  return getProviderDraftListings().find((item) => item.id === id) ?? (puneListings as Listing[]).find((item) => item.id === id)
+}
+
 /** Ensures Supabase is configured before running authenticated cloud operations. */
 export function requireSupabase() { if (!supabase) throw new Error('Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.'); return supabase }
 function mapListing(row: any): Listing {
@@ -91,7 +170,7 @@ export async function toggleSaved(listingId: string, saved: boolean): Promise<st
   localStorage.setItem('campusnet_saved_listings', JSON.stringify(savedIds))
   window.dispatchEvent(new Event('campusnet_saved_change'))
 
-  if (supabase) {
+  if (supabase && isUuid(listingId)) {
     try {
       const { data: user } = await supabase.auth.getUser()
       if (user?.user) {
@@ -106,13 +185,20 @@ export async function toggleSaved(listingId: string, saved: boolean): Promise<st
   return savedIds
 }
 export async function fetchSaved(): Promise<Listing[]> {
+  const results = new Map<string, Listing>()
+
   if (supabase) {
     try {
       const { data: user } = await supabase.auth.getUser()
       if (user?.user) {
         const { data, error } = await supabase.from('saved_listings').select('listing_id, listings(*, listing_images(image_url,is_primary))').eq('student_id', user.user.id)
-        if (!error && data && data.length > 0) {
-          return data.map((row: any) => mapListing(row.listings))
+        if (!error && data) {
+          for (const row of data as any[]) {
+            if (row?.listings) {
+              const mapped = mapListing(row.listings)
+              results.set(mapped.id, mapped)
+            }
+          }
         }
       }
     } catch {}
@@ -121,10 +207,16 @@ export async function fetchSaved(): Promise<Listing[]> {
   try {
     const raw = localStorage.getItem('campusnet_saved_listings') || '[]'
     const savedIds: string[] = JSON.parse(raw)
-    return (puneListings as Listing[]).filter(item => savedIds.includes(item.id))
-  } catch {
-    return []
-  }
+    const pool = [...getProviderDraftListings(), ...(puneListings as Listing[])]
+    for (const id of savedIds) {
+      if (!results.has(id)) {
+        const match = pool.find((item) => item.id === id)
+        if (match) results.set(id, match)
+      }
+    }
+  } catch {}
+
+  return Array.from(results.values())
 }
 
 export function getComparedListingIds(): string[] {
@@ -177,11 +269,14 @@ export function isListingCompared(listingId: string): boolean {
 
 export function getComparedListings(customPool?: Listing[]): Listing[] {
   const ids = getComparedListingIds()
-  const pool: Listing[] = customPool && customPool.length > 0 ? customPool : (puneListings as Listing[])
+  const pool: Listing[] =
+    customPool && customPool.length > 0
+      ? customPool
+      : [...getProviderDraftListings(), ...(puneListings as Listing[])]
   return ids.map(id => pool.find(item => item.id === id)).filter((item): item is Listing => Boolean(item))
 }
 export async function sendEnquiry(listingId: string, message: string, contactPreference: string) {
-  const listing = (puneListings as Listing[]).find(l => l.id === listingId)
+  const listing = findLocalListingById(listingId)
   const title = listing?.title || 'Listing ' + listingId
   const locality = listing?.locality || 'Pune'
   const city = listing?.city || 'Pune'
@@ -202,7 +297,7 @@ export async function sendEnquiry(listingId: string, message: string, contactPre
     window.dispatchEvent(new Event('campusnet_enquiry_change'))
   } catch {}
 
-  if (supabase) {
+  if (supabase && isUuid(listingId)) {
     try {
       const { data: user } = await supabase.auth.getUser()
       if (user?.user) {
@@ -212,7 +307,7 @@ export async function sendEnquiry(listingId: string, message: string, contactPre
   }
 }
 export async function submitReview(listingId: string, rating: number, comment: string) {
-  const listing = (puneListings as Listing[]).find(l => l.id === listingId)
+  const listing = findLocalListingById(listingId)
   try {
     const raw = localStorage.getItem('campusnet_reviews') || '[]'
     const list = JSON.parse(raw)
@@ -228,7 +323,7 @@ export async function submitReview(listingId: string, rating: number, comment: s
     window.dispatchEvent(new Event('campusnet_review_change'))
   } catch {}
 
-  if (supabase) {
+  if (supabase && isUuid(listingId)) {
     try {
       const { data: user } = await supabase.auth.getUser()
       if (user?.user) {
@@ -245,9 +340,9 @@ export async function reportListing(listingId: string, reason: string, descripti
     localStorage.setItem('campusnet_reports', JSON.stringify(list))
   } catch {}
 
-  if (supabase) {
+  if (supabase && isUuid(listingId)) {
     const { data: user } = await supabase.auth.getUser()
-    if (user?.user && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(listingId)) {
+    if (user?.user) {
       const { error } = await supabase.from('reports').insert({ listing_id: listingId, reporter_id: user.user.id, reason, description })
       if (error) throw error
     }

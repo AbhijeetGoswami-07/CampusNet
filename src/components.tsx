@@ -3,9 +3,9 @@
  * Includes Navbar, Footer, SearchBar, CategorySelector, ListingCard, FilterSidebar,
  * ComparisonTable, CostBreakdown, ImageGallery, MapView, and Enquiry/Report modals.
  */
-import { ReactNode, useEffect, useState } from 'react'
+import { Component, ErrorInfo, ReactNode, useEffect, useState } from 'react'
 import { ArrowRight, BadgeCheck, Building2, CheckCircle2, CheckSquare, ChevronRight, Command as CommandIcon, ExternalLink, Heart, LogOut, MapPin, Menu, Plus, Scale, Search, ShieldCheck, Square, Star, User, Wifi, X } from 'lucide-react'
-import { isListingCompared, toggleComparedListing, getComparedListings, clearComparedListings } from './data'
+import { isListingCompared, toggleComparedListing, getComparedListings, clearComparedListings, findLocalListingById, getProviderDraftListings } from './data'
 import { MapContainer, Marker, Popup, TileLayer, Tooltip as LeafletTooltip } from 'react-leaflet'
 import type { LatLngExpression } from 'leaflet'
 import { puneListings } from './data-pune'
@@ -91,75 +91,7 @@ export const sampleListings: Listing[] = puneListings.map(p => ({
   userRatingCount: p.userRatingCount
 }))
 
-export function getProviderDraftListings(): Listing[] {
-  try {
-    const raw = localStorage.getItem('campusnet_provider_drafts') || '[]'
-    const drafts = JSON.parse(raw) as Array<{
-      id: string
-      title: string
-      category: string
-      address?: string
-      locality: string
-      city?: string
-      college_name?: string
-      monthly_rent: number
-      security_deposit?: number
-      total_capacity: number
-      available_capacity: number
-      room_type: string
-      gender_preference: string
-      food_available: boolean
-      laundry_available: boolean
-      wifi_available: boolean
-      images?: string[]
-      lastVerifiedAt?: string
-      created_at?: string
-    }>
-    return drafts.map((d) => {
-      const imgs = (d.images || []).filter(Boolean)
-      const cat = d.category ? d.category.charAt(0).toUpperCase() + d.category.slice(1) : 'PG'
-      return {
-        id: d.id,
-        title: d.title,
-        category: cat === 'Pg' ? 'PG' : cat,
-        locality: d.locality || 'Pune',
-        city: d.city || 'Pune',
-        address: d.address || `${d.locality || 'Pune'}, Pune`,
-        collegeName: d.college_name,
-        latitude: 18.5204,
-        longitude: 73.8567,
-        price: Number(d.monthly_rent || 0),
-        foodCost: null,
-        electricityCost: null,
-        wifiCost: null,
-        laundryCost: null,
-        maintenanceCost: null,
-        travelCost: null,
-        securityDeposit: d.security_deposit ? Number(d.security_deposit) : null,
-        distance: null,
-        rating: null,
-        lastVerifiedAt: d.lastVerifiedAt || d.created_at || new Date().toISOString(),
-        available: Number(d.available_capacity || 1),
-        total: Number(d.total_capacity || 1),
-        roomType: d.room_type || 'Private room',
-        genderPreference: d.gender_preference || 'Any',
-        image: imgs[0] || '',
-        images: imgs,
-        hasRealPhotos: imgs.length > 0,
-        verified: false,
-        food: Boolean(d.food_available),
-        laundry: Boolean(d.laundry_available),
-        wifi: Boolean(d.wifi_available),
-      }
-    })
-  } catch {
-    return []
-  }
-}
-
-export function findLocalListingById(id: string): Listing | undefined {
-  return getProviderDraftListings().find((item) => item.id === id) ?? sampleListings.find((item) => item.id === id)
-}
+export { findLocalListingById, getProviderDraftListings }
 
 export function Navbar({ onNavigate, active = 'home', signedIn = false, role, onLogout }: { onNavigate: (page: string) => void; active?: string; signedIn?: boolean; role?: 'student' | 'provider' | 'admin' | null; onLogout?: () => void }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -1081,7 +1013,8 @@ export function ComparisonTable({
             <small>{listings.length} of 3 selected</small>
           </div>
           {listings.map((item) => {
-            const gmapUrl = `https://www.google.com/maps?q=${item.latitude},${item.longitude}+(${encodeURIComponent(item.title)})`
+            const gmapUrl = item.mapsUrl || `https://www.google.com/maps?q=${item.latitude},${item.longitude}+(${encodeURIComponent(item.title)})`
+            const showPhoto = Boolean(item.image && item.hasRealPhotos !== false)
             return (
               <div key={item.id} className="comparison-prop-header">
                 {onRemove && (
@@ -1094,7 +1027,20 @@ export function ComparisonTable({
                     <X size={14} /> Remove
                   </button>
                 )}
-                <img src={item.image} alt={item.title} className="comparison-prop-img" />
+                {showPhoto ? (
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    className="comparison-prop-img"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none'
+                    }}
+                  />
+                ) : (
+                  <div className="comparison-prop-img flex items-center justify-center bg-slate-100 text-xs font-semibold text-slate-500">
+                    <Building2 size={20} />
+                  </div>
+                )}
                 <strong className="comparison-prop-title">{item.title}</strong>
                 <span className="comparison-prop-loc">
                   <MapPin size={12} /> {item.locality}, {item.city}
@@ -1119,7 +1065,19 @@ export function ComparisonTable({
             )
           })}
           {listings.length < 3 && onAddMore && (
-            <div className="comparison-prop-header comparison-add-more-header" onClick={onAddMore} role="button" tabIndex={0} title="Search another property to compare">
+            <div
+              className="comparison-prop-header comparison-add-more-header"
+              onClick={onAddMore}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  onAddMore()
+                }
+              }}
+              role="button"
+              tabIndex={0}
+              title="Search another property to compare"
+            >
               <div className="comparison-add-more-box">
                 <Plus size={26} color="var(--coral)" />
                 <strong>+ Add 3rd Property</strong>
@@ -1491,7 +1449,69 @@ export function ReportListingModal({ onClose, onSubmit }: { onClose: () => void;
 
 export function EmptyState({ title, text }: { title: string; text: string }) { return <div className="empty-state"><ShieldCheck size={30} /><h3>{title}</h3><p>{text}</p></div> }
 export function LoadingState() { return <div className="loading-state"><span /><span /><span /> Loading your CampusNest data...</div> }
-export function ErrorState({ text = 'Something went wrong loading this page.' }: { text?: string }) { return <div className="error-state"><X size={22} /><p>{text}</p><button className="text-action">Try again</button></div> }
+export function ErrorState({
+  text = 'Something went wrong loading this page.',
+  onRetry,
+}: {
+  text?: string
+  onRetry?: () => void
+}) {
+  return (
+    <div className="error-state" role="alert">
+      <X size={22} />
+      <p>{text}</p>
+      <button type="button" className="text-action" onClick={() => (onRetry ? onRetry() : window.location.reload())}>
+        Try again
+      </button>
+    </div>
+  )
+}
+
+interface ErrorBoundaryProps {
+  children: ReactNode
+  resetKey?: string
+  onReset?: () => void
+}
+
+interface ErrorBoundaryState {
+  hasError: boolean
+}
+
+/** Catches runtime or lazy-chunk failures across route transitions without blanking the viewport. */
+export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
+  state: ErrorBoundaryState = { hasError: false }
+
+  static getDerivedStateFromError(): ErrorBoundaryState {
+    return { hasError: true }
+  }
+
+  componentDidUpdate(prevProps: ErrorBoundaryProps) {
+    if (this.state.hasError && prevProps.resetKey !== this.props.resetKey) {
+      this.setState({ hasError: false })
+    }
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error('CampusNest route error:', error, info.componentStack)
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <section className="page-section">
+          <ErrorState
+            text="We hit an unexpected issue loading this view. Please try again."
+            onRetry={() => {
+              this.setState({ hasError: false })
+              this.props.onReset?.()
+            }}
+          />
+        </section>
+      )
+    }
+    return this.props.children
+  }
+}
 
 export function ConfirmDialog({ title, children, onClose }: { title: string; children: ReactNode; onClose: () => void }) {
   return (

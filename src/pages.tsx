@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight, BarChart3, Building2, CheckCircle2, CheckSquare, ClipboardList, Compass, FileText, Heart, Image as ImageIcon, IndianRupee, Map, MapPin, MessageSquare, Plus, Scale, Search, Settings, ShieldCheck, Shirt, Square, Star, Upload, UserCheck, Users, Utensils, Wifi, X } from 'lucide-react'
-import { CategorySelector, ComparisonTable, CostBreakdown, EmptyState, EnquiryModal, FilterSidebar, ImageGallery, Listing, ListingCard, MapView, RatingStars, ReportListingModal, RoleBanner, SearchBar, VerificationBadge, VacancyFreshness, VacancyStatus, findLocalListingById, getProviderDraftListings, sampleListings } from './components'
+import { CategorySelector, ComparisonTable, CostBreakdown, EmptyState, EnquiryModal, FilterSidebar, ImageGallery, Listing, ListingCard, LoadingState, MapView, RatingStars, ReportListingModal, RoleBanner, SearchBar, VerificationBadge, VacancyFreshness, VacancyStatus, findLocalListingById, getProviderDraftListings, sampleListings } from './components'
 import SpotlightCard from '@/components/SpotlightCard'
 import CountUp from '@/components/CountUp'
 import AnimatedContent from '@/components/AnimatedContent'
@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { clearComparedListings, confirmVacancy, createListing, fetchListings, fetchMyEnquiries, fetchProviderListings, fetchSaved, getComparedListingIds, getComparedListings, isListingCompared, toggleComparedListing, getListing, parseNaturalSearch, reportListing, sendEnquiry, submitReview, toggleSaved, type ListingFilters } from './data'
+import { clearComparedListings, confirmVacancy, createListing, fetchListings, fetchMyEnquiries, fetchProviderListings, fetchSaved, getComparedListingIds, getComparedListings, isListingCompared, isUuid, toggleComparedListing, getListing, parseNaturalSearch, reportListing, sendEnquiry, submitReview, toggleSaved, type ListingFilters } from './data'
 import { supabase } from './supabase'
 
 /** Landing page featuring hero search, module spotlight cards, and housing-only Pune stays. */
@@ -500,20 +500,28 @@ export function ListingPage({ id, go }: { id: string; go: (page: string) => void
   const listing = findLocalListingById(id) ?? sampleListings[0]
   const [enquiry, setEnquiry] = useState(false)
   const [report, setReport] = useState(false)
-  const [saved, setSaved] = useState(() => {
+  const readSavedFlag = (targetId: string) => {
     try {
       const raw = localStorage.getItem('campusnet_saved_listings')
-      return raw ? JSON.parse(raw).includes(id) : false
+      return raw ? JSON.parse(raw).includes(targetId) : false
     } catch {
       return false
     }
-  })
+  }
+  const [saved, setSaved] = useState(() => readSavedFlag(id))
   const [compared, setCompared] = useState(() => isListingCompared(id))
 
   useEffect(() => {
+    setSaved(readSavedFlag(id))
+    setCompared(isListingCompared(id))
     const handleCompareSync = () => setCompared(isListingCompared(id))
+    const handleSavedSync = () => setSaved(readSavedFlag(id))
     window.addEventListener('campusnet_compare_change', handleCompareSync)
-    return () => window.removeEventListener('campusnet_compare_change', handleCompareSync)
+    window.addEventListener('campusnet_saved_change', handleSavedSync)
+    return () => {
+      window.removeEventListener('campusnet_compare_change', handleCompareSync)
+      window.removeEventListener('campusnet_saved_change', handleSavedSync)
+    }
   }, [id])
 
   useEffect(() => {
@@ -538,6 +546,7 @@ export function ListingPage({ id, go }: { id: string; go: (page: string) => void
                 alert('You can compare up to 3 properties side-by-side. Remove one from your comparison list to add this.')
               }
             }}
+            aria-pressed={compared}
             title={compared ? 'Remove from comparison' : 'Compare up to 3 homes side-by-side'}
           >
             {compared ? <CheckSquare size={14} className="compare-icon-checked" /> : <Square size={14} />}
@@ -552,12 +561,14 @@ export function ListingPage({ id, go }: { id: string; go: (page: string) => void
             🗺️ Open in Google Maps
           </a>
           <button
+            type="button"
             className={`save-control ${saved ? 'saved' : ''}`}
             onClick={() => {
               void toggleSaved(listing.id, saved)
               setSaved(!saved)
             }}
-            aria-label="Save listing"
+            aria-pressed={saved}
+            aria-label={saved ? 'Remove from saved listings' : 'Save listing'}
           >
             <Heart size={20} fill={saved ? 'currentColor' : 'none'} />
           </button>
@@ -747,6 +758,10 @@ export function Workspace({ role, go }: { role: 'student' | 'provider' | 'admin'
       } catch {}
     };
     updateCounts();
+    if (isStudent) {
+      void fetchSaved().then((items) => setSavedCount(items.length)).catch(() => {});
+      void fetchMyEnquiries().then((items) => setEnquiryCount(Array.isArray(items) ? items.length : 0)).catch(() => {});
+    }
     window.addEventListener('campusnet_saved_change', updateCounts);
     window.addEventListener('campusnet_enquiry_change', updateCounts);
     window.addEventListener('campusnet_review_change', updateCounts);
@@ -755,36 +770,41 @@ export function Workspace({ role, go }: { role: 'student' | 'provider' | 'admin'
       window.removeEventListener('campusnet_enquiry_change', updateCounts);
       window.removeEventListener('campusnet_review_change', updateCounts);
     };
-  }, []);
+  }, [isStudent]);
 
-  const cards = isStudent
+  const providerListingCount = 6 + getProviderDraftListings().length;
+
+  const cards: Array<[string, string, typeof Heart, string]> = isStudent
     ? [
         [
           'Saved listings',
           savedCount === 0 ? 'No homes saved yet' : `${savedCount} home${savedCount === 1 ? '' : 's'} saved`,
-          Heart
+          Heart,
+          'saved-listings',
         ],
         [
           'My enquiries',
           enquiryCount === 0 ? 'No active enquiries' : `${enquiryCount} active enquir${enquiryCount === 1 ? 'y' : 'ies'}`,
-          FileText
+          FileText,
+          'my-enquiries',
         ],
         [
           'My reviews',
           reviewCount === 0 ? 'No reviews yet' : `${reviewCount} review${reviewCount === 1 ? '' : 's'} shared`,
-          Star
+          Star,
+          'my-reviews',
         ]
       ]
     : role === 'provider'
     ? [
-        ['My listings', '3 active listings', Building2],
-        ['Listing enquiries', '5 awaiting reply', ClipboardList],
-        ['Confirm vacancy', 'Keep availability fresh', CheckCircle2]
+        ['My listings', `${providerListingCount} active listings`, Building2, 'my-listings'],
+        ['Listing enquiries', '5 awaiting reply', ClipboardList, 'listing-enquiries'],
+        ['Confirm vacancy', 'Keep availability fresh', CheckCircle2, 'provider-dashboard']
       ]
     : [
-        ['Pending listings', '8 awaiting review', ClipboardList],
-        ['Open reports', '4 reports to resolve', ShieldCheck],
-        ['Platform users', '1,204 registered users', Users]
+        ['Pending listings', '8 awaiting review', ClipboardList, 'pending-listings'],
+        ['Open reports', '4 reports to resolve', ShieldCheck, 'report-management'],
+        ['Platform users', '1,204 registered users', Users, 'user-management']
       ];
 
   return (
@@ -800,11 +820,11 @@ export function Workspace({ role, go }: { role: 'student' | 'provider' | 'admin'
         </button>
       </div>
       <div className="workspace-cards">
-        {cards.map(([title, text, Icon]) => (
+        {cards.map(([title, text, Icon, targetRoute]) => (
           <button
-            key={title as string}
+            key={title}
             className="workspace-card"
-            onClick={() => go((title as string).toLowerCase().split(' ').join('-'))}
+            onClick={() => go(targetRoute)}
           >
             <span>
               <Icon size={21} />
@@ -1500,23 +1520,32 @@ export function ModulePage({ title, eyebrow, role, go }: { title: string; eyebro
 export function LiveSearchPage({ go }: { go: (page: string) => void }) { const [query, setQuery] = useState(''); const [listings, setListings] = useState<Listing[]>([]); const [error, setError] = useState(''); const [loading, setLoading] = useState(false); const [extraFilters, setExtraFilters] = useState<ListingFilters>({}); const runSearch = async (value = query, filters: ListingFilters = extraFilters) => { setLoading(true); setError(''); try { setListings(await fetchListings({ query: value, ...filters, sort: 'updated' })) } catch (caught) { setError(caught instanceof Error ? caught.message : 'Could not load listings.'); setListings([]) } finally { setLoading(false) } }; useEffect(() => { if (supabase) void runSearch('', {}).catch(() => {}) }, []); const visible = supabase && listings.length > 0 ? listings : sampleListings; return <section className="page-section"><div className="page-heading"><div><p className="eyebrow">SEARCH RESULTS</p><h1>Homes near your next destination</h1><p>{supabase && listings.length > 0 ? `${listings.length} verified places match your search.` : `${visible.length} verified Pune places available.`}</p></div></div><SearchBar onSearch={(value) => { setQuery(value); void runSearch(value, extraFilters) }} /><CategorySelector onSelect={(category) => { const value = category === 'All homes' ? '' : category.slice(0, -1).toLowerCase(); setQuery(value); void runSearch(value, extraFilters) }} /><div className="search-layout"><FilterSidebar onApply={(f) => { setExtraFilters(f); void runSearch(query, f); }} /><div className="result-stack">{loading ? <div className="loading-state">Loading verified listings...</div> : error ? <div className="error-state"><p>{error}</p></div> : visible.map((listing) => <ListingCard key={listing.id} listing={listing} onOpen={() => go(`listing/${listing.id}`)} />)}</div></div></section> }
 
 export function LiveListingPage({ id, go }: { id: string; go: (page: string) => void }) {
-  const [listing, setListing] = useState<Listing | null>(null)
+  const [listing, setListing] = useState<Listing | null>(() => findLocalListingById(id) ?? null)
+  const [loading, setLoading] = useState<boolean>(() => Boolean(supabase && !findLocalListingById(id)))
   const [enquiry, setEnquiry] = useState(false)
   const [report, setReport] = useState(false)
-  const [saved, setSaved] = useState(() => {
+  const readSavedFlag = (targetId: string) => {
     try {
       const raw = localStorage.getItem('campusnet_saved_listings')
-      return raw ? JSON.parse(raw).includes(id) : false
+      return raw ? JSON.parse(raw).includes(targetId) : false
     } catch {
       return false
     }
-  })
+  }
+  const [saved, setSaved] = useState(() => readSavedFlag(id))
   const [compared, setCompared] = useState(() => isListingCompared(id))
 
   useEffect(() => {
+    setSaved(readSavedFlag(id))
+    setCompared(isListingCompared(id))
     const handleCompareSync = () => setCompared(isListingCompared(id))
+    const handleSavedSync = () => setSaved(readSavedFlag(id))
     window.addEventListener('campusnet_compare_change', handleCompareSync)
-    return () => window.removeEventListener('campusnet_compare_change', handleCompareSync)
+    window.addEventListener('campusnet_saved_change', handleSavedSync)
+    return () => {
+      window.removeEventListener('campusnet_compare_change', handleCompareSync)
+      window.removeEventListener('campusnet_saved_change', handleSavedSync)
+    }
   }, [id])
 
   useEffect(() => {
@@ -1525,17 +1554,45 @@ export function LiveListingPage({ id, go }: { id: string; go: (page: string) => 
   const [message, setMessage] = useState('')
 
   useEffect(() => {
+    let active = true
     const localMatch = findLocalListingById(id)
-    if (!supabase || localMatch) {
-      setListing(localMatch ?? sampleListings[0])
-      return
+    if (localMatch) {
+      setListing(localMatch)
+      setLoading(false)
+      return () => { active = false }
     }
+    if (!supabase || !id || !isUuid(id)) {
+      setListing(id ? null : (sampleListings[0] ?? null))
+      setLoading(false)
+      return () => { active = false }
+    }
+    setLoading(true)
     void getListing(id)
-      .then(setListing)
-      .catch(() => setListing(sampleListings[0] ?? null))
+      .then((fetched) => {
+        if (!active) return
+        setListing(fetched)
+        setLoading(false)
+      })
+      .catch(() => {
+        if (!active) return
+        setListing(null)
+        setLoading(false)
+      })
+    return () => { active = false }
   }, [id])
 
-  if (!listing) return <section className="page-section"><EmptyState title="Listing unavailable" text="This listing may have been removed or is awaiting approval." /></section>
+  if (loading) return <section className="page-section"><LoadingState /></section>
+
+  if (!listing) {
+    return (
+      <section className="page-section" style={{ textAlign: 'center', padding: '48px 20px' }}>
+        <EmptyState title="Listing unavailable" text="This listing may have been removed or is awaiting approval." />
+        <button className="solid-button" onClick={() => go('search')} style={{ margin: '16px auto 0', display: 'inline-flex' }}>
+          Back to search <ArrowRight size={15} />
+        </button>
+      </section>
+    )
+  }
 
   const googleMapsUrl = listing.mapsUrl || `https://www.google.com/maps?q=${listing.latitude},${listing.longitude}+(${encodeURIComponent(
     listing.title
@@ -1555,6 +1612,7 @@ export function LiveListingPage({ id, go }: { id: string; go: (page: string) => 
                 alert('You can compare up to 3 properties side-by-side. Remove one from your comparison list to add this.')
               }
             }}
+            aria-pressed={compared}
             title={compared ? 'Remove from comparison' : 'Compare up to 3 homes side-by-side'}
           >
             {compared ? <CheckSquare size={14} className="compare-icon-checked" /> : <Square size={14} />}
@@ -1569,12 +1627,14 @@ export function LiveListingPage({ id, go }: { id: string; go: (page: string) => 
             🗺️ Open in Google Maps
           </a>
           <button
+            type="button"
             className={`save-control ${saved ? 'saved' : ''}`}
             onClick={() => {
               void toggleSaved(listing.id, saved)
               setSaved(!saved)
             }}
-            aria-label="Save listing"
+            aria-pressed={saved}
+            aria-label={saved ? 'Remove from saved listings' : 'Save listing'}
           >
             <Heart size={20} fill={saved ? 'currentColor' : 'none'} />
           </button>
@@ -2173,6 +2233,7 @@ export function ProviderListingForm({ go }: { go: (page: string) => void }) {
 export function SavedListingsPage({ go }: { go: (page: string) => void }) {
   const [listings, setListings] = useState<Listing[]>([]);
   const [loading, setLoading] = useState(true);
+  const [comparedIds, setComparedIds] = useState<string[]>(() => getComparedListingIds());
 
   const loadSaved = () => {
     void fetchSaved().then((res) => {
@@ -2186,13 +2247,26 @@ export function SavedListingsPage({ go }: { go: (page: string) => void }) {
 
   useEffect(() => {
     loadSaved();
+    const syncCompare = () => setComparedIds(getComparedListingIds());
     window.addEventListener('campusnet_saved_change', loadSaved);
-    return () => window.removeEventListener('campusnet_saved_change', loadSaved);
+    window.addEventListener('campusnet_compare_change', syncCompare);
+    return () => {
+      window.removeEventListener('campusnet_saved_change', loadSaved);
+      window.removeEventListener('campusnet_compare_change', syncCompare);
+    };
   }, []);
 
   const handleToggle = async (listingId: string) => {
     await toggleSaved(listingId, true);
     loadSaved();
+  };
+
+  const handleCompare = (listingId: string) => {
+    const res = toggleComparedListing(listingId);
+    if (res.limitReached) {
+      alert('You can compare up to 3 properties side-by-side. Remove one from your comparison list to add this.');
+    }
+    setComparedIds(res.ids);
   };
 
   return (
@@ -2219,6 +2293,8 @@ export function SavedListingsPage({ go }: { go: (page: string) => void }) {
               onOpen={() => go(`listing/${listing.id}`)}
               onSave={() => void handleToggle(listing.id)}
               saved={true}
+              compareSelected={comparedIds.includes(listing.id)}
+              onCompare={() => handleCompare(listing.id)}
             />
           ))}
         </div>
@@ -2272,9 +2348,6 @@ export function ProviderWorkspace({ go }: { go: (page: string) => void }) {
   useEffect(() => {
     void load()
   }, [])
-
-  const isUuid = (value: string) =>
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)
 
   const confirm = async (listing: Listing) => {
     setBusy(listing.id)
