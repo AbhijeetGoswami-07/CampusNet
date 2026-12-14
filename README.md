@@ -68,6 +68,10 @@ CampusNest is a student accommodation and campus-living platform built for Pune 
    ```bash
    npm run build
    ```
+5. Run automated dataset & asset integrity tests:
+   ```bash
+   npm test
+   ```
 
 ---
 
