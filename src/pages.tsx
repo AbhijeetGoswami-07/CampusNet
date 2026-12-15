@@ -2649,7 +2649,21 @@ export function CompareSearchPage({
     return baseListings.filter((item) => {
       if (activeFilters.query) {
         const q = activeFilters.query.toLowerCase().trim()
+        const matchedCollege = puneColleges.find(
+          (c) =>
+            c.name.toLowerCase().includes(q) ||
+            c.shortName.toLowerCase() === q ||
+            q.includes(c.shortName.toLowerCase())
+        )
+        const withinCollegeRadius = (() => {
+          if (!matchedCollege || item.latitude === null || item.longitude === null) return false
+          const dLat = (item.latitude - matchedCollege.latitude) * 111.32
+          const dLon = (item.longitude - matchedCollege.longitude) * 111.32 * Math.cos(matchedCollege.latitude * (Math.PI / 180))
+          const km = Math.sqrt(dLat * dLat + dLon * dLon)
+          return km <= (activeFilters.maxDistance ?? 3.5)
+        })()
         const matchesQuery =
+          withinCollegeRadius ||
           item.title.toLowerCase().includes(q) ||
           item.locality.toLowerCase().includes(q) ||
           item.city.toLowerCase().includes(q) ||
@@ -2782,7 +2796,11 @@ export function CompareSearchPage({
         </button>
       </div>
 
-      <FilterSidebar onApply={applyFilters} initialFilters={activeFilters} />
+      <FilterSidebar
+        onApply={(f) => applyFilters({ ...f, query: activeFilters.query })}
+        onClearAll={() => applyFilters({ sort: 'updated' })}
+        initialFilters={activeFilters}
+      />
 
       <div className={showMap ? 'search-layout-compare map-mode' : 'search-layout-compare'}>
         <div className="result-stack">

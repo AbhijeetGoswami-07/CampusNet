@@ -696,6 +696,7 @@ export function ListingCard({
 }
 export function FilterSidebar({
   onApply,
+  onClearAll,
   initialFilters,
 }: {
   onApply?: (filters: {
@@ -709,6 +710,7 @@ export function FilterSidebar({
     laundry?: boolean
     wifi?: boolean
   }) => void
+  onClearAll?: () => void
   initialFilters?: {
     category?: string
     maxRent?: number
@@ -811,7 +813,8 @@ export function FilterSidebar({
     setFood(false)
     setWifi(false)
     setLaundry(false)
-    onApply?.({})
+    if (onClearAll) onClearAll()
+    else onApply?.({})
   }
 
   const selectClass =
