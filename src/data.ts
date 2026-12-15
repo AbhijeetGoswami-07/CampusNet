@@ -149,7 +149,97 @@ export function validateNaturalSearchFilters(value: unknown): NaturalSearchFilte
 	for (const key of ['food_available', 'laundry_available', 'wifi_available'] as const) if (input[key] !== undefined) { if (typeof input[key] !== 'boolean') throw new Error('The search assistant returned an invalid amenity filter.'); result[key === 'food_available' ? 'food' : key === 'laundry_available' ? 'laundry' : 'wifi'] = input[key] }
 	return result
 }
-export async function parseNaturalSearch(prompt: string) { const client = requireSupabase(); if (!prompt.trim() || prompt.length > 500) throw new Error('Please enter a search under 500 characters.'); const { data, error } = await client.functions.invoke('parse-search', { body: { prompt } }); if (error) throw new Error('The search assistant is unavailable right now. Your normal filters still work.'); return validateNaturalSearchFilters(data?.filters) }
+/** Parses natural-language student housing queries locally into structured filters. */
+export function parseNaturalSearchLocally(prompt: string): ListingFilters {
+  const clean = prompt.trim()
+  if (!clean || clean.length > 500) {
+    throw new Error('Please enter a search under 500 characters.')
+  }
+  const lower = clean.toLowerCase()
+  const filters: ListingFilters = {}
+
+  if (/\bhostels?\b/i.test(lower)) filters.category = 'Hostel'
+  else if (/\bpgs?\b/i.test(lower)) filters.category = 'PG'
+  else if (/\b(?:flats?|bhk|apartments?|1bhk|2bhk|3bhk)\b/i.test(lower)) filters.category = 'Flat'
+
+  if (/\b(?:girls?|gris|grls|women|woman|ladies|female)\b/i.test(lower)) filters.gender = 'Women'
+  else if (/\b(?:boys?|men|man|gents|male)\b/i.test(lower)) filters.gender = 'Men'
+
+  const costMatch = lower.match(/(?:below|under|max|maximum|less than|upto|up to|budget|within)\s*(?:rs\.?|inr|₹)?\s*(\d[\d,]*)/i)
+    || lower.match(/(?:rs\.?|inr|₹)\s*(\d[\d,]*)/i)
+  if (costMatch) {
+    const amount = Number(costMatch[1].replace(/,/g, ''))
+    if (Number.isFinite(amount) && amount >= 500) {
+      if (/\btotal\b/i.test(lower)) filters.maxTotal = amount
+      else filters.maxRent = amount
+    }
+  }
+
+  const distMatch = lower.match(/(?:within|under|below|less than|max|near)\s*(\d+(?:\.\d+)?)\s*km/i)
+    || lower.match(/(\d+(?:\.\d+)?)\s*km\b/i)
+  if (distMatch) {
+    const km = Number(distMatch[1])
+    if (Number.isFinite(km) && km > 0) filters.maxDistance = km
+  }
+
+  if (/\b(?:food|mess|meals?|tiffin)\b/i.test(lower)) filters.food = true
+  if (/\b(?:wifi|wi-fi|internet|broadband)\b/i.test(lower)) filters.wifi = true
+  if (/\b(?:laundry|washing)\b/i.test(lower)) filters.laundry = true
+
+  const placeAliases: Array<[RegExp, string]> = [
+    [/\bmit\s*[- ]?wpu\b/i, 'MIT World Peace University'],
+    [/\bmit\s*(?:aoe|alandi)\b/i, 'MIT Academy of Engineering'],
+    [/\bcoep\b/i, 'COEP'],
+    [/\bpict\b/i, 'PICT'],
+    [/\bvit\b/i, 'VIT'],
+    [/\bsppu\b/i, 'Savitribai Phule Pune University'],
+    [/\bsymbiosis\b|\bsls\b|\bsit\b/i, 'Symbiosis'],
+    [/\bfergusson\b|\bfc road\b/i, 'Fergusson'],
+    [/\bdy\s*patil\b|\badypu\b/i, 'DY Patil'],
+    [/\bait\b/i, 'Army Institute'],
+    [/\bkothrud\b/i, 'Kothrud'],
+    [/\balandi\b/i, 'Alandi'],
+    [/\bviman\s*nagar\b/i, 'Viman Nagar'],
+    [/\bwakad\b/i, 'Wakad'],
+    [/\bhinjewadi\b|\bhinjawadi\b/i, 'Hinjewadi'],
+    [/\bhadapsar\b/i, 'Hadapsar'],
+    [/\bbaner\b/i, 'Baner'],
+    [/\bshivajinagar\b/i, 'Shivajinagar'],
+    [/\bdeccan\b/i, 'Deccan'],
+    [/\bkarve\s*nagar\b/i, 'Karve Nagar'],
+    [/\bdhankawadi\b/i, 'Dhankawadi'],
+    [/\bbibwewadi\b/i, 'Bibwewadi'],
+    [/\bdighi\b/i, 'Dighi'],
+  ]
+  for (const [pattern, resolved] of placeAliases) {
+    if (pattern.test(lower)) {
+      filters.query = resolved
+      break
+    }
+  }
+
+  return filters
+}
+
+export async function parseNaturalSearch(prompt: string): Promise<ListingFilters> {
+  const clean = prompt.trim()
+  if (!clean || clean.length > 500) {
+    throw new Error('Please enter a search under 500 characters.')
+  }
+
+  if (supabase) {
+    try {
+      const { data, error } = await supabase.functions.invoke('parse-search', { body: { prompt: clean } })
+      if (!error && data?.filters) {
+        return validateNaturalSearchFilters(data.filters)
+      }
+    } catch {
+      // Fall back seamlessly to local deterministic NLP parser
+    }
+  }
+
+  return parseNaturalSearchLocally(clean)
+}
 export async function getListing(id: string) { const client = requireSupabase(); const { data, error } = await client.from('listings').select('*, listing_images(image_url,is_primary), listing_review_summary(average_rating,approved_review_count)').eq('id', id).single(); if (error) throw error; return mapListing(data) }
 export async function createListing(input: ListingInput, files: File[]) { const client = requireSupabase(); const { data: user } = await client.auth.getUser(); if (!user.user) throw new Error('Sign in as a provider first.'); if (!files.length) throw new Error('Add at least one photograph before submitting.'); const { data: listing, error } = await client.from('listings').insert({ ...input, owner_id: user.user.id, status: 'pending', verification_status: 'unverified' }).select().single(); if (error) throw error; await uploadListingImages(listing.id, files); return listing }
 export async function updateListing(id: string, input: Partial<ListingInput>) { const client = requireSupabase(); const { data, error } = await client.from('listings').update(input).eq('id', id).select().single(); if (error) throw error; return data }

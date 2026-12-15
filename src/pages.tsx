@@ -2658,6 +2658,12 @@ export function CompareSearchPage({
           (item.collegeName && item.collegeName.toLowerCase().includes(q))
         if (!matchesQuery) return false
       }
+      if (activeFilters.collegeName) {
+        const col = activeFilters.collegeName.toLowerCase().trim()
+        if (!item.collegeName || !item.collegeName.toLowerCase().includes(col)) {
+          return false
+        }
+      }
       if (activeFilters.category && activeFilters.category !== 'all') {
         const cat = activeFilters.category.toLowerCase().replace(/s$/, '')
         const itemCat = item.category.toLowerCase().replace(/s$/, '')
@@ -2976,7 +2982,54 @@ export function CompareSearchPage({
   )
 }
 
-function NaturalSearchBox({ onApply }: { onApply: (filters: ListingFilters) => void }) { const [prompt, setPrompt] = useState(''); const [busy, setBusy] = useState(false); const [message, setMessage] = useState(''); const submit = async (event: React.FormEvent) => { event.preventDefault(); setBusy(true); setMessage(''); try { const filters = await parseNaturalSearch(prompt); onApply({ ...filters, sort: 'updated' }); setMessage('Filters applied.'); } catch (caught) { setMessage(caught instanceof Error ? caught.message : 'Search assistant is unavailable. Normal filters are still available.') } finally { setBusy(false) } }; return <form className="natural-search" onSubmit={submit}><div><label htmlFor="natural-search-input">Describe your ideal place</label><textarea id="natural-search-input" value={prompt} onChange={(event) => setPrompt(event.target.value)} placeholder="Try: girls hostel below 9000 total monthly cost within 2 km of ABC College with food, Wi-Fi, and laundry." /><small>Optional AI assistance. Your text is converted into search filters only.</small></div><button className="solid-button" disabled={busy}>{busy ? 'Reading...' : 'Find matches'} <ArrowRight size={16} /></button>{message && <p className="natural-search-message">{message}</p>}</form> }
+function NaturalSearchBox({ onApply }: { onApply: (filters: ListingFilters) => void }) {
+  const [prompt, setPrompt] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setBusy(true);
+    setMessage('');
+    try {
+      const filters = await parseNaturalSearch(prompt);
+      onApply({ ...filters, sort: 'updated' });
+      const parts = [
+        filters.gender ? (filters.gender === 'Women' ? 'Girls' : filters.gender === 'Men' ? 'Boys' : filters.gender) : '',
+        filters.category || '',
+        filters.query || filters.collegeName || '',
+        filters.maxTotal ? `Total ≤ ₹${filters.maxTotal.toLocaleString('en-IN')}` : '',
+        filters.maxRent ? `Rent ≤ ₹${filters.maxRent.toLocaleString('en-IN')}` : '',
+        filters.maxDistance ? `≤ ${filters.maxDistance} km` : '',
+        filters.food ? 'Food' : '',
+        filters.wifi ? 'Wi-Fi' : '',
+        filters.laundry ? 'Laundry' : '',
+      ].filter(Boolean);
+      setMessage(parts.length ? `Filters applied: ${parts.join(' · ')}` : 'Showing all matching homes.');
+    } catch (caught) {
+      setMessage(caught instanceof Error ? caught.message : 'Could not parse search. Normal filters below still work.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <form className="natural-search" onSubmit={submit}>
+      <div>
+        <label htmlFor="natural-search-input">Describe your ideal place</label>
+        <textarea
+          id="natural-search-input"
+          value={prompt}
+          onChange={(event) => setPrompt(event.target.value)}
+          placeholder="Try: girls hostel below 9000 total monthly cost within 2 km of COEP with food, Wi-Fi, and laundry."
+        />
+        <small>Instant smart filter matching. Your text is converted into search filters only.</small>
+      </div>
+      <button className="solid-button" disabled={busy}>
+        {busy ? 'Reading...' : 'Find matches'} <ArrowRight size={16} />
+      </button>
+      {message && <p className="natural-search-message">{message}</p>}
+    </form>
+  );
+}
 
 
 export function ComparePage({ go }: { go: (page: string) => void }) {
