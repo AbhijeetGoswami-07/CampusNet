@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight, BarChart3, Building2, CheckCircle2, CheckSquare, ClipboardList, Compass, FileText, Heart, Image as ImageIcon, IndianRupee, Map, MapPin, MessageSquare, Plus, Scale, Search, Settings, ShieldCheck, Shirt, Square, Star, Upload, UserCheck, Users, Utensils, Wifi, X } from 'lucide-react'
-import { CategorySelector, ComparisonTable, CostBreakdown, EmptyState, EnquiryModal, FilterSidebar, ImageGallery, Listing, ListingCard, LoadingState, MapView, RatingStars, ReportListingModal, RoleBanner, SearchBar, VerificationBadge, VacancyFreshness, VacancyStatus, findLocalListingById, getProviderDraftListings, sampleListings } from './components'
+import { CategorySelector, ComparisonTable, CostBreakdown, EmptyState, EnquiryModal, FilterSidebar, ImageGallery, Listing, ListingCard, LoadingState, MapView, PhoneVerificationField, RatingStars, ReportListingModal, RoleBanner, SearchBar, VerificationBadge, VacancyFreshness, VacancyStatus, findLocalListingById, getProviderDraftListings, sampleListings } from './components'
 import SpotlightCard from '@/components/SpotlightCard'
 import CountUp from '@/components/CountUp'
 import AnimatedContent from '@/components/AnimatedContent'
@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { clearComparedListings, confirmVacancy, createListing, fetchListingReviews, fetchListings, fetchMyEnquiries, fetchProviderListings, fetchSaved, getComparedListingIds, getComparedListings, getProfileGender, isListingCompared, isListingSaved, isUuid, notifyToast, toggleComparedListing, toggleCompareWithToast, getListing, parseNaturalSearch, reportListing, sendEnquiry, submitReview, toggleSaved, type ListingFilters, type ListingReview } from './data'
+import { clearComparedListings, confirmVacancy, createListing, fetchListingReviews, fetchListings, fetchMyEnquiries, fetchProviderListings, fetchSaved, getComparedListingIds, getComparedListings, getProfileGender, isListingCompared, isListingSaved, isUuid, normalizeIndianPhone, notifyToast, toggleComparedListing, toggleCompareWithToast, getListing, parseNaturalSearch, reportListing, sendEnquiry, submitReview, toggleSaved, type ListingFilters, type ListingReview } from './data'
 import { supabase } from './supabase'
 
 /** Landing page featuring hero search, module spotlight cards, and housing-only Pune stays. */
@@ -1037,6 +1037,7 @@ export function AuthPage({ register: initialRegister, go }: { register?: boolean
   const [college, setCollege] = useState('COEP Technological University');
   const [gender, setGender] = useState<'' | 'Women' | 'Men'>('');
   const [phone, setPhone] = useState('');
+  const [verifiedPhone, setVerifiedPhone] = useState('');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [busy, setBusy] = useState(false);
@@ -1049,8 +1050,8 @@ export function AuthPage({ register: initialRegister, go }: { register?: boolean
 
   const handleQuickDemo = (demoRole: 'student' | 'provider') => {
     const demoUser = demoRole === 'student'
-      ? { id: 'demo_std_1', name: 'Rahul Patil', email: 'rahul.student@campusnet.in', role: 'student', college: 'COEP Technological University', phone: '+91 98200 12345' }
-      : { id: 'demo_prv_1', name: 'Sharma Properties (Verified Provider)', email: 'sharma.pg@campusnet.in', role: 'provider', college: '', phone: '+91 98300 54321' };
+      ? { id: 'demo_std_1', name: 'Rahul Patil', email: 'rahul.student@campusnet.in', role: 'student', college: 'COEP Technological University', phone: '+91 98200 12345', phoneVerified: true }
+      : { id: 'demo_prv_1', name: 'Sharma Properties (Verified Provider)', email: 'sharma.pg@campusnet.in', role: 'provider', college: '', phone: '+91 98300 54321', phoneVerified: true };
 
     localStorage.setItem('campusnet_session', JSON.stringify({ user: demoUser, role: demoRole }));
     window.dispatchEvent(new Event('campusnet_auth_change'));
@@ -1084,6 +1085,21 @@ export function AuthPage({ register: initialRegister, go }: { register?: boolean
       return;
     }
 
+    const trimmedPhone = phone.trim();
+    let validatedPhone = '';
+    if (isRegister && trimmedPhone) {
+      const normalized = normalizeIndianPhone(trimmedPhone);
+      if (!normalized) {
+        setError('Please enter a valid 10-digit Indian mobile number starting with 6–9.');
+        return;
+      }
+      if (!verifiedPhone || normalized !== verifiedPhone) {
+        setError('Please complete OTP verification on your phone number before creating your account (or leave it empty).');
+        return;
+      }
+      validatedPhone = normalized;
+    }
+
     setBusy(true);
 
     try {
@@ -1098,7 +1114,8 @@ export function AuthPage({ register: initialRegister, go }: { register?: boolean
                 role,
                 college: role === 'student' ? college : undefined,
                 gender: gender || undefined,
-                phone: phone.trim() || undefined,
+                phone: validatedPhone || undefined,
+                phone_verified: Boolean(validatedPhone),
               },
             },
           });
@@ -1123,7 +1140,8 @@ export function AuthPage({ register: initialRegister, go }: { register?: boolean
             role,
             college: role === 'student' ? college : undefined,
             gender: gender || '',
-            phone: phone.trim() || undefined,
+            phone: validatedPhone || undefined,
+            phoneVerified: Boolean(validatedPhone),
           };
           localStorage.setItem('campusnet_session', JSON.stringify({ user: supaUser, role }));
           window.dispatchEvent(new Event('campusnet_auth_change'));
@@ -1183,6 +1201,7 @@ export function AuthPage({ register: initialRegister, go }: { register?: boolean
             college: meta.college || undefined,
             gender: meta.gender || '',
             phone: profileData?.phone || meta.phone || undefined,
+            phoneVerified: Boolean(data.user.phone || meta.phone_verified),
           };
 
           localStorage.setItem('campusnet_session', JSON.stringify({ user: supaUser, role: resolvedRole }));
@@ -1196,7 +1215,7 @@ export function AuthPage({ register: initialRegister, go }: { register?: boolean
       }
 
       const storedUsersRaw = localStorage.getItem('campusnet_users');
-      const storedUsers: Array<{ id: string; name: string; email: string; password: string; role: 'student' | 'provider'; college?: string; gender?: string; phone?: string }> =
+      const storedUsers: Array<{ id: string; name: string; email: string; password: string; role: 'student' | 'provider'; college?: string; gender?: string; phone?: string; phoneVerified?: boolean }> =
         storedUsersRaw ? JSON.parse(storedUsersRaw) : [];
 
       if (isRegister) {
@@ -1215,7 +1234,8 @@ export function AuthPage({ register: initialRegister, go }: { register?: boolean
           role,
           college: role === 'student' ? college : undefined,
           gender: gender || '',
-          phone: phone.trim() || undefined
+          phone: validatedPhone || undefined,
+          phoneVerified: Boolean(validatedPhone),
         };
 
         storedUsers.push(newUser);
@@ -1445,18 +1465,15 @@ export function AuthPage({ register: initialRegister, go }: { register?: boolean
                 </>
               )}
 
-              <div>
-                <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#183d3b', marginBottom: 5 }}>
-                  Phone Number (Optional for WhatsApp updates)
-                </label>
-                <input
-                  type="tel"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+91 98XXX XXXXX"
-                  style={{ width: '100%', padding: '10px 12px', border: '1px solid #dce5df', borderRadius: 4, fontSize: 13 }}
-                />
-              </div>
+              <PhoneVerificationField
+                id="register-phone"
+                label="Phone Number (Optional — OTP Verified)"
+                value={phone}
+                verifiedPhone={verifiedPhone}
+                onChange={setPhone}
+                onVerified={setVerifiedPhone}
+                placeholder="+91 98200 12345"
+              />
             </>
           )}
 

@@ -103,6 +103,81 @@ export function getProfileGender(): '' | 'Women' | 'Men' {
   }
 }
 
+/** Normalizes and validates a 10-digit Indian mobile number, returning `+91 XXXXX XXXXX` or `null`. */
+export function normalizeIndianPhone(input: string): string | null {
+  const digits = input.replace(/[^\d]/g, '')
+  let tenDigits = digits
+  if (digits.length === 12 && digits.startsWith('91')) {
+    tenDigits = digits.slice(2)
+  } else if (digits.length === 11 && digits.startsWith('0')) {
+    tenDigits = digits.slice(1)
+  }
+  if (!/^[6-9]\d{9}$/.test(tenDigits)) return null
+  if (/^(\d)\1{9}$/.test(tenDigits) || tenDigits === '9876543210' || tenDigits === '1234567890') {
+    return null
+  }
+  return `+91 ${tenDigits.slice(0, 5)} ${tenDigits.slice(5)}`
+}
+
+/** Initiates a phone OTP challenge (uses Supabase Phone Auth if configured, otherwise in-app OTP verification). */
+export async function requestPhoneOtpChallenge(
+  rawPhone: string
+): Promise<{ normalizedPhone: string; mode: 'supabase' | 'in_app'; demoOtp?: string }> {
+  const normalizedPhone = normalizeIndianPhone(rawPhone)
+  if (!normalizedPhone) {
+    throw new Error('Enter a valid 10-digit Indian mobile number starting with 6–9 (e.g. +91 98200 12345).')
+  }
+
+  const e164 = normalizedPhone.replace(/\s+/g, '')
+  if (supabase) {
+    try {
+      const { data } = await supabase.auth.getUser()
+      if (data?.user) {
+        const { error } = await supabase.auth.updateUser({ phone: e164 })
+        if (!error) {
+          return { normalizedPhone, mode: 'supabase' }
+        }
+      }
+    } catch {
+      // Fall back cleanly when SMS provider is not configured on Supabase
+    }
+  }
+
+  const demoOtp = String(Math.floor(100000 + Math.random() * 900000))
+  return { normalizedPhone, mode: 'in_app', demoOtp }
+}
+
+/** Verifies an entered 6-digit OTP code for the normalized Indian phone number. */
+export async function verifyPhoneOtpChallenge(
+  normalizedPhone: string,
+  otpInput: string,
+  mode: 'supabase' | 'in_app',
+  expectedDemoOtp?: string
+): Promise<boolean> {
+  const token = otpInput.replace(/[^\d]/g, '').trim()
+  if (token.length !== 6) {
+    throw new Error('Please enter the 6-digit verification code.')
+  }
+
+  if (mode === 'supabase' && supabase) {
+    const e164 = normalizedPhone.replace(/\s+/g, '')
+    const { error } = await supabase.auth.verifyOtp({
+      phone: e164,
+      token,
+      type: 'phone_change',
+    })
+    if (error) {
+      throw new Error(error.message || 'Invalid or expired SMS OTP.')
+    }
+    return true
+  }
+
+  if (!expectedDemoOtp || token !== expectedDemoOtp) {
+    throw new Error('Incorrect OTP code. Please check the 6-digit code and try again.')
+  }
+  return true
+}
+
 /** Ensures Supabase is configured before running authenticated cloud operations. */
 export function requireSupabase() { if (!supabase) throw new Error('Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.'); return supabase }
 function mapListing(row: any): Listing {

@@ -4,8 +4,8 @@
  * ComparisonTable, CostBreakdown, ImageGallery, MapView, and Enquiry/Report modals.
  */
 import { Component, ErrorInfo, ReactNode, useEffect, useRef, useState } from 'react'
-import { ArrowRight, BadgeCheck, Building2, Camera, CheckCircle2, CheckSquare, ChevronDown, ChevronLeft, ChevronRight, Command as CommandIcon, Expand, ExternalLink, Heart, LogOut, MapPin, Menu, Plus, Scale, Search, ShieldCheck, Square, Star, User, Wifi, X } from 'lucide-react'
-import { isListingCompared, isListingSaved, notifyToast, toggleComparedListing, toggleCompareWithToast, toggleSaved, getComparedListings, clearComparedListings, findLocalListingById, getProviderDraftListings } from './data'
+import { ArrowRight, BadgeCheck, Building2, Camera, CheckCircle2, CheckSquare, ChevronDown, ChevronLeft, ChevronRight, Command as CommandIcon, Expand, ExternalLink, Heart, LogOut, MapPin, Menu, Phone, Plus, Scale, Search, ShieldCheck, Square, Star, User, Wifi, X } from 'lucide-react'
+import { isListingCompared, isListingSaved, notifyToast, normalizeIndianPhone, requestPhoneOtpChallenge, toggleComparedListing, toggleCompareWithToast, toggleSaved, verifyPhoneOtpChallenge, getComparedListings, clearComparedListings, findLocalListingById, getProviderDraftListings } from './data'
 import { MapContainer, Marker, Popup, TileLayer, Tooltip as LeafletTooltip } from 'react-leaflet'
 import type { LatLngExpression } from 'leaflet'
 import { puneListings } from './data-pune'
@@ -1997,6 +1997,153 @@ export function ToastViewport() {
       >
         <X size={14} />
       </button>
+    </div>
+  )
+}
+
+/** Indian phone number input with mandatory OTP verification before saving a non-empty number. */
+export function PhoneVerificationField({
+  id = 'phone-input',
+  label = 'Phone / WhatsApp Number',
+  value,
+  verifiedPhone,
+  onChange,
+  onVerified,
+  placeholder = '+91 98200 12345',
+}: {
+  id?: string
+  label?: string
+  value: string
+  verifiedPhone: string
+  onChange: (nextVal: string) => void
+  onVerified: (normalizedPhone: string) => void
+  placeholder?: string
+}) {
+  const [challenge, setChallenge] = useState<{ normalizedPhone: string; mode: 'supabase' | 'in_app'; demoOtp?: string } | null>(null)
+  const [otpInput, setOtpInput] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [fieldError, setFieldError] = useState('')
+
+  const trimmed = value.trim()
+  const normalized = trimmed ? normalizeIndianPhone(trimmed) : null
+  const isVerified = Boolean(normalized && verifiedPhone && normalized === verifiedPhone)
+
+  const handleSendOtp = async () => {
+    setFieldError('')
+    setBusy(true)
+    try {
+      const res = await requestPhoneOtpChallenge(value)
+      setChallenge(res)
+      setOtpInput('')
+    } catch (err) {
+      setChallenge(null)
+      setFieldError(err instanceof Error ? err.message : 'Could not start phone verification.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const handleVerifyOtp = async () => {
+    if (!challenge) return
+    setFieldError('')
+    setBusy(true)
+    try {
+      await verifyPhoneOtpChallenge(challenge.normalizedPhone, otpInput, challenge.mode, challenge.demoOtp)
+      onChange(challenge.normalizedPhone)
+      onVerified(challenge.normalizedPhone)
+      setChallenge(null)
+      setOtpInput('')
+      notifyToast('Phone number authenticated and verified!', 'success')
+    } catch (err) {
+      setFieldError(err instanceof Error ? err.message : 'OTP verification failed.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between gap-2">
+        <label htmlFor={id} className="block text-xs font-bold text-[#0F2942]">
+          {label}
+        </label>
+        {trimmed ? (
+          isVerified ? (
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+              <ShieldCheck size={11} /> OTP Verified
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800">
+              Needs OTP Verification
+            </span>
+          )
+        ) : null}
+      </div>
+
+      <div className="flex items-center gap-2">
+        <div className="relative flex-1">
+          <Phone size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input
+            id={id}
+            type="tel"
+            value={value}
+            onChange={(e) => {
+              setFieldError('')
+              setChallenge(null)
+              onChange(e.target.value)
+            }}
+            placeholder={placeholder}
+            className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-sm text-[#0F2942] outline-none transition focus:border-[#F97316] focus:ring-2 focus:ring-orange-100"
+          />
+        </div>
+
+        {trimmed && !isVerified && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void handleSendOtp()}
+            className="h-10 shrink-0 rounded-xl bg-[#0F2942] px-3.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#1E3A5F] disabled:opacity-60"
+          >
+            {busy ? 'Sending...' : challenge ? 'Resend OTP' : 'Verify OTP'}
+          </button>
+        )}
+      </div>
+
+      {challenge && !isVerified && (
+        <div className="rounded-xl border border-orange-200 bg-orange-50/70 p-3 space-y-2">
+          <p className="text-[11px] font-semibold text-[#0F2942]">
+            {challenge.mode === 'supabase'
+              ? `Enter the 6-digit SMS OTP sent to ${challenge.normalizedPhone}:`
+              : `Enter verification code ${challenge.demoOtp} to authenticate ${challenge.normalizedPhone}:`}
+          </p>
+          <div className="flex items-center gap-2">
+            <input
+              type="text"
+              inputMode="numeric"
+              maxLength={6}
+              aria-label="Enter 6-digit OTP code"
+              value={otpInput}
+              onChange={(e) => setOtpInput(e.target.value.replace(/[^\d]/g, ''))}
+              placeholder="6-digit OTP"
+              className="h-9 w-36 rounded-lg border border-slate-300 bg-white px-3 font-mono text-sm font-bold tracking-widest text-[#0F2942] outline-none focus:border-[#F97316]"
+            />
+            <button
+              type="button"
+              disabled={busy || otpInput.length !== 6}
+              onClick={() => void handleVerifyOtp()}
+              className="h-9 rounded-lg bg-[#F97316] px-3.5 text-xs font-bold text-white transition hover:bg-[#EA580C] disabled:opacity-50"
+            >
+              Confirm OTP
+            </button>
+          </div>
+        </div>
+      )}
+
+      {fieldError && (
+        <p className="text-xs font-semibold text-rose-600">
+          {fieldError}
+        </p>
+      )}
     </div>
   )
 }

@@ -146,6 +146,7 @@ export default function App() {
           role: resolvedRole,
           college: meta.college || '',
           phone: profileData?.phone || meta.phone || '',
+          phoneVerified: Boolean(supaSession.user.phone || meta.phone_verified),
           gender: meta.gender || '',
         }
         localStorage.setItem('campusnet_session', JSON.stringify({ user: resolvedUser, role: resolvedRole }))

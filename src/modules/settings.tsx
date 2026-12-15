@@ -12,7 +12,6 @@ import {
   LogOut,
   Mail,
   MapPin,
-  Phone,
   Save,
   School,
   ShieldCheck,
@@ -20,7 +19,8 @@ import {
   AlertCircle
 } from 'lucide-react'
 import { supabase } from '../supabase'
-import { notifyToast } from '../data'
+import { normalizeIndianPhone, notifyToast } from '../data'
+import { PhoneVerificationField } from '../components'
 
 interface SettingsPageProps {
   role: 'student' | 'provider' | 'admin'
@@ -35,6 +35,7 @@ interface StoredUser {
   college?: string
   gender?: '' | 'Women' | 'Men'
   phone?: string
+  phoneVerified?: boolean
   locality?: string
   budget?: string
   bio?: string
@@ -73,6 +74,7 @@ export function SettingsPage({ role: initialRole, go }: SettingsPageProps) {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
+  const [verifiedPhone, setVerifiedPhone] = useState('')
   const [college, setCollege] = useState(POPULAR_COLLEGES[0])
   const [gender, setGender] = useState<'' | 'Women' | 'Men'>('')
   const [locality, setLocality] = useState(PUNE_AREAS[0])
@@ -105,7 +107,13 @@ export function SettingsPage({ role: initialRole, go }: SettingsPageProps) {
         if (parsed.role) setRole(parsed.role)
         if (user.name) setName(user.name)
         if (user.email) setEmail(user.email)
-        if (user.phone) setPhone(user.phone)
+        if (user.phone) {
+          setPhone(user.phone)
+          const norm = normalizeIndianPhone(user.phone)
+          if (norm && (user.phoneVerified || String(user.id || '').startsWith('demo_'))) {
+            setVerifiedPhone(norm)
+          }
+        }
         if (user.college) setCollege(user.college)
         if (user.gender === 'Women' || user.gender === 'Men' || user.gender === '') setGender(user.gender)
         if (user.locality) setLocality(user.locality)
@@ -149,6 +157,23 @@ export function SettingsPage({ role: initialRole, go }: SettingsPageProps) {
       return
     }
 
+    const trimmedPhone = phone.trim()
+    let formattedPhone = ''
+    if (trimmedPhone) {
+      const normalized = normalizeIndianPhone(trimmedPhone)
+      if (!normalized) {
+        setErrorMsg('Please enter a valid 10-digit Indian mobile number starting with 6–9.')
+        setSaving(false)
+        return
+      }
+      if (!verifiedPhone || normalized !== verifiedPhone) {
+        setErrorMsg('Please verify your phone number using "Verify OTP" before saving (or leave it empty).')
+        setSaving(false)
+        return
+      }
+      formattedPhone = normalized
+    }
+
     try {
       // 1. Update session in localStorage
       const rawSession = localStorage.getItem('campusnet_session')
@@ -157,7 +182,8 @@ export function SettingsPage({ role: initialRole, go }: SettingsPageProps) {
         ...(currentSession.user || {}),
         name: name.trim(),
         email: email.trim().toLowerCase(),
-        phone: phone.trim(),
+        phone: formattedPhone,
+        phoneVerified: Boolean(formattedPhone),
         college: role === 'student' ? college : undefined,
         gender,
         locality,
@@ -216,7 +242,13 @@ export function SettingsPage({ role: initialRole, go }: SettingsPageProps) {
       if (supabase) {
         void supabase.auth.getUser().then(({ data }) => {
           if (data?.user) {
-            void supabase!.auth.updateUser({ data: { gender: gender || null } })
+            void supabase!.auth.updateUser({
+              data: {
+                gender: gender || null,
+                phone: updatedUser.phone || null,
+                phone_verified: Boolean(updatedUser.phone && updatedUser.phoneVerified),
+              },
+            })
             void supabase!.from('profiles').update({
               full_name: updatedUser.name,
               phone: updatedUser.phone || null,
@@ -409,17 +441,15 @@ export function SettingsPage({ role: initialRole, go }: SettingsPageProps) {
 
             <div className="settings-grid-2">
               <div className="settings-field">
-                <label htmlFor="settings-phone">Phone / WhatsApp Number</label>
-                <div className="settings-input-wrapper">
-                  <Phone size={16} className="settings-input-icon" />
-                  <input
-                    id="settings-phone"
-                    type="tel"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+91 98200 12345"
-                  />
-                </div>
+                <PhoneVerificationField
+                  id="settings-phone"
+                  label="Phone / WhatsApp Number"
+                  value={phone}
+                  verifiedPhone={verifiedPhone}
+                  onChange={setPhone}
+                  onVerified={setVerifiedPhone}
+                  placeholder="+91 98200 12345"
+                />
               </div>
 
               {role === 'student' ? (

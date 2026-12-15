@@ -6,7 +6,7 @@
 import { useState } from 'react'
 import { MapPin, Heart, MessageCircle, Filter, X, GraduationCap, Moon, Sun, Clock, Utensils, Sparkles, CheckCircle2 } from 'lucide-react'
 import { flatmateProfiles, type FlatmateProfile } from '../data-pune'
-import { notifyToast } from '../data'
+import { normalizeIndianPhone, notifyToast } from '../data'
 
 function FlatmateCard({
   profile,
@@ -99,7 +99,15 @@ function ConnectModal({ profile, onClose, onSent }: { profile: FlatmateProfile; 
   const [msg, setMsg] = useState(
     `Hi ${profile.name}! I noticed you're studying at ${profile.college} and looking for a place in ${profile.locality}. I have a similar budget (~₹${profile.budget}) and routine. Would love to explore options together!`
   )
-  const [phone, setPhone] = useState('')
+  const [phone, setPhone] = useState(() => {
+    try {
+      const raw = localStorage.getItem('campusnet_session')
+      const parsed = raw ? JSON.parse(raw) : null
+      return parsed?.user?.phone || ''
+    } catch {
+      return ''
+    }
+  })
   const [sent, setSent] = useState(false)
   const [err, setErr] = useState('')
 
@@ -156,6 +164,10 @@ function ConnectModal({ profile, onClose, onSent }: { profile: FlatmateProfile; 
           onClick={() => {
             if (!msg.trim()) {
               setErr('Please enter a brief introduction message.')
+              return
+            }
+            if (phone.trim() && !normalizeIndianPhone(phone)) {
+              setErr('Please enter a valid 10-digit Indian mobile number starting with 6–9.')
               return
             }
             setErr('')
