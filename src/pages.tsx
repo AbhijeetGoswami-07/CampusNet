@@ -2814,15 +2814,6 @@ export function CompareSearchPage({
             </button>
           </div>
 
-          <div className="result-toolbar">
-            <b>
-              Showing {available.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1}–{Math.min(safePage * PAGE_SIZE, available.length)} of {available.length} verified accommodations
-            </b>
-            <span style={{ fontSize: 12, color: 'var(--muted)' }}>
-              Check 'Compare' on any 2 or 3 cards to view side-by-side
-            </span>
-          </div>
-
           {error && <div className="error-state">{error}</div>}
 
           {available.length === 0 ? (
@@ -2878,7 +2869,7 @@ export function CompareSearchPage({
             }
             const goToPage = (pageNum: number) => {
               setCurrentPage(pageNum)
-              const el = document.querySelector('.result-toolbar')
+              const el = document.querySelector('.search-quick-category-tabs') || document.querySelector('.result-stack')
               if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
             }
             return (
