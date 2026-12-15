@@ -33,6 +33,7 @@ interface StoredUser {
   email: string
   role?: string
   college?: string
+  gender?: '' | 'Women' | 'Men'
   phone?: string
   locality?: string
   budget?: string
@@ -73,6 +74,7 @@ export function SettingsPage({ role: initialRole, go }: SettingsPageProps) {
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
   const [college, setCollege] = useState(POPULAR_COLLEGES[0])
+  const [gender, setGender] = useState<'' | 'Women' | 'Men'>('')
   const [locality, setLocality] = useState(PUNE_AREAS[0])
   const [budget, setBudget] = useState('8500')
   const [bio, setBio] = useState('')
@@ -105,6 +107,7 @@ export function SettingsPage({ role: initialRole, go }: SettingsPageProps) {
         if (user.email) setEmail(user.email)
         if (user.phone) setPhone(user.phone)
         if (user.college) setCollege(user.college)
+        if (user.gender === 'Women' || user.gender === 'Men' || user.gender === '') setGender(user.gender)
         if (user.locality) setLocality(user.locality)
         if (user.budget) setBudget(String(user.budget))
         if (user.bio) setBio(user.bio)
@@ -156,6 +159,7 @@ export function SettingsPage({ role: initialRole, go }: SettingsPageProps) {
         email: email.trim().toLowerCase(),
         phone: phone.trim(),
         college: role === 'student' ? college : undefined,
+        gender,
         locality,
         budget,
         bio: bio.trim(),
@@ -170,6 +174,18 @@ export function SettingsPage({ role: initialRole, go }: SettingsPageProps) {
           role
         })
       )
+
+      try {
+        const rawSearch = sessionStorage.getItem('campusnet_search_state')
+        if (rawSearch) {
+          const parsedSearch = JSON.parse(rawSearch)
+          if (parsedSearch?.activeFilters) {
+            parsedSearch.activeFilters.gender = gender || undefined
+            parsedSearch.currentPage = 1
+            sessionStorage.setItem('campusnet_search_state', JSON.stringify(parsedSearch))
+          }
+        }
+      } catch {}
 
       // 2. Update user in stored users registry if present
       const rawUsers = localStorage.getItem('campusnet_users')
@@ -200,6 +216,7 @@ export function SettingsPage({ role: initialRole, go }: SettingsPageProps) {
       if (supabase) {
         void supabase.auth.getUser().then(({ data }) => {
           if (data?.user) {
+            void supabase!.auth.updateUser({ data: { gender: gender || null } })
             void supabase!.from('profiles').update({
               full_name: updatedUser.name,
               phone: updatedUser.phone || null,
@@ -474,6 +491,22 @@ export function SettingsPage({ role: initialRole, go }: SettingsPageProps) {
                     placeholder="8500"
                   />
                 </div>
+              </div>
+            </div>
+
+            <div className="settings-field">
+              <label htmlFor="settings-gender">Gender / Accommodation Filter Preference</label>
+              <div className="settings-input-wrapper">
+                <User size={16} className="settings-input-icon" />
+                <select
+                  id="settings-gender"
+                  value={gender}
+                  onChange={(e) => setGender(e.target.value as '' | 'Women' | 'Men')}
+                >
+                  <option value="">All Stays (Show Boys, Girls & Flats)</option>
+                  <option value="Women">Female (Prioritize Girls / Women PGs & Hostels)</option>
+                  <option value="Men">Male (Prioritize Boys / Men PGs & Hostels)</option>
+                </select>
               </div>
             </div>
 

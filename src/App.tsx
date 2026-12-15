@@ -146,6 +146,7 @@ export default function App() {
           role: resolvedRole,
           college: meta.college || '',
           phone: profileData?.phone || meta.phone || '',
+          gender: meta.gender || '',
         }
         localStorage.setItem('campusnet_session', JSON.stringify({ user: resolvedUser, role: resolvedRole }))
         window.dispatchEvent(new Event('campusnet_auth_change'))

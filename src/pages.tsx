@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { clearComparedListings, confirmVacancy, createListing, fetchListingReviews, fetchListings, fetchMyEnquiries, fetchProviderListings, fetchSaved, getComparedListingIds, getComparedListings, isListingCompared, isListingSaved, isUuid, notifyToast, toggleComparedListing, toggleCompareWithToast, getListing, parseNaturalSearch, reportListing, sendEnquiry, submitReview, toggleSaved, type ListingFilters, type ListingReview } from './data'
+import { clearComparedListings, confirmVacancy, createListing, fetchListingReviews, fetchListings, fetchMyEnquiries, fetchProviderListings, fetchSaved, getComparedListingIds, getComparedListings, getProfileGender, isListingCompared, isListingSaved, isUuid, notifyToast, toggleComparedListing, toggleCompareWithToast, getListing, parseNaturalSearch, reportListing, sendEnquiry, submitReview, toggleSaved, type ListingFilters, type ListingReview } from './data'
 import { supabase } from './supabase'
 
 /** Landing page featuring hero search, module spotlight cards, and housing-only Pune stays. */
@@ -1035,6 +1035,7 @@ export function AuthPage({ register: initialRegister, go }: { register?: boolean
   const [showPassword, setShowPassword] = useState(false);
   const [role, setRole] = useState<'student' | 'provider'>('student');
   const [college, setCollege] = useState('COEP Technological University');
+  const [gender, setGender] = useState<'' | 'Women' | 'Men'>('');
   const [phone, setPhone] = useState('');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -1096,6 +1097,7 @@ export function AuthPage({ register: initialRegister, go }: { register?: boolean
                 full_name: cleanName,
                 role,
                 college: role === 'student' ? college : undefined,
+                gender: gender || undefined,
                 phone: phone.trim() || undefined,
               },
             },
@@ -1120,6 +1122,7 @@ export function AuthPage({ register: initialRegister, go }: { register?: boolean
             email: cleanEmail,
             role,
             college: role === 'student' ? college : undefined,
+            gender: gender || '',
             phone: phone.trim() || undefined,
           };
           localStorage.setItem('campusnet_session', JSON.stringify({ user: supaUser, role }));
@@ -1178,6 +1181,7 @@ export function AuthPage({ register: initialRegister, go }: { register?: boolean
             email: cleanEmail,
             role: resolvedRole,
             college: meta.college || undefined,
+            gender: meta.gender || '',
             phone: profileData?.phone || meta.phone || undefined,
           };
 
@@ -1192,7 +1196,7 @@ export function AuthPage({ register: initialRegister, go }: { register?: boolean
       }
 
       const storedUsersRaw = localStorage.getItem('campusnet_users');
-      const storedUsers: Array<{ id: string; name: string; email: string; password: string; role: 'student' | 'provider'; college?: string; phone?: string }> =
+      const storedUsers: Array<{ id: string; name: string; email: string; password: string; role: 'student' | 'provider'; college?: string; gender?: string; phone?: string }> =
         storedUsersRaw ? JSON.parse(storedUsersRaw) : [];
 
       if (isRegister) {
@@ -1210,6 +1214,7 @@ export function AuthPage({ register: initialRegister, go }: { register?: boolean
           password: cleanPassword,
           role,
           college: role === 'student' ? college : undefined,
+          gender: gender || '',
           phone: phone.trim() || undefined
         };
 
@@ -1395,32 +1400,49 @@ export function AuthPage({ register: initialRegister, go }: { register?: boolean
               </div>
 
               {role === 'student' && (
-                <div>
-                  <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#183d3b', marginBottom: 5 }}>
-                    Your College / University in Pune
-                  </label>
-                  <select
-                    value={college}
-                    onChange={(e) => setCollege(e.target.value)}
-                    style={{ width: '100%', padding: '10px 12px', border: '1px solid #dce5df', borderRadius: 4, fontSize: 13, background: '#fff' }}
-                  >
-                    <option value="COEP Technological University">COEP Technological University (Shivajinagar)</option>
-                    <option value="MIT Academy of Engineering">MIT Academy of Engineering (Alandi)</option>
-                    <option value="Dnyanvilas College of Engineering">Dnyanvilas College of Engineering (Dudulgaon)</option>
-                    <option value="MIT Arts, Commerce and Science College">MIT ACSC (Alandi)</option>
-                    <option value="Ajeenkya DY Patil University">Ajeenkya DY Patil University (Charholi / Alandi Rd)</option>
-                    <option value="MAEER's Saint Dnyaneshwar B.Ed. College">MAEER's Saint Dnyaneshwar B.Ed. College (Alandi)</option>
-                    <option value="MIT World Peace University">MIT World Peace University (Kothrud)</option>
-                    <option value="Symbiosis Institute of Technology">Symbiosis Institute of Technology (Lavale/Hinjawadi)</option>
-                    <option value="Vishwakarma Institute of Technology">VIT Pune (Bibwewadi)</option>
-                    <option value="Fergusson College">Fergusson College (FC Road)</option>
-                    <option value="Savitribai Phule Pune University">SPPU (Ganeshkhind)</option>
-                    <option value="Pune Institute of Computer Technology">PICT (Dhankawadi)</option>
-                    <option value="Symbiosis Law School">Symbiosis Law School (Viman Nagar)</option>
-                    <option value="Army Institute of Technology">Army Institute of Technology (Dighi)</option>
-                    <option value="Other Pune Institution">Other Pune Institution</option>
-                  </select>
-                </div>
+                <>
+                  <div>
+                    <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#183d3b', marginBottom: 5 }}>
+                      Your College / University in Pune
+                    </label>
+                    <select
+                      value={college}
+                      onChange={(e) => setCollege(e.target.value)}
+                      style={{ width: '100%', padding: '10px 12px', border: '1px solid #dce5df', borderRadius: 4, fontSize: 13, background: '#fff' }}
+                    >
+                      <option value="COEP Technological University">COEP Technological University (Shivajinagar)</option>
+                      <option value="MIT Academy of Engineering">MIT Academy of Engineering (Alandi)</option>
+                      <option value="Dnyanvilas College of Engineering">Dnyanvilas College of Engineering (Dudulgaon)</option>
+                      <option value="MIT Arts, Commerce and Science College">MIT ACSC (Alandi)</option>
+                      <option value="Ajeenkya DY Patil University">Ajeenkya DY Patil University (Charholi / Alandi Rd)</option>
+                      <option value="MAEER's Saint Dnyaneshwar B.Ed. College">MAEER's Saint Dnyaneshwar B.Ed. College (Alandi)</option>
+                      <option value="MIT World Peace University">MIT World Peace University (Kothrud)</option>
+                      <option value="Symbiosis Institute of Technology">Symbiosis Institute of Technology (Lavale/Hinjawadi)</option>
+                      <option value="Vishwakarma Institute of Technology">VIT Pune (Bibwewadi)</option>
+                      <option value="Fergusson College">Fergusson College (FC Road)</option>
+                      <option value="Savitribai Phule Pune University">SPPU (Ganeshkhind)</option>
+                      <option value="Pune Institute of Computer Technology">PICT (Dhankawadi)</option>
+                      <option value="Symbiosis Law School">Symbiosis Law School (Viman Nagar)</option>
+                      <option value="Army Institute of Technology">Army Institute of Technology (Dighi)</option>
+                      <option value="Other Pune Institution">Other Pune Institution</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#183d3b', marginBottom: 5 }}>
+                      Gender / Stay Filter Preference
+                    </label>
+                    <select
+                      value={gender}
+                      onChange={(e) => setGender(e.target.value as '' | 'Women' | 'Men')}
+                      style={{ width: '100%', padding: '10px 12px', border: '1px solid #dce5df', borderRadius: 4, fontSize: 13, background: '#fff' }}
+                    >
+                      <option value="">All Stays (Show Boys, Girls & Flats)</option>
+                      <option value="Women">Female (Auto-filter Girls / Women PGs & Hostels)</option>
+                      <option value="Men">Male (Auto-filter Boys / Men PGs & Hostels)</option>
+                    </select>
+                  </div>
+                </>
               )}
 
               <div>
@@ -2633,8 +2655,22 @@ export function CompareSearchPage({
       sort: 'updated',
       query: initialQuery || '',
       category: initialCategory || undefined,
+      gender: hasExplicitUrlFilter ? undefined : getProfileGender() || undefined,
     }
   )
+
+  useEffect(() => {
+    const syncProfileGender = () => {
+      const profileGender = getProfileGender()
+      setCurrentPage(1)
+      setActiveFilters((prev) => ({
+        ...prev,
+        gender: profileGender || undefined,
+      }))
+    }
+    window.addEventListener('campusnet_auth_change', syncProfileGender)
+    return () => window.removeEventListener('campusnet_auth_change', syncProfileGender)
+  }, [])
 
   useEffect(() => {
     if (initialQuery || initialCategory) {

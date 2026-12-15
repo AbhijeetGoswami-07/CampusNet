@@ -3,8 +3,8 @@
  * Includes Navbar, Footer, SearchBar, CategorySelector, ListingCard, FilterSidebar,
  * ComparisonTable, CostBreakdown, ImageGallery, MapView, and Enquiry/Report modals.
  */
-import { Component, ErrorInfo, ReactNode, useEffect, useState } from 'react'
-import { ArrowRight, BadgeCheck, Building2, Camera, CheckCircle2, CheckSquare, ChevronLeft, ChevronRight, Command as CommandIcon, Expand, ExternalLink, Heart, LogOut, MapPin, Menu, Plus, Scale, Search, ShieldCheck, Square, Star, User, Wifi, X } from 'lucide-react'
+import { Component, ErrorInfo, ReactNode, useEffect, useRef, useState } from 'react'
+import { ArrowRight, BadgeCheck, Building2, Camera, CheckCircle2, CheckSquare, ChevronDown, ChevronLeft, ChevronRight, Command as CommandIcon, Expand, ExternalLink, Heart, LogOut, MapPin, Menu, Plus, Scale, Search, ShieldCheck, Square, Star, User, Wifi, X } from 'lucide-react'
 import { isListingCompared, isListingSaved, notifyToast, toggleComparedListing, toggleCompareWithToast, toggleSaved, getComparedListings, clearComparedListings, findLocalListingById, getProviderDraftListings } from './data'
 import { MapContainer, Marker, Popup, TileLayer, Tooltip as LeafletTooltip } from 'react-leaflet'
 import type { LatLngExpression } from 'leaflet'
@@ -734,6 +734,26 @@ export function FilterSidebar({
   const [wifi, setWifi] = useState(Boolean(initialFilters?.wifi))
   const [laundry, setLaundry] = useState(Boolean(initialFilters?.laundry))
   const [showMore, setShowMore] = useState(false)
+  const [amenitiesOpen, setAmenitiesOpen] = useState(false)
+  const amenitiesRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!amenitiesOpen) return
+    const handleOutside = (event: MouseEvent) => {
+      if (amenitiesRef.current && !amenitiesRef.current.contains(event.target as Node)) {
+        setAmenitiesOpen(false)
+      }
+    }
+    const handleEsc = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setAmenitiesOpen(false)
+    }
+    document.addEventListener('mousedown', handleOutside)
+    document.addEventListener('keydown', handleEsc)
+    return () => {
+      document.removeEventListener('mousedown', handleOutside)
+      document.removeEventListener('keydown', handleEsc)
+    }
+  }, [amenitiesOpen])
 
   useEffect(() => {
     if (!initialFilters) return
@@ -828,6 +848,12 @@ export function FilterSidebar({
         : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
     }`
 
+  const amenityLabels = [
+    food ? 'Food' : '',
+    wifi ? 'Wi-Fi' : '',
+    laundry ? 'Laundry' : '',
+  ].filter(Boolean)
+
   return (
     <section
       aria-label="Accommodation filters"
@@ -916,50 +942,82 @@ export function FilterSidebar({
             }}
             className={selectClass}
           >
-            <option value="">Any Gender</option>
-            <option value="Any">Co-ed / Any</option>
+            <option value="">All Genders</option>
             <option value="Women">Girls / Women</option>
             <option value="Men">Boys / Men</option>
           </select>
 
-          <button
-            type="button"
-            aria-pressed={food}
-            onClick={() => {
-              const next = !food
-              setFood(next)
-              emit({ food: next })
-            }}
-            className={pillBtnClass(food)}
-          >
-            🍽️ Food
-          </button>
+          <div ref={amenitiesRef} className="relative">
+            <button
+              type="button"
+              aria-haspopup="true"
+              aria-expanded={amenitiesOpen}
+              aria-label="Amenities filter"
+              onClick={() => setAmenitiesOpen((open) => !open)}
+              className={pillBtnClass(amenityLabels.length > 0)}
+            >
+              <span>
+                {amenityLabels.length > 0 ? `Amenities: ${amenityLabels.join(', ')}` : 'Amenities (Food, Wi-Fi, Laundry)'}
+              </span>
+              <ChevronDown
+                size={14}
+                className={`transition-transform duration-150 ${amenitiesOpen ? 'rotate-180' : ''}`}
+              />
+            </button>
 
-          <button
-            type="button"
-            aria-pressed={wifi}
-            onClick={() => {
-              const next = !wifi
-              setWifi(next)
-              emit({ wifi: next })
-            }}
-            className={pillBtnClass(wifi)}
-          >
-            <Wifi size={13} /> Wi-Fi
-          </button>
+            {amenitiesOpen && (
+              <div
+                role="group"
+                aria-label="Select amenities"
+                className="absolute left-0 top-full z-50 mt-1.5 w-60 rounded-xl border border-slate-200 bg-white p-2 shadow-xl"
+              >
+                {[
+                  { key: 'food', label: '🍽️ Food / Mess Included', checked: food, onToggle: () => { const next = !food; setFood(next); emit({ food: next }) } },
+                  { key: 'wifi', label: '📶 High-Speed Wi-Fi', checked: wifi, onToggle: () => { const next = !wifi; setWifi(next); emit({ wifi: next }) } },
+                  { key: 'laundry', label: '🧺 Laundry Service', checked: laundry, onToggle: () => { const next = !laundry; setLaundry(next); emit({ laundry: next }) } },
+                ].map((opt) => (
+                  <label
+                    key={opt.key}
+                    className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-semibold text-[#0F2942] transition hover:bg-slate-50"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={opt.checked}
+                      onChange={opt.onToggle}
+                      className="h-4 w-4 rounded border-slate-300 accent-[#F97316]"
+                    />
+                    <span>{opt.label}</span>
+                  </label>
+                ))}
 
-          <button
-            type="button"
-            aria-pressed={laundry}
-            onClick={() => {
-              const next = !laundry
-              setLaundry(next)
-              emit({ laundry: next })
-            }}
-            className={pillBtnClass(laundry)}
-          >
-            🧺 Laundry
-          </button>
+                <div className="mt-1.5 flex items-center justify-between border-t border-slate-100 px-2 pt-2">
+                  {amenityLabels.length > 0 ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFood(false)
+                        setWifi(false)
+                        setLaundry(false)
+                        emit({ food: false, wifi: false, laundry: false })
+                      }}
+                      className="text-[11px] font-bold text-rose-600 hover:underline"
+                    >
+                      Clear amenities
+                    </button>
+                  ) : (
+                    <span className="text-[11px] text-slate-400">Multi-select enabled</span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setAmenitiesOpen(false)}
+                    className="rounded-lg bg-[#0F2942] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#1E3A5F]"
+                  >
+                    Done
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">

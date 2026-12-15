@@ -90,6 +90,19 @@ export function findLocalListingById(id: string): Listing | undefined {
   return getProviderDraftListings().find((item) => item.id === id) ?? (puneListings as Listing[]).find((item) => item.id === id)
 }
 
+/** Returns the signed-in user's preferred gender filter ('Women' | 'Men' | ''), or '' for all stays. */
+export function getProfileGender(): '' | 'Women' | 'Men' {
+  try {
+    const raw = localStorage.getItem('campusnet_session')
+    if (!raw) return ''
+    const parsed = JSON.parse(raw)
+    const g = parsed?.user?.gender
+    return g === 'Women' || g === 'Men' ? g : ''
+  } catch {
+    return ''
+  }
+}
+
 /** Ensures Supabase is configured before running authenticated cloud operations. */
 export function requireSupabase() { if (!supabase) throw new Error('Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.'); return supabase }
 function mapListing(row: any): Listing {
