@@ -13,6 +13,7 @@ import re
 import sys
 import json
 import time
+import hashlib
 import argparse
 import urllib.parse
 import urllib.request
@@ -43,8 +44,16 @@ def get_high_res_photo_url(url: str) -> str:
     return url
 
 
-def download_image(url: str, dest_path: str) -> bool:
-    """Download image to dest_path with timeout and user-agent."""
+def file_sha256(path: str) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def download_image(url: str, dest_path: str, seen_hashes: set | None = None) -> bool:
+    """Download image to dest_path with timeout, user-agent, and SHA-256 deduplication."""
     try:
         req = urllib.request.Request(
             url,
@@ -58,9 +67,14 @@ def download_image(url: str, dest_path: str) -> bool:
                 "Referer": "https://www.google.com/"
             }
         )
-        with urllib.request.urlopen(req, timeout=12) as resp:
+        with urllib.request.urlopen(req, timeout=10) as resp:
             content = resp.read()
-            if len(content) > 4000:  # Valid image > 4KB
+            if len(content) > 5000:  # Valid image > 5KB
+                digest = hashlib.sha256(content).hexdigest()
+                if seen_hashes is not None:
+                    if digest in seen_hashes:
+                        return False
+                    seen_hashes.add(digest)
                 with open(dest_path, "wb") as f:
                     f.write(content)
                 return True
@@ -69,63 +83,106 @@ def download_image(url: str, dest_path: str) -> bool:
     return False
 
 
+def normalize_maps_candidate(raw_url: str) -> str:
+    if not raw_url or "googleusercontent.com" not in raw_url:
+        return ""
+    if any(skip in raw_url for skip in ["/a/", "panoid=", "streetviewpixels", "=s32", "=s40", "=s48", "favicon"]):
+        return ""
+    if any(tok in raw_url for tok in ["/p/", "/gps-cs-s/", "/gps-proxy/", "/grass-cs/", "/geougc/"]):
+        return get_high_res_photo_url(raw_url)
+    return ""
+
+
 def extract_photos_from_google_maps(page, maps_url: str, title: str, locality: str, max_photos: int = 3) -> list:
-    """Attempt extraction from Google Maps place page & gallery."""
+    """Extract multiple user-uploaded / Google Maps gallery photos (img tags + CSS background-image tiles)."""
     photo_urls = []
+    seen_keys = set()
+
+    def add_candidate(raw_url: str):
+        high_res = normalize_maps_candidate(raw_url)
+        if not high_res:
+            return
+        base_key = re.sub(r'=w\d+.*$|=s\d+.*$', '', high_res)
+        if base_key not in seen_keys:
+            seen_keys.add(base_key)
+            photo_urls.append(high_res)
 
     try:
-        page.goto(maps_url, timeout=20000, wait_until="load")
-        page.wait_for_timeout(2500)
+        page.goto(maps_url, timeout=18000, wait_until="domcontentloaded")
+        page.wait_for_timeout(2000)
 
         # Handle cookie consent / dialog buttons if present
         try:
             accept_btn = page.locator('button:has-text("Accept all"), button:has-text("I agree")').first
-            if accept_btn.is_visible(timeout=1000):
+            if accept_btn.is_visible(timeout=800):
                 accept_btn.click()
-                page.wait_for_timeout(1000)
+                page.wait_for_timeout(800)
         except Exception:
             pass
 
-        # 1. Grab hero image first if available
+        # 1. Grab hero image first
         try:
             hero_img = page.locator('button[jsaction*="heroHeaderImage"] img').first
             if hero_img.is_visible(timeout=1500):
-                src = hero_img.get_attribute("src")
-                if src and "googleusercontent.com" in src and "/a/" not in src:
-                    high_res = get_high_res_photo_url(src)
-                    if high_res not in photo_urls:
-                        photo_urls.append(high_res)
+                add_candidate(hero_img.get_attribute("src") or "")
         except Exception:
             pass
 
-        # 2. Click hero image button to open photo gallery if available
-        try:
-            photo_btn = page.locator('button[jsaction*="heroHeaderImage"], button[role="tab"][aria-label*="Photo"]').first
-            if photo_btn.is_visible(timeout=1500):
-                photo_btn.click()
-                page.wait_for_timeout(2500)
-        except Exception:
-            pass
+        # 2. Open Photos gallery (hero image button or "Photos" section)
+        opened = False
+        for sel in [
+            'button[jsaction*="heroHeaderImage"]',
+            'button[aria-label*="Photo"]',
+            'button[data-photo-index]',
+            'button:has-text("Photos")',
+        ]:
+            try:
+                btn = page.locator(sel).first
+                if btn.is_visible(timeout=1200):
+                    btn.click()
+                    page.wait_for_timeout(2200)
+                    opened = True
+                    break
+            except Exception:
+                pass
 
-        # 3. Extract user-uploaded and Google verified photos from gallery
+        if not opened:
+            try:
+                page.evaluate("window.scrollBy(0, 400)")
+                page.wait_for_timeout(1200)
+            except Exception:
+                pass
+
+        # 3. Extract URLs from both <img> tags and CSS background-image styles (Maps renders thumbnails via style bg)
         try:
-            all_imgs = page.locator('img').all()
-            for img in all_imgs:
-                src = img.get_attribute("src")
-                if src and "googleusercontent.com" in src and "/a/" not in src:
-                    if "/p/" in src or "/grass-cs/" in src:
-                        high_res = get_high_res_photo_url(src)
-                        if high_res not in photo_urls:
-                            photo_urls.append(high_res)
-                            if len(photo_urls) >= max_photos:
-                                break
+            extracted = page.evaluate("""() => {
+                const urls = [];
+                document.querySelectorAll('img').forEach(img => {
+                    if (img.src) urls.push(img.src);
+                    if (img.dataset && img.dataset.src) urls.push(img.dataset.src);
+                });
+                document.querySelectorAll('[style*="googleusercontent.com"]').forEach(el => {
+                    const m = (el.getAttribute('style') || '').match(/https?:\\/\\/[^"')\\s]+googleusercontent\\.com[^"')\\s]*/g);
+                    if (m) urls.push(...m);
+                });
+                document.querySelectorAll('.U39Pmb, a[data-photo-index] div').forEach(el => {
+                    const bg = getComputedStyle(el).backgroundImage || '';
+                    const m = bg.match(/https?:\\/\\/[^"')\\s]+googleusercontent\\.com[^"')\\s]*/g);
+                    if (m) urls.push(...m);
+                });
+                return urls;
+            }""")
+            for raw in extracted or []:
+                add_candidate(raw)
+                if len(photo_urls) >= max_photos + 2:
+                    break
         except Exception:
             pass
 
     except Exception:
         pass
 
-    return photo_urls
+    return photo_urls[: max_photos + 2]
 
 
 def extract_photos_from_web_search(page, title: str, locality: str, max_photos: int = 3) -> list:
@@ -175,8 +232,9 @@ def extract_photos_from_web_search(page, title: str, locality: str, max_photos: 
 
 def main():
     parser = argparse.ArgumentParser(description="Fetch real accommodation photos for CampusNet.")
-    parser.add_argument("--limit", type=int, default=0, help="Limit number of listings to process (0 = all 96)")
-    parser.add_argument("--force", action="store_true", help="Re-fetch photos even if listing already has photos")
+    parser.add_argument("--limit", type=int, default=0, help="Limit number of listings to process (0 = all)")
+    parser.add_argument("--min-photos", type=int, default=3, help="Ensure at least N photos per listing")
+    parser.add_argument("--force", action="store_true", help="Re-fetch photos even if listing already has >= min-photos")
     parser.add_argument("--headful", action="store_true", help="Run browser in headful mode (visible)")
     args = parser.parse_args()
 
@@ -193,21 +251,33 @@ def main():
     with open(data_path, "r", encoding="utf-8") as f:
         listings = json.load(f)
 
+    # Index existing files by SHA-256 hash to guarantee zero duplicates
+    seen_hashes = set()
+    for fname in os.listdir(images_dir):
+        fpath = os.path.join(images_dir, fname)
+        if os.path.isfile(fpath):
+            try:
+                seen_hashes.add(file_sha256(fpath))
+            except Exception:
+                pass
+
     print("=" * 70)
-    print("CampusNet Automated Real Photo Fetcher (All 96 Listings)")
+    print(f"CampusNet Automated Real Multi-Photo Fetcher ({len(listings)} Listings)")
     print("=" * 70)
-    print(f"Total listings in database: {len(listings)}")
 
     to_process = []
     for l in listings:
-        has_photos = l.get("hasRealPhotos", False) and len(l.get("images", [])) > 0
-        if args.force or not has_photos:
+        existing_valid = [
+            rel for rel in (l.get("images") or [])
+            if os.path.exists(os.path.join(project_root, "public", rel.lstrip("/")))
+        ]
+        if args.force or len(existing_valid) < args.min_photos:
             to_process.append(l)
 
     if args.limit > 0:
         to_process = to_process[:args.limit]
 
-    print(f"Listings to process: {len(to_process)}")
+    print(f"Listings needing more photos (target >= {args.min_photos}): {len(to_process)}")
     if not to_process:
         print("[+] All listings already have real photos! Use --force to re-fetch.")
         sys.exit(0)
@@ -252,30 +322,49 @@ def main():
 
             print(f"\n[{index}/{len(to_process)}] {title} ({locality})")
 
+            existing_imgs = [
+                rel for rel in (item.get("images") or [])
+                if os.path.exists(os.path.join(project_root, "public", rel.lstrip("/")))
+            ]
+            if args.force:
+                existing_imgs = []
+
+            needed = max(0, args.min_photos - len(existing_imgs))
+            if needed == 0:
+                continue
+
             # 1. Try Google Maps first
             maps_url = item.get("mapsUrl")
             if not maps_url or "cid=" not in maps_url:
                 search_query = f"{title} {locality} Pune"
                 maps_url = f"https://www.google.com/maps/search/{urllib.parse.quote(search_query)}"
 
-            photo_urls = extract_photos_from_google_maps(page, maps_url, title, locality, max_photos=3)
+            photo_urls = extract_photos_from_google_maps(page, maps_url, title, locality, max_photos=args.min_photos)
 
-            # 2. If Google Maps has 0 photos, use high-precision secondary web image search
-            if not photo_urls:
-                print("    [-] 0 photos on Google Maps. Querying secondary web image search...")
-                photo_urls = extract_photos_from_web_search(page, title, locality, max_photos=3)
+            # 2. Only fall back to Bing web search if the property has zero images from Google Maps
+            if not photo_urls and not existing_imgs:
+                print("    [-] Google Maps yielded 0 URLs. Checking web image search...")
+                photo_urls = extract_photos_from_web_search(page, title, locality, max_photos=args.min_photos)
 
-            downloaded_images = []
+            downloaded_images = list(existing_imgs)
+            next_idx = 0
+            existing_names = {os.path.basename(rel) for rel in downloaded_images}
             if photo_urls:
-                print(f"    Found {len(photo_urls)} real property photo(s). Downloading...")
-                for idx, photo_url in enumerate(photo_urls):
-                    file_name = f"{listing_id}_{idx}.jpg"
+                print(f"    Found {len(photo_urls)} candidate photo(s). Downloading up to {args.min_photos}...")
+                for photo_url in photo_urls:
+                    if len(downloaded_images) >= args.min_photos:
+                        break
+                    while f"{listing_id}_{next_idx}.jpg" in existing_names:
+                        next_idx += 1
+                    file_name = f"{listing_id}_{next_idx}.jpg"
                     local_path = os.path.join(images_dir, file_name)
 
-                    if download_image(photo_url, local_path):
+                    if download_image(photo_url, local_path, seen_hashes=seen_hashes):
                         rel_path = f"/images/listings/{file_name}"
                         downloaded_images.append(rel_path)
-                        print(f"      [OK] Saved photo {idx + 1}: {file_name}")
+                        existing_names.add(file_name)
+                        next_idx += 1
+                        print(f"      [OK] Saved photo {len(downloaded_images)}: {file_name}")
 
             if downloaded_images:
                 item["hasRealPhotos"] = True
