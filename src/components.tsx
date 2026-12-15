@@ -5,7 +5,7 @@
  */
 import { Component, ErrorInfo, ReactNode, useEffect, useState } from 'react'
 import { ArrowRight, BadgeCheck, Building2, CheckCircle2, CheckSquare, ChevronRight, Command as CommandIcon, ExternalLink, Heart, LogOut, MapPin, Menu, Plus, Scale, Search, ShieldCheck, Square, Star, User, Wifi, X } from 'lucide-react'
-import { isListingCompared, toggleComparedListing, getComparedListings, clearComparedListings, findLocalListingById, getProviderDraftListings } from './data'
+import { isListingCompared, isListingSaved, notifyToast, toggleComparedListing, toggleCompareWithToast, toggleSaved, getComparedListings, clearComparedListings, findLocalListingById, getProviderDraftListings } from './data'
 import { MapContainer, Marker, Popup, TileLayer, Tooltip as LeafletTooltip } from 'react-leaflet'
 import type { LatLngExpression } from 'leaflet'
 import { puneListings } from './data-pune'
@@ -402,7 +402,7 @@ export function ListingCard({
   onSave,
   onCompare,
   compareSelected,
-  saved = false
+  saved
 }: {
   listing: Listing;
   onOpen?: () => void;
@@ -412,26 +412,42 @@ export function ListingCard({
   saved?: boolean;
 }) {
   const [internalCompared, setInternalCompared] = useState(() => isListingCompared(listing.id))
+  const [internalSaved, setInternalSaved] = useState(() => isListingSaved(listing.id))
   const [imgFailed, setImgFailed] = useState(false)
 
   useEffect(() => {
-    const handleSync = () => setInternalCompared(isListingCompared(listing.id))
-    window.addEventListener('campusnet_compare_change', handleSync)
-    return () => window.removeEventListener('campusnet_compare_change', handleSync)
+    const handleCompareSync = () => setInternalCompared(isListingCompared(listing.id))
+    const handleSavedSync = () => setInternalSaved(isListingSaved(listing.id))
+    window.addEventListener('campusnet_compare_change', handleCompareSync)
+    window.addEventListener('campusnet_saved_change', handleSavedSync)
+    return () => {
+      window.removeEventListener('campusnet_compare_change', handleCompareSync)
+      window.removeEventListener('campusnet_saved_change', handleSavedSync)
+    }
   }, [listing.id])
 
   const isSelected = compareSelected !== undefined ? compareSelected : internalCompared
+  const isSaved = saved !== undefined ? saved : internalSaved
 
   const handleCompareClick = (e: React.MouseEvent) => {
     e.stopPropagation()
     if (onCompare) {
       onCompare()
     } else {
-      const res = toggleComparedListing(listing.id)
-      if (res.limitReached) {
-        alert('You can compare up to 3 properties side-by-side. Remove one from your comparison list to add this.')
-      }
+      toggleCompareWithToast(listing.id)
     }
+  }
+
+  const handleSaveClick = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    if (onSave) {
+      onSave()
+      return
+    }
+    const currentlySaved = isListingSaved(listing.id)
+    void toggleSaved(listing.id, currentlySaved)
+    setInternalSaved(!currentlySaved)
+    notifyToast(currentlySaved ? 'Removed from your saved shortlist.' : 'Saved to your shortlist.', currentlySaved ? 'info' : 'success')
   }
 
   const gmapUrl = listing.mapsUrl || `https://www.google.com/maps?q=${listing.latitude},${listing.longitude}+(${encodeURIComponent(listing.title)})`
@@ -454,15 +470,13 @@ export function ListingCard({
           </span>
           <button
             type="button"
-            className={`card-wishlist-overlay ${saved ? 'saved' : ''}`}
-            onClick={(e) => {
-              e.stopPropagation()
-              onSave?.()
-            }}
-            aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
-            title={saved ? 'Remove from wishlist' : 'Save to wishlist'}
+            className={`card-wishlist-overlay ${isSaved ? 'saved' : ''}`}
+            onClick={handleSaveClick}
+            aria-pressed={isSaved}
+            aria-label={isSaved ? 'Remove from wishlist' : 'Save to wishlist'}
+            title={isSaved ? 'Remove from wishlist' : 'Save to wishlist'}
           >
-            <Heart size={16} fill={saved ? '#ef4444' : 'rgba(0,0,0,0.3)'} color={saved ? '#ef4444' : '#ffffff'} />
+            <Heart size={16} fill={isSaved ? '#ef4444' : 'rgba(0,0,0,0.3)'} color={isSaved ? '#ef4444' : '#ffffff'} />
           </button>
         </div>
       ) : (
@@ -487,15 +501,13 @@ export function ListingCard({
           <span className="card-category-badge">{listing.category}</span>
           <button
             type="button"
-            className={`card-wishlist-overlay ${saved ? 'saved' : ''}`}
-            onClick={(e) => {
-              e.stopPropagation()
-              onSave?.()
-            }}
-            aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
-            title={saved ? 'Remove from wishlist' : 'Save to wishlist'}
+            className={`card-wishlist-overlay ${isSaved ? 'saved' : ''}`}
+            onClick={handleSaveClick}
+            aria-pressed={isSaved}
+            aria-label={isSaved ? 'Remove from wishlist' : 'Save to wishlist'}
+            title={isSaved ? 'Remove from wishlist' : 'Save to wishlist'}
           >
-            <Heart size={16} fill={saved ? '#ef4444' : 'rgba(0,0,0,0.3)'} color={saved ? '#ef4444' : '#ffffff'} />
+            <Heart size={16} fill={isSaved ? '#ef4444' : 'rgba(0,0,0,0.3)'} color={isSaved ? '#ef4444' : '#ffffff'} />
           </button>
         </div>
       )}
@@ -1530,3 +1542,50 @@ export function ConfirmDialog({ title, children, onClose }: { title: string; chi
   )
 }
 export function RoleBanner({ role }: { role: 'student' | 'provider' | 'admin' }) { return <div className="role-banner"><CheckCircle2 size={18} /><span>Signed-in {role} workspace</span><small>Permissions are enforced by Supabase Row Level Security.</small></div> }
+
+export function ToastViewport() {
+  const [toast, setToast] = useState<{ message: string; tone: 'info' | 'success' | 'warning' } | null>(null)
+
+  useEffect(() => {
+    let timer: number | undefined
+    const handleToast = (event: Event) => {
+      const detail = (event as CustomEvent<{ message?: string; tone?: 'info' | 'success' | 'warning' }>).detail
+      if (!detail?.message) return
+      setToast({ message: detail.message, tone: detail.tone || 'info' })
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => setToast(null), 3600)
+    }
+    window.addEventListener('campusnet_toast', handleToast)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('campusnet_toast', handleToast)
+    }
+  }, [])
+
+  if (!toast) return null
+
+  const palette =
+    toast.tone === 'warning'
+      ? 'border-amber-300 bg-amber-50 text-amber-900'
+      : toast.tone === 'success'
+      ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
+      : 'border-slate-200 bg-[#0F2942] text-white'
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className={`fixed bottom-5 right-5 z-[1200] flex max-w-sm items-center gap-3 rounded-xl border px-4 py-3 text-xs font-semibold shadow-lg ${palette}`}
+    >
+      <span className="flex-1 leading-snug">{toast.message}</span>
+      <button
+        type="button"
+        onClick={() => setToast(null)}
+        aria-label="Dismiss notification"
+        className="rounded p-0.5 opacity-80 hover:opacity-100"
+      >
+        <X size={14} />
+      </button>
+    </div>
+  )
+}

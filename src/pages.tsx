@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { clearComparedListings, confirmVacancy, createListing, fetchListings, fetchMyEnquiries, fetchProviderListings, fetchSaved, getComparedListingIds, getComparedListings, isListingCompared, isUuid, toggleComparedListing, getListing, parseNaturalSearch, reportListing, sendEnquiry, submitReview, toggleSaved, type ListingFilters } from './data'
+import { clearComparedListings, confirmVacancy, createListing, fetchListingReviews, fetchListings, fetchMyEnquiries, fetchProviderListings, fetchSaved, getComparedListingIds, getComparedListings, isListingCompared, isListingSaved, isUuid, notifyToast, toggleComparedListing, toggleCompareWithToast, getListing, parseNaturalSearch, reportListing, sendEnquiry, submitReview, toggleSaved, type ListingFilters, type ListingReview } from './data'
 import { supabase } from './supabase'
 
 /** Landing page featuring hero search, module spotlight cards, and housing-only Pune stays. */
@@ -496,37 +496,64 @@ export function SearchPage({ go }: { go: (page: string) => void }) {
   )
 }
 
-export function ListingPage({ id, go }: { id: string; go: (page: string) => void }) {
-  const listing = findLocalListingById(id) ?? sampleListings[0]
+/** Unified listing detail layout used by both static/local stays and live Supabase records. */
+function ListingDetailView({ listing, go }: { listing: Listing; go: (page: string) => void }) {
   const [enquiry, setEnquiry] = useState(false)
   const [report, setReport] = useState(false)
-  const readSavedFlag = (targetId: string) => {
-    try {
-      const raw = localStorage.getItem('campusnet_saved_listings')
-      return raw ? JSON.parse(raw).includes(targetId) : false
-    } catch {
-      return false
-    }
-  }
-  const [saved, setSaved] = useState(() => readSavedFlag(id))
-  const [compared, setCompared] = useState(() => isListingCompared(id))
+  const [saved, setSaved] = useState(() => isListingSaved(listing.id))
+  const [compared, setCompared] = useState(() => isListingCompared(listing.id))
+  const [reviews, setReviews] = useState<ListingReview[]>([])
+  const [reviewRating, setReviewRating] = useState(5)
+  const [reviewComment, setReviewComment] = useState('')
+  const [reviewBusy, setReviewBusy] = useState(false)
 
   useEffect(() => {
-    setSaved(readSavedFlag(id))
-    setCompared(isListingCompared(id))
-    const handleCompareSync = () => setCompared(isListingCompared(id))
-    const handleSavedSync = () => setSaved(readSavedFlag(id))
+    setSaved(isListingSaved(listing.id))
+    setCompared(isListingCompared(listing.id))
+    let active = true
+    void fetchListingReviews(listing.id).then((items) => {
+      if (active) setReviews(items)
+    })
+    const handleCompareSync = () => setCompared(isListingCompared(listing.id))
+    const handleSavedSync = () => setSaved(isListingSaved(listing.id))
+    const handleReviewSync = () => {
+      void fetchListingReviews(listing.id).then((items) => {
+        if (active) setReviews(items)
+      })
+    }
     window.addEventListener('campusnet_compare_change', handleCompareSync)
     window.addEventListener('campusnet_saved_change', handleSavedSync)
+    window.addEventListener('campusnet_review_change', handleReviewSync)
     return () => {
+      active = false
       window.removeEventListener('campusnet_compare_change', handleCompareSync)
       window.removeEventListener('campusnet_saved_change', handleSavedSync)
+      window.removeEventListener('campusnet_review_change', handleReviewSync)
     }
-  }, [id])
+  }, [listing.id])
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
-  }, [id])
+  }, [listing.id])
+
+  const handleReviewSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!reviewComment.trim()) {
+      notifyToast('Please write a brief review before submitting.', 'warning')
+      return
+    }
+    setReviewBusy(true)
+    try {
+      await submitReview(listing.id, reviewRating, reviewComment)
+      setReviewComment('')
+      setReviewRating(5)
+      notifyToast('Review posted! Visible in your profile and on this property.', 'success')
+    } catch (caught) {
+      notifyToast(caught instanceof Error ? caught.message : 'Could not post review.', 'warning')
+    } finally {
+      setReviewBusy(false)
+    }
+  }
 
   const googleMapsUrl = listing.mapsUrl || `https://www.google.com/maps?q=${listing.latitude},${listing.longitude}+(${encodeURIComponent(
     listing.title
@@ -540,12 +567,7 @@ export function ListingPage({ id, go }: { id: string; go: (page: string) => void
           <button
             type="button"
             className={`compare-control ${compared ? 'compare-control-checked' : ''}`}
-            onClick={() => {
-              const res = toggleComparedListing(listing.id)
-              if (res.limitReached) {
-                alert('You can compare up to 3 properties side-by-side. Remove one from your comparison list to add this.')
-              }
-            }}
+            onClick={() => toggleCompareWithToast(listing.id)}
             aria-pressed={compared}
             title={compared ? 'Remove from comparison' : 'Compare up to 3 homes side-by-side'}
           >
@@ -564,8 +586,10 @@ export function ListingPage({ id, go }: { id: string; go: (page: string) => void
             type="button"
             className={`save-control ${saved ? 'saved' : ''}`}
             onClick={() => {
+              const nextSaved = !saved
               void toggleSaved(listing.id, saved)
-              setSaved(!saved)
+              setSaved(nextSaved)
+              notifyToast(nextSaved ? 'Saved to your shortlist.' : 'Removed from saved shortlist.', nextSaved ? 'success' : 'info')
             }}
             aria-pressed={saved}
             aria-label={saved ? 'Remove from saved listings' : 'Save listing'}
@@ -588,7 +612,7 @@ export function ListingPage({ id, go }: { id: string; go: (page: string) => void
           </p>
           <div className="detail-quick-tags">
             <span className="room-badge">{listing.roomType}</span>
-            <span className="gender-badge">{listing.genderPreference}</span>
+            <span className="gender-badge">{listing.genderPreference === 'Any' ? 'Co-ed / Any' : listing.genderPreference}</span>
           </div>
         </div>
       </div>
@@ -603,15 +627,18 @@ export function ListingPage({ id, go }: { id: string; go: (page: string) => void
           </div>
 
           <Tabs defaultValue="overview" className="w-full">
-            <TabsList className="grid h-auto w-full grid-cols-3 rounded-xl border border-slate-200 bg-slate-100/80 p-1">
+            <TabsList className="grid h-auto w-full grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-slate-100/80 p-1 sm:grid-cols-4">
               <TabsTrigger value="overview" className="rounded-lg py-2 text-xs font-bold data-[state=active]:bg-white data-[state=active]:text-[#0F2942] data-[state=active]:shadow-sm">
-                Overview & Amenities
+                Overview
               </TabsTrigger>
               <TabsTrigger value="neighborhood" className="rounded-lg py-2 text-xs font-bold data-[state=active]:bg-white data-[state=active]:text-[#0F2942] data-[state=active]:shadow-sm">
                 Campus & Safety
               </TabsTrigger>
               <TabsTrigger value="costs" className="rounded-lg py-2 text-xs font-bold data-[state=active]:bg-white data-[state=active]:text-[#0F2942] data-[state=active]:shadow-sm">
-                Cost Breakdown
+                Costs
+              </TabsTrigger>
+              <TabsTrigger value="reviews" className="rounded-lg py-2 text-xs font-bold data-[state=active]:bg-white data-[state=active]:text-[#0F2942] data-[state=active]:shadow-sm">
+                Reviews ({reviews.length})
               </TabsTrigger>
             </TabsList>
 
@@ -691,6 +718,72 @@ export function ListingPage({ id, go }: { id: string; go: (page: string) => void
                 </CardContent>
               </Card>
             </TabsContent>
+
+            <TabsContent value="reviews" className="mt-4 space-y-4">
+              <Card className="border-slate-200 bg-white shadow-sm">
+                <CardHeader className="pb-3">
+                  <CardTitle className="font-heading text-base font-bold text-[#0F2942]">
+                    Student & Parent Reviews
+                  </CardTitle>
+                  <CardDescription className="text-xs text-slate-500">
+                    Real feedback about safety, food quality, Wi-Fi reliability, and owner responsiveness.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <form onSubmit={(e) => void handleReviewSubmit(e)} className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/80 p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label htmlFor={`review-rating-${listing.id}`} className="text-xs font-bold text-[#0F2942]">
+                        Share your stay experience
+                      </label>
+                      <select
+                        id={`review-rating-${listing.id}`}
+                        value={reviewRating}
+                        onChange={(e) => setReviewRating(Number(e.target.value))}
+                        className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-[#0F2942]"
+                      >
+                        {[5, 4, 3, 2, 1].map((n) => (
+                          <option key={n} value={n}>⭐ {n} / 5</option>
+                        ))}
+                      </select>
+                    </div>
+                    <textarea
+                      aria-label="Write your review"
+                      value={reviewComment}
+                      onChange={(e) => setReviewComment(e.target.value)}
+                      placeholder="Share helpful details about room cleanliness, food, curfew, or security..."
+                      className="w-full rounded-lg border border-slate-200 bg-white p-2.5 text-xs text-[#0F2942] outline-none focus:border-[#F97316]"
+                      rows={3}
+                    />
+                    <div className="flex justify-end">
+                      <button type="submit" disabled={reviewBusy} className="solid-button" style={{ padding: '8px 16px', fontSize: 12 }}>
+                        {reviewBusy ? 'Posting...' : 'Post Review'} <Star size={13} />
+                      </button>
+                    </div>
+                  </form>
+
+                  {reviews.length > 0 ? (
+                    <div className="space-y-2.5">
+                      {reviews.map((rev) => (
+                        <div key={rev.id} className="rounded-xl border border-slate-200 bg-white p-3.5">
+                          <div className="flex items-center justify-between text-xs">
+                            <strong className="text-[#0F2942]">{rev.author || 'Student Review'}</strong>
+                            <span className="font-bold text-amber-600">⭐ {rev.rating} / 5</span>
+                          </div>
+                          <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{rev.comment}</p>
+                          <small className="mt-1 block text-[10px] text-slate-400">
+                            {new Date(rev.created_at).toLocaleDateString()}
+                          </small>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-center text-xs text-slate-500">
+                      No reviews added yet. Be the first student to share your feedback!
+                    </p>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
           </Tabs>
 
           <button className="report-link" onClick={() => setReport(true)}>Report inaccurate information</button>
@@ -711,13 +804,35 @@ export function ListingPage({ id, go }: { id: string; go: (page: string) => void
         </aside>
       </div>
 
-      {enquiry && <EnquiryModal listing={listing} onClose={() => setEnquiry(false)} onSend={async (text) => { await sendEnquiry(listing.id, text, 'email') }} />}
-      {report && <ReportListingModal onClose={() => setReport(false)} />}
+      {enquiry && (
+        <EnquiryModal
+          listing={listing}
+          onClose={() => setEnquiry(false)}
+          onSend={async (text) => {
+            await sendEnquiry(listing.id, text, 'email')
+            notifyToast(`Enquiry sent safely to ${listing.title}!`, 'success')
+          }}
+        />
+      )}
+      {report && (
+        <ReportListingModal
+          onClose={() => setReport(false)}
+          onSubmit={async (reason, details) => {
+            await reportListing(listing.id, reason, details)
+            notifyToast('Thank you! Your report has been logged for moderation review.', 'info')
+          }}
+        />
+      )}
     </section>
   )
 }
 
-export function ProviderProfilePage({ go }: { go: (page: string) => void }) { return <section className="page-section"><div className="profile-header"><div className="profile-avatar">OH</div><div><VerificationBadge /><h1>Olive House Living</h1><p>Verified provider · Bengaluru · Responds within 2 hours</p></div></div><div className="provider-layout"><div><h2>About this provider</h2><p>We create calm, well-maintained homes for students and working professionals. Every space is photographed and availability is confirmed regularly.</p><h2>Current listings</h2>{sampleListings.slice(0, 2).map((listing) => <ListingCard key={listing.id} listing={listing} onOpen={() => go(`listing/${listing.id}`)} />)}</div><aside className="profile-facts"><RatingStars /><span>Member since 2023</span><span><ShieldCheck size={16} /> Identity verified</span><span><CheckCircle2 size={16} /> 18 successful stays</span></aside></div></section> }
+export function ListingPage({ id, go }: { id: string; go: (page: string) => void }) {
+  const listing = findLocalListingById(id) ?? sampleListings[0]
+  return <ListingDetailView listing={listing} go={go} />
+}
+
+export function ProviderProfilePage({ go }: { go: (page: string) => void }) { return <section className="page-section"><div className="profile-header"><div className="profile-avatar">SH</div><div><VerificationBadge /><h1>Sahyadri Student Homes</h1><p>Verified provider · Pune · Responds within 2 hours</p></div></div><div className="provider-layout"><div><h2>About this provider</h2><p>We create calm, well-maintained homes for students and working professionals across Pune. Every space is photographed and availability is confirmed regularly.</p><h2>Current listings</h2>{sampleListings.slice(0, 2).map((listing) => <ListingCard key={listing.id} listing={listing} onOpen={() => go(`listing/${listing.id}`)} />)}</div><aside className="profile-facts"><RatingStars /><span>Member since 2023</span><span><ShieldCheck size={16} /> Identity verified</span><span><CheckCircle2 size={16} /> 18 successful stays</span></aside></div></section> }
 
 export function Workspace({ role, go }: { role: 'student' | 'provider' | 'admin'; go: (page: string) => void }) {
   const isStudent = role === 'student';
@@ -1362,38 +1477,93 @@ export function SafetyPage() { return <InfoPage title="Keep the move safe." eyeb
 function InfoPage({ title, eyebrow, children }: { title: string; eyebrow: string; children: React.ReactNode }) { return <section className="info-page"><p className="eyebrow">{eyebrow}</p><h1>{title}</h1>{children}</section> }
 
 export function ModulePage({ title, eyebrow, role, go }: { title: string; eyebrow: string; role: 'student' | 'provider' | 'admin'; go: (page: string) => void }) {
-  const isEnquiries = title.toLowerCase().includes('enquir');
-  const isReviews = title.toLowerCase().includes('review');
+  const normalized = title.toLowerCase();
+  const isEnquiries = normalized.includes('enquir');
+  const isReviews = normalized.includes('review');
+  const isReports = normalized.includes('report');
+  const isMyListings = normalized.includes('my listings') || normalized.includes('edit listing');
 
   const [enquiries, setEnquiries] = useState<any[]>([]);
   const [reviews, setReviews] = useState<any[]>([]);
+  const [reports, setReports] = useState<any[]>([]);
+  const [drafts, setDrafts] = useState<Listing[]>([]);
+  const [repliedIds, setRepliedIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    if (role === 'student') {
-      if (isEnquiries) {
-        void fetchMyEnquiries().then((res) => {
-          setEnquiries(res);
+  const loadModuleRecords = () => {
+    setDrafts(getProviderDraftListings());
+    try {
+      setRepliedIds(JSON.parse(localStorage.getItem('campusnet_replied_enquiries') || '[]'));
+    } catch {
+      setRepliedIds([]);
+    }
+    try {
+      setReports(JSON.parse(localStorage.getItem('campusnet_reports') || '[]'));
+    } catch {
+      setReports([]);
+    }
+
+    if (isEnquiries) {
+      void fetchMyEnquiries()
+        .then((res) => {
+          setEnquiries(Array.isArray(res) ? res : []);
           setLoading(false);
-        }).catch(() => {
+        })
+        .catch(() => {
           setEnquiries([]);
           setLoading(false);
         });
-      } else if (isReviews) {
-        try {
-          const raw = localStorage.getItem('campusnet_reviews') || '[]';
-          setReviews(JSON.parse(raw));
-        } catch {
-          setReviews([]);
-        }
-        setLoading(false);
-      } else {
-        setLoading(false);
-      }
-    } else {
-      setLoading(false);
+      return;
     }
-  }, [role, isEnquiries, isReviews]);
+
+    if (isReviews) {
+      try {
+        setReviews(JSON.parse(localStorage.getItem('campusnet_reviews') || '[]'));
+      } catch {
+        setReviews([]);
+      }
+    }
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    loadModuleRecords();
+    const handleRefresh = () => loadModuleRecords();
+    window.addEventListener('campusnet_enquiry_change', handleRefresh);
+    window.addEventListener('campusnet_review_change', handleRefresh);
+    return () => {
+      window.removeEventListener('campusnet_enquiry_change', handleRefresh);
+      window.removeEventListener('campusnet_review_change', handleRefresh);
+    };
+  }, [role, isEnquiries, isReviews, isReports, isMyListings]);
+
+  const markReplied = (enqId: string) => {
+    const next = repliedIds.includes(enqId) ? repliedIds : [...repliedIds, enqId];
+    setRepliedIds(next);
+    try {
+      localStorage.setItem('campusnet_replied_enquiries', JSON.stringify(next));
+    } catch {}
+    notifyToast('Enquiry marked as replied.', 'success');
+  };
+
+  const deleteDraft = (draftId: string) => {
+    try {
+      const raw = localStorage.getItem('campusnet_provider_drafts') || '[]';
+      const filtered = (JSON.parse(raw) as Array<{ id: string }>).filter((d) => d.id !== draftId);
+      localStorage.setItem('campusnet_provider_drafts', JSON.stringify(filtered));
+      setDrafts(getProviderDraftListings());
+      notifyToast('Draft listing removed.', 'info');
+    } catch {}
+  };
+
+  const resolveReport = (repId: string) => {
+    const next = reports.filter((r) => r.id !== repId);
+    setReports(next);
+    try {
+      localStorage.setItem('campusnet_reports', JSON.stringify(next));
+    } catch {}
+    notifyToast('Report marked as resolved.', 'success');
+  };
 
   return (
     <section className="page-section workspace">
@@ -1403,20 +1573,28 @@ export function ModulePage({ title, eyebrow, role, go }: { title: string; eyebro
           <p className="eyebrow">{eyebrow}</p>
           <h1 style={{ textTransform: 'capitalize' }}>{title}</h1>
         </div>
-        <button className="outline-button" onClick={() => go(`${role}-dashboard`)}>
-          Back to dashboard
-        </button>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          {role === 'provider' && (
+            <button className="solid-button" onClick={() => go('add-listing')}>
+              Add listing <ArrowRight size={15} />
+            </button>
+          )}
+          <button className="outline-button" onClick={() => go(`${role}-dashboard`)}>
+            Back to dashboard
+          </button>
+        </div>
       </div>
 
       <div className="workspace-panel">
-        {role === 'student' ? (
-          loading ? (
-            <div className="loading-state">Loading your records...</div>
-          ) : isEnquiries ? (
-            enquiries.length > 0 ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                {enquiries.map((enq) => (
-                  <div key={enq.id} className="activity-row" style={{ gridTemplateColumns: '1fr auto auto' }}>
+        {loading ? (
+          <div className="loading-state">Loading your records...</div>
+        ) : isEnquiries ? (
+          enquiries.length > 0 ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              {enquiries.map((enq) => {
+                const isReplied = repliedIds.includes(enq.id) || enq.status === 'replied';
+                return (
+                  <div key={enq.id} className="activity-row" style={{ gridTemplateColumns: '1fr auto auto', gap: 12 }}>
                     <div>
                       <strong style={{ fontSize: 14, color: '#183d3b' }}>
                         {enq.listings?.title || `Enquiry for Listing ${enq.listing_id}`}
@@ -1427,88 +1605,155 @@ export function ModulePage({ title, eyebrow, role, go }: { title: string; eyebro
                       </small>
                     </div>
                     <span className="verification-badge" style={{ textTransform: 'capitalize' }}>
-                      {enq.status || 'Active'}
+                      {isReplied ? 'Replied' : enq.status || 'Active'}
                     </span>
-                    <button
-                      className="outline-button"
-                      style={{ padding: '6px 12px', fontSize: 11 }}
-                      onClick={() => go(`listing/${enq.listing_id}`)}
-                    >
-                      View Home
-                    </button>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div style={{ textAlign: 'center', padding: '30px 20px 40px' }}>
-                <EmptyState
-                  title="No active enquiries yet"
-                  text="You haven't contacted any property providers yet. Browse verified student housing across Pune and send an enquiry to chat with landlords."
-                />
-                <button
-                  className="solid-button"
-                  onClick={() => go('search')}
-                  style={{ margin: '15px auto 0', display: 'inline-flex' }}
-                >
-                  Find homes to enquire <ArrowRight size={15} />
-                </button>
-              </div>
-            )
-          ) : isReviews ? (
-            reviews.length > 0 ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                {reviews.map((rev) => (
-                  <div key={rev.id} className="activity-row" style={{ gridTemplateColumns: '1fr auto auto' }}>
-                    <div>
-                      <strong style={{ fontSize: 14, color: '#183d3b' }}>{rev.listing_title}</strong>
-                      <p style={{ margin: '4px 0 0', fontSize: 12, color: '#71817d' }}>"{rev.comment}"</p>
-                      <small style={{ color: '#9aa7a3', fontSize: 10 }}>
-                        {new Date(rev.created_at).toLocaleDateString()}
-                      </small>
+                    <div style={{ display: 'flex', gap: 8 }}>
+                      {role === 'provider' && !isReplied && (
+                        <button
+                          className="solid-button"
+                          style={{ padding: '6px 12px', fontSize: 11 }}
+                          onClick={() => markReplied(enq.id)}
+                        >
+                          Mark replied
+                        </button>
+                      )}
+                      <button
+                        className="outline-button"
+                        style={{ padding: '6px 12px', fontSize: 11 }}
+                        onClick={() => go(`listing/${enq.listing_id}`)}
+                      >
+                        View Home
+                      </button>
                     </div>
-                    <span style={{ fontSize: 12, fontWeight: 700, color: '#e39b48' }}>
-                      ⭐ {rev.rating} / 5
-                    </span>
-                    <button
-                      className="outline-button"
-                      style={{ padding: '6px 12px', fontSize: 11 }}
-                      onClick={() => go(`listing/${rev.listing_id}`)}
-                    >
-                      View Home
-                    </button>
                   </div>
-                ))}
-              </div>
-            ) : (
-              <div style={{ textAlign: 'center', padding: '30px 20px 40px' }}>
-                <EmptyState
-                  title="No reviews submitted yet"
-                  text="You haven't written any reviews yet. Share your experience with verified student accommodations in Pune to help your peers make confident choices."
-                />
-                <button
-                  className="solid-button"
-                  onClick={() => go('search')}
-                  style={{ margin: '15px auto 0', display: 'inline-flex' }}
-                >
-                  Find accommodations to review <ArrowRight size={15} />
-                </button>
-              </div>
-            )
+                );
+              })}
+            </div>
+          ) : (
+            <div style={{ textAlign: 'center', padding: '30px 20px 40px' }}>
+              <EmptyState
+                title="No active enquiries yet"
+                text={role === 'provider'
+                  ? 'Student enquiries about your properties will appear here as soon as seekers reach out.'
+                  : "You haven't contacted any property providers yet. Browse verified student housing across Pune and send an enquiry to chat with landlords."}
+              />
+              <button
+                className="solid-button"
+                onClick={() => go('search')}
+                style={{ margin: '15px auto 0', display: 'inline-flex' }}
+              >
+                Explore verified homes <ArrowRight size={15} />
+              </button>
+            </div>
+          )
+        ) : isReviews ? (
+          reviews.length > 0 ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              {reviews.map((rev) => (
+                <div key={rev.id} className="activity-row" style={{ gridTemplateColumns: '1fr auto auto', gap: 12 }}>
+                  <div>
+                    <strong style={{ fontSize: 14, color: '#183d3b' }}>{rev.listing_title}</strong>
+                    <p style={{ margin: '4px 0 0', fontSize: 12, color: '#71817d' }}>"{rev.comment}"</p>
+                    <small style={{ color: '#9aa7a3', fontSize: 10 }}>
+                      {new Date(rev.created_at).toLocaleDateString()}
+                    </small>
+                  </div>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: '#e39b48' }}>
+                    ⭐ {rev.rating} / 5
+                  </span>
+                  <button
+                    className="outline-button"
+                    style={{ padding: '6px 12px', fontSize: 11 }}
+                    onClick={() => go(`listing/${rev.listing_id}`)}
+                  >
+                    View Home
+                  </button>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div style={{ textAlign: 'center', padding: '30px 20px 40px' }}>
+              <EmptyState
+                title="No reviews submitted yet"
+                text="Open any accommodation's Reviews tab to share your feedback and help fellow students make confident choices."
+              />
+              <button
+                className="solid-button"
+                onClick={() => go('search')}
+                style={{ margin: '15px auto 0', display: 'inline-flex' }}
+              >
+                Find accommodations to review <ArrowRight size={15} />
+              </button>
+            </div>
+          )
+        ) : isReports ? (
+          reports.length > 0 ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              {reports.map((rep) => (
+                <div key={rep.id} className="activity-row" style={{ gridTemplateColumns: '1fr auto auto', gap: 12 }}>
+                  <div>
+                    <strong style={{ fontSize: 14, color: '#0F2942', textTransform: 'capitalize' }}>
+                      {String(rep.reason || 'Listing issue').replace(/[_-]/g, ' ')}
+                    </strong>
+                    <p style={{ margin: '4px 0 0', fontSize: 12, color: '#71817d' }}>{rep.description || 'Submitted for moderation review.'}</p>
+                    <small style={{ color: '#9aa7a3', fontSize: 10 }}>
+                      Listing ID: {rep.listing_id} · {new Date(rep.created_at).toLocaleDateString()}
+                    </small>
+                  </div>
+                  <button
+                    className="outline-button"
+                    style={{ padding: '6px 12px', fontSize: 11 }}
+                    onClick={() => go(`listing/${rep.listing_id}`)}
+                  >
+                    Inspect Listing
+                  </button>
+                  <button
+                    className="solid-button"
+                    style={{ padding: '6px 12px', fontSize: 11 }}
+                    onClick={() => resolveReport(rep.id)}
+                  >
+                    Mark Resolved
+                  </button>
+                </div>
+              ))}
+            </div>
           ) : (
             <EmptyState
-              title="Your data will appear here"
-              text="This private workspace is ready for your student records."
+              title="No open moderation reports"
+              text="All community reports have been reviewed. New listing flags submitted by students appear here."
             />
           )
-        ) : (
-          sampleListings.map((listing) => (
-            <div className="activity-row" key={listing.id}>
+        ) : isMyListings ? (
+          [...drafts, ...sampleListings.slice(0, 6)].map((listing) => (
+            <div className="activity-row" key={listing.id} style={{ gap: 12 }}>
               <span>
                 <b>{listing.title}</b>
-                <small>{listing.locality}, {listing.city}</small>
+                <small style={{ display: 'block' }}>{listing.locality}, {listing.city}</small>
               </span>
               <VacancyStatus available={listing.available} total={listing.total} />
-              <VerificationBadge />
+              <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+                <button className="outline-button" style={{ padding: '6px 12px', fontSize: 11 }} onClick={() => go(`listing/${listing.id}`)}>
+                  View
+                </button>
+                {listing.id.startsWith('draft_') && (
+                  <button className="text-action" style={{ color: '#b91c1c', fontSize: 11 }} onClick={() => deleteDraft(listing.id)}>
+                    Delete draft
+                  </button>
+                )}
+              </div>
+            </div>
+          ))
+        ) : (
+          sampleListings.slice(0, 8).map((listing) => (
+            <div className="activity-row" key={listing.id} style={{ gap: 12 }}>
+              <span>
+                <b>{listing.title}</b>
+                <small style={{ display: 'block' }}>{listing.locality}, {listing.city}</small>
+              </span>
+              <VacancyStatus available={listing.available} total={listing.total} />
+              <button className="outline-button" style={{ padding: '6px 12px', fontSize: 11 }} onClick={() => go(`listing/${listing.id}`)}>
+                Inspect
+              </button>
             </div>
           ))
         )}
@@ -1522,36 +1767,6 @@ export function LiveSearchPage({ go }: { go: (page: string) => void }) { const [
 export function LiveListingPage({ id, go }: { id: string; go: (page: string) => void }) {
   const [listing, setListing] = useState<Listing | null>(() => findLocalListingById(id) ?? null)
   const [loading, setLoading] = useState<boolean>(() => Boolean(supabase && !findLocalListingById(id)))
-  const [enquiry, setEnquiry] = useState(false)
-  const [report, setReport] = useState(false)
-  const readSavedFlag = (targetId: string) => {
-    try {
-      const raw = localStorage.getItem('campusnet_saved_listings')
-      return raw ? JSON.parse(raw).includes(targetId) : false
-    } catch {
-      return false
-    }
-  }
-  const [saved, setSaved] = useState(() => readSavedFlag(id))
-  const [compared, setCompared] = useState(() => isListingCompared(id))
-
-  useEffect(() => {
-    setSaved(readSavedFlag(id))
-    setCompared(isListingCompared(id))
-    const handleCompareSync = () => setCompared(isListingCompared(id))
-    const handleSavedSync = () => setSaved(readSavedFlag(id))
-    window.addEventListener('campusnet_compare_change', handleCompareSync)
-    window.addEventListener('campusnet_saved_change', handleSavedSync)
-    return () => {
-      window.removeEventListener('campusnet_compare_change', handleCompareSync)
-      window.removeEventListener('campusnet_saved_change', handleSavedSync)
-    }
-  }, [id])
-
-  useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
-  }, [id])
-  const [message, setMessage] = useState('')
 
   useEffect(() => {
     let active = true
@@ -1594,133 +1809,7 @@ export function LiveListingPage({ id, go }: { id: string; go: (page: string) => 
     )
   }
 
-  const googleMapsUrl = listing.mapsUrl || `https://www.google.com/maps?q=${listing.latitude},${listing.longitude}+(${encodeURIComponent(
-    listing.title
-  )})`
-
-  return (
-    <section className="page-section detail-page">
-      <div className="detail-top-nav">
-        <button className="back-link" onClick={() => go('search')}>← Back to search</button>
-        <div className="detail-top-actions">
-          <button
-            type="button"
-            className={`compare-control ${compared ? 'compare-control-checked' : ''}`}
-            onClick={() => {
-              const res = toggleComparedListing(listing.id)
-              if (res.limitReached) {
-                alert('You can compare up to 3 properties side-by-side. Remove one from your comparison list to add this.')
-              }
-            }}
-            aria-pressed={compared}
-            title={compared ? 'Remove from comparison' : 'Compare up to 3 homes side-by-side'}
-          >
-            {compared ? <CheckSquare size={14} className="compare-icon-checked" /> : <Square size={14} />}
-            <span>{compared ? 'In Comparison' : 'Compare'}</span>
-          </button>
-          <a
-            href={googleMapsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="google-maps-nav-btn"
-          >
-            🗺️ Open in Google Maps
-          </a>
-          <button
-            type="button"
-            className={`save-control ${saved ? 'saved' : ''}`}
-            onClick={() => {
-              void toggleSaved(listing.id, saved)
-              setSaved(!saved)
-            }}
-            aria-pressed={saved}
-            aria-label={saved ? 'Remove from saved listings' : 'Save listing'}
-          >
-            <Heart size={20} fill={saved ? 'currentColor' : 'none'} />
-          </button>
-        </div>
-      </div>
-
-      <div className="detail-title-banner">
-        <div className="eyebrow">{listing.category.toUpperCase()} · {listing.locality.toUpperCase()} · PUNE</div>
-        <h1 className="detail-main-heading">{listing.title}</h1>
-        <div className="detail-meta-row">
-          <p className="detail-location-text">
-            <MapPin size={16} color="var(--coral)" /> {listing.locality}, {listing.city}
-            <VerificationBadge />
-            <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer" className="gmap-direct-link">
-              View on Google Maps ↗
-            </a>
-          </p>
-          <div className="detail-quick-tags">
-            <span className="room-badge">{listing.roomType}</span>
-            <span className="gender-badge">{listing.genderPreference} Preference</span>
-          </div>
-        </div>
-      </div>
-
-      <ImageGallery listing={listing} />
-
-      <div className="detail-layout">
-        <div className="detail-main-content">
-          <div className="detail-status">
-            <VacancyStatus available={listing.available} total={listing.total} />
-            <RatingStars rating={listing.rating ?? 4.7} />
-          </div>
-
-          <p className="detail-copy">
-            A verified student home in {listing.locality}, Pune.
-            Transparent monthly breakdown with no hidden brokerage, real verified vacancies,
-            and immediate access to nearby colleges and transit hubs.
-          </p>
-
-          <h2>What this home offers</h2>
-          <div className="amenity-list">
-            <span>{listing.roomType}</span>
-            {listing.wifi && <span>📶 High-Speed Wi-Fi</span>}
-            {listing.food ? <span>🍽️ Nutritious Food / Mess</span> : <span>🍳 Kitchen Access</span>}
-            {listing.laundry && <span>👕 Laundry Facility</span>}
-            <span>🔒 24/7 Security & CCTV</span>
-            <span>⚡ Power Backup</span>
-          </div>
-
-          <div className="detail-location-card">
-            <h3>Neighborhood & Pune Campus Proximity</h3>
-            <p>Situated conveniently in {listing.locality}, within walking or short transit distance to colleges, messes, and bus stops.</p>
-            <a
-              href={googleMapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="solid-button"
-              style={{ display: 'inline-flex', width: 'auto', marginTop: 14 }}
-            >
-              Get Real-time Directions on Google Maps <ArrowRight size={15} />
-            </a>
-          </div>
-
-          <button className="report-link" onClick={() => setReport(true)}>Report this listing</button>
-        </div>
-
-        <aside className="detail-aside">
-          <CostBreakdown listing={listing} />
-          <button className="solid-button wide-button" onClick={() => setEnquiry(true)}>
-            Enquire safely <ArrowRight size={17} />
-          </button>
-          <div className="detail-map-box">
-            <div className="detail-map-header">
-              <strong>Exact Verified Location</strong>
-              <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer">Google Maps ↗</a>
-            </div>
-            <MapView listings={[listing]} onOpen={(selected) => go(`listing/${selected.id}`)} />
-          </div>
-        </aside>
-      </div>
-
-      {enquiry && <EnquiryModal listing={listing} onClose={() => setEnquiry(false)} onSend={(text) => sendEnquiry(listing.id, text, 'email')} />}
-      {report && <ReportListingModal onClose={() => setReport(false)} onSubmit={(reason, details) => reportListing(listing.id, reason, details)} />}
-      {message && <p>{message}</p>}
-    </section>
-  )
+  return <ListingDetailView listing={listing} go={go} />
 }
 
 export const LiveAuthPage = AuthPage;
@@ -2262,10 +2351,7 @@ export function SavedListingsPage({ go }: { go: (page: string) => void }) {
   };
 
   const handleCompare = (listingId: string) => {
-    const res = toggleComparedListing(listingId);
-    if (res.limitReached) {
-      alert('You can compare up to 3 properties side-by-side. Remove one from your comparison list to add this.');
-    }
+    const res = toggleCompareWithToast(listingId);
     setComparedIds(res.ids);
   };
 
@@ -2571,10 +2657,7 @@ export function CompareSearchPage({
   }, [baseListings, activeFilters])
 
   const toggle = (listing: Listing) => {
-    const res = toggleComparedListing(listing.id)
-    if (res.limitReached) {
-      alert('You can compare up to 3 properties side-by-side. Remove one from your comparison list to add this.')
-    }
+    toggleCompareWithToast(listing.id)
   }
 
   const [currentPage, setCurrentPage] = useState(1)

@@ -4,7 +4,7 @@
  * synchronizes Supabase and localStorage auth sessions, and enforces role-based views.
  */
 import { Suspense, lazy, useEffect, useState } from 'react'
-import { CompareFloatingDock, ErrorBoundary, Footer, LoadingState, Navbar } from './components'
+import { CompareFloatingDock, ErrorBoundary, Footer, LoadingState, Navbar, ToastViewport } from './components'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import {
   AboutPage,
@@ -248,6 +248,7 @@ export default function App() {
         </ErrorBoundary>
       </main>
       <CompareFloatingDock go={go} />
+      <ToastViewport />
       <Footer onNavigate={go} />
     </TooltipProvider>
   )

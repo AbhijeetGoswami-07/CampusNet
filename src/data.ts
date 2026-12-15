@@ -153,6 +153,34 @@ export async function fetchProviderListings() { const client = requireSupabase()
 export async function suspendListing(id: string) { const client = requireSupabase(); const { error } = await client.from('listings').update({ status: 'suspended' }).eq('id', id); if (error) throw error }
 export async function uploadListingImages(listingId: string, files: File[]) { const client = requireSupabase(); const { data: user } = await client.auth.getUser(); if (!user.user) throw new Error('Sign in required.'); for (const file of files) { if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) throw new Error('Images must be JPG, PNG, or WebP.'); if (file.size > 5 * 1024 * 1024) throw new Error('Each image must be 5 MB or smaller.'); const path = `${user.user.id}/${listingId}/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '')}`; const { error: uploadError } = await client.storage.from('listing-images').upload(path, file, { upsert: false, contentType: file.type }); if (uploadError) throw uploadError; const { data: url } = client.storage.from('listing-images').getPublicUrl(path); const { error: rowError } = await client.from('listing_images').insert({ listing_id: listingId, image_url: url.publicUrl, storage_path: path }); if (rowError) throw rowError } }
 export async function removeListingImage(imageId: string, path: string) { const client = requireSupabase(); const { error: storageError } = await client.storage.from('listing-images').remove([path]); if (storageError) throw storageError; const { error } = await client.from('listing_images').delete().eq('id', imageId); if (error) throw error }
+/** Emits an in-app non-blocking toast notification. */
+export function notifyToast(message: string, tone: 'info' | 'success' | 'warning' = 'info') {
+  if (typeof window === 'undefined') return
+  window.dispatchEvent(new CustomEvent('campusnet_toast', { detail: { message, tone } }))
+}
+
+export function getSavedListingIds(): string[] {
+  try {
+    const raw = localStorage.getItem('campusnet_saved_listings') || '[]'
+    const parsed = JSON.parse(raw)
+    return Array.isArray(parsed) ? parsed : []
+  } catch {
+    return []
+  }
+}
+
+export function isListingSaved(listingId: string): boolean {
+  return getSavedListingIds().includes(listingId)
+}
+
+export function toggleCompareWithToast(listingId: string): { ids: string[]; added: boolean; limitReached?: boolean } {
+  const res = toggleComparedListing(listingId)
+  if (res.limitReached) {
+    notifyToast('You can compare up to 3 properties side-by-side. Remove one to add another.', 'warning')
+  }
+  return res
+}
+
 export async function toggleSaved(listingId: string, saved: boolean): Promise<string[]> {
   let savedIds: string[] = []
   try {
@@ -308,6 +336,9 @@ export async function sendEnquiry(listingId: string, message: string, contactPre
 }
 export async function submitReview(listingId: string, rating: number, comment: string) {
   const listing = findLocalListingById(listingId)
+  const cleanComment = comment.trim()
+  if (!cleanComment) throw new Error('Please write a short review before submitting.')
+
   try {
     const raw = localStorage.getItem('campusnet_reviews') || '[]'
     const list = JSON.parse(raw)
@@ -316,7 +347,7 @@ export async function submitReview(listingId: string, rating: number, comment: s
       listing_id: listingId,
       listing_title: listing?.title || 'Listing ' + listingId,
       rating,
-      comment,
+      comment: cleanComment,
       created_at: new Date().toISOString()
     })
     localStorage.setItem('campusnet_reviews', JSON.stringify(list))
@@ -327,10 +358,66 @@ export async function submitReview(listingId: string, rating: number, comment: s
     try {
       const { data: user } = await supabase.auth.getUser()
       if (user?.user) {
-        await supabase.from('reviews').insert({ listing_id: listingId, student_id: user.user.id, rating, comment })
+        await supabase.from('reviews').insert({ listing_id: listingId, student_id: user.user.id, rating, comment: cleanComment })
       }
     } catch {}
   }
+}
+
+export interface ListingReview {
+  id: string
+  listing_id: string
+  rating: number
+  comment: string
+  created_at: string
+  author?: string
+}
+
+export async function fetchListingReviews(listingId: string): Promise<ListingReview[]> {
+  const items: ListingReview[] = []
+  try {
+    const raw = localStorage.getItem('campusnet_reviews') || '[]'
+    const localList = JSON.parse(raw)
+    if (Array.isArray(localList)) {
+      for (const r of localList) {
+        if (r?.listing_id === listingId) {
+          items.push({
+            id: String(r.id),
+            listing_id: String(r.listing_id),
+            rating: Number(r.rating || 5),
+            comment: String(r.comment || ''),
+            created_at: String(r.created_at || new Date().toISOString()),
+            author: 'Student Review',
+          })
+        }
+      }
+    }
+  } catch {}
+
+  if (supabase && isUuid(listingId)) {
+    try {
+      const { data } = await supabase
+        .from('reviews')
+        .select('id, listing_id, rating, comment, created_at')
+        .eq('listing_id', listingId)
+        .order('created_at', { ascending: false })
+      if (Array.isArray(data)) {
+        for (const r of data as any[]) {
+          if (!items.some((x) => x.comment === r.comment)) {
+            items.push({
+              id: String(r.id),
+              listing_id: String(r.listing_id),
+              rating: Number(r.rating || 5),
+              comment: String(r.comment || ''),
+              created_at: String(r.created_at || new Date().toISOString()),
+              author: 'Verified Student',
+            })
+          }
+        }
+      }
+    } catch {}
+  }
+  return items
 }
 export async function reportListing(listingId: string, reason: string, description: string) {
   try {
