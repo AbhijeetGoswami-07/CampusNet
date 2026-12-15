@@ -1478,8 +1478,8 @@
 
 .detail-layout {
   display: grid !important;
-  grid-template-columns: 1.35fr 0.65fr !important;
-  gap: 48px !important;
+  grid-template-columns: minmax(0, 1.45fr) minmax(320px, 0.75fr) !important;
+  gap: 32px !important;
   align-items: start !important;
   padding-top: 0 !important;
 }

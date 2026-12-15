@@ -4,7 +4,7 @@
  * ComparisonTable, CostBreakdown, ImageGallery, MapView, and Enquiry/Report modals.
  */
 import { Component, ErrorInfo, ReactNode, useEffect, useState } from 'react'
-import { ArrowRight, BadgeCheck, Building2, CheckCircle2, CheckSquare, ChevronRight, Command as CommandIcon, ExternalLink, Heart, LogOut, MapPin, Menu, Plus, Scale, Search, ShieldCheck, Square, Star, User, Wifi, X } from 'lucide-react'
+import { ArrowRight, BadgeCheck, Building2, Camera, CheckCircle2, CheckSquare, ChevronLeft, ChevronRight, Command as CommandIcon, Expand, ExternalLink, Heart, LogOut, MapPin, Menu, Plus, Scale, Search, ShieldCheck, Square, Star, User, Wifi, X } from 'lucide-react'
 import { isListingCompared, isListingSaved, notifyToast, toggleComparedListing, toggleCompareWithToast, toggleSaved, getComparedListings, clearComparedListings, findLocalListingById, getProviderDraftListings } from './data'
 import { MapContainer, Marker, Popup, TileLayer, Tooltip as LeafletTooltip } from 'react-leaflet'
 import type { LatLngExpression } from 'leaflet'
@@ -387,7 +387,33 @@ export function SearchBar({
 export function VerificationBadge() { return <span className="verification-badge"><BadgeCheck size={15} /> Verified</span> }
 export function VacancyStatus({ available, total }: { available: number; total: number }) { return <span className={available ? 'vacancy-status' : 'vacancy-status sold'}><span /> {available ? `${available} spot${available > 1 ? 's' : ''} available` : 'Currently full'} <small>of {total}</small></span> }
 export function VacancyFreshness({ lastVerifiedAt }: { lastVerifiedAt: string | null }) { if (!lastVerifiedAt) return <span className="freshness-status outdated"><span /> Outdated <small>No confirmation yet</small></span>; const days = Math.floor((Date.now() - new Date(lastVerifiedAt).getTime()) / 86400000); const status = days <= 3 ? 'recent' : days <= 14 ? 'needs' : 'outdated'; const label = status === 'recent' ? 'Verified recently' : status === 'needs' ? 'Needs confirmation' : 'Outdated'; return <span className={`freshness-status ${status}`}><span /> {label} <small>Last confirmed {new Date(lastVerifiedAt).toLocaleDateString()}</small></span> }
-export function RatingStars({ rating = 4.8 }: { rating?: number }) { return <span className="rating-stars" aria-label={`${rating} out of 5 stars`}>{[1, 2, 3, 4, 5].map((star) => <Star key={star} size={14} fill={star <= Math.round(rating) ? 'currentColor' : 'none'} />)} <b>{rating}</b></span> }
+export function RatingStars({
+  rating,
+  userRatingCount,
+  source,
+}: {
+  rating?: number | null
+  userRatingCount?: number | null
+  source?: string
+}) {
+  if (rating === null || rating === undefined || rating <= 0) {
+    return (
+      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400">
+        <Star size={13} /> No verified rating yet
+      </span>
+    )
+  }
+  return (
+    <span className="rating-stars" aria-label={`${rating} out of 5 stars`}>
+      {[1, 2, 3, 4, 5].map((star) => (
+        <Star key={star} size={14} fill={star <= Math.round(rating) ? 'currentColor' : 'none'} />
+      ))}
+      <b>{rating}</b>
+      {userRatingCount ? <small className="font-normal text-slate-500">({userRatingCount})</small> : null}
+      {source ? <small className="font-normal text-slate-400">· {source}</small> : null}
+    </span>
+  )
+}
 function getGenderTag(pref?: string): string {
   if (!pref) return 'Co-ed'
   const lower = pref.toLowerCase()
@@ -1135,7 +1161,7 @@ export function ComparisonTable({
           ['Wi-Fi Included', (item: Listing) => item.wifi ? '✅ Yes (High Speed)' : '❌ No'],
           ['Food Included', (item: Listing) => item.food ? '✅ Yes (Mess/Meals)' : '🍳 Kitchen Access'],
           ['Laundry Service', (item: Listing) => item.laundry ? '✅ Yes' : '❌ Self-service'],
-          ['Rating', (item: Listing) => item.rating ? `⭐ ${item.rating} / 5` : '⭐ 4.6 / 5'],
+          ['Rating', (item: Listing) => (item.rating !== null && item.rating > 0 ? `⭐ ${item.rating} / 5${item.userRatingCount ? ` (${item.userRatingCount})` : ''}` : 'Not rated yet')],
           ['Verification', (item: Listing) => item.verified ? '🛡️ CampusNest Verified' : 'Pending review']
         ].map(([label, getValue]) => (
           <div className="comparison-row" key={label as string} style={rowStyle}>
@@ -1226,9 +1252,27 @@ export function CompareFloatingDock({ go }: { go: (page: string) => void }) {
 
 export function ImageGallery({ listing }: { listing: Listing }) {
   const [failedImages, setFailedImages] = useState<Record<number, boolean>>({})
-  const validImages = (listing.images || (listing.image ? [listing.image] : [])).filter(Boolean)
-  const hasReal = Boolean(listing.hasRealPhotos && validImages.length > 0 && !failedImages[0])
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
+  const rawImages = (listing.images || (listing.image ? [listing.image] : [])).filter(Boolean)
+  const validImages = rawImages.filter((_, idx) => !failedImages[idx])
+  const hasReal = Boolean(listing.hasRealPhotos && validImages.length > 0)
   const gmapUrl = listing.mapsUrl || `https://www.google.com/maps?q=${listing.latitude},${listing.longitude}+(${encodeURIComponent(listing.title)})`
+
+  useEffect(() => {
+    setFailedImages({})
+    setLightboxIndex(null)
+  }, [listing.id])
+
+  useEffect(() => {
+    if (lightboxIndex === null) return undefined
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxIndex(null)
+      if (e.key === 'ArrowRight') setLightboxIndex((i) => (i === null ? 0 : (i + 1) % validImages.length))
+      if (e.key === 'ArrowLeft') setLightboxIndex((i) => (i === null ? 0 : (i - 1 + validImages.length) % validImages.length))
+    }
+    window.addEventListener('keydown', handleKey)
+    return () => window.removeEventListener('keydown', handleKey)
+  }, [lightboxIndex, validImages.length])
 
   if (!hasReal || validImages.length === 0) {
     return (
@@ -1259,38 +1303,254 @@ export function ImageGallery({ listing }: { listing: Listing }) {
     )
   }
 
-  const visibleThumbnails = validImages
-    .slice(1, 3)
-    .map((img, idx) => ({ img, idx: idx + 1 }))
-    .filter(({ idx }) => !failedImages[idx])
-
-  const layoutModifier =
-    visibleThumbnails.length === 0
-      ? 'image-gallery--single'
-      : visibleThumbnails.length === 1
-      ? 'image-gallery--double'
-      : ''
+  const markFailed = (src: string) => {
+    const rawIdx = rawImages.indexOf(src)
+    if (rawIdx >= 0) setFailedImages((prev) => ({ ...prev, [rawIdx]: true }))
+  }
 
   return (
-    <div className={`image-gallery ${layoutModifier}`.trim()}>
-      <img
-        src={validImages[0]}
-        alt={`${listing.title} main photo`}
-        onError={() => setFailedImages((prev) => ({ ...prev, 0: true }))}
-      />
-      {visibleThumbnails.length > 0 ? (
-        <div>
-          {visibleThumbnails.map(({ img, idx }) => (
-            <img
-              key={idx}
-              src={img}
-              alt={`${listing.title} photo ${idx + 1}`}
-              onError={() => setFailedImages((prev) => ({ ...prev, [idx]: true }))}
-            />
-          ))}
-        </div>
-      ) : null}
-    </div>
+    <>
+      <div className="cn-gallery-shell mb-8">
+        {validImages.length === 1 ? (
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.45fr_0.75fr] lg:items-stretch">
+            <div
+              role="button"
+              tabIndex={0}
+              onClick={() => setLightboxIndex(0)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  setLightboxIndex(0)
+                }
+              }}
+              className="group relative h-[280px] cursor-pointer overflow-hidden rounded-2xl border border-slate-200 bg-slate-900/5 shadow-sm sm:h-[380px] lg:h-[420px]"
+              aria-label={`View full photo of ${listing.title}`}
+            >
+              <img
+                src={validImages[0]}
+                alt={`${listing.title} main photo`}
+                onError={() => markFailed(validImages[0])}
+                className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.02]"
+              />
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-950/55 to-transparent" />
+              <div className="absolute bottom-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-emerald-700 shadow-sm backdrop-blur-sm">
+                  <ShieldCheck size={13} /> Verified Real Photo
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0F2942]/90 px-3 py-1 text-xs font-semibold text-white shadow-sm backdrop-blur-sm">
+                  <Expand size={12} /> View full photo
+                </span>
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Starting Monthly Rent</p>
+                    <p className="font-heading text-2xl font-extrabold text-[#0F2942]">
+                      ₹{listing.price.toLocaleString('en-IN')}<span className="text-sm font-semibold text-slate-500">/mo</span>
+                    </p>
+                  </div>
+                  <span className="rounded-lg bg-orange-50 px-2.5 py-1 text-xs font-bold text-[#EA580C]">
+                    {listing.category}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5 text-xs">
+                  <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
+                    <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Occupancy</span>
+                    <strong className="mt-0.5 block text-sm font-bold text-[#0F2942]">{listing.roomType}</strong>
+                  </div>
+                  <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
+                    <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Preference</span>
+                    <strong className="mt-0.5 block text-sm font-bold text-[#0F2942]">
+                      {listing.genderPreference === 'Any' ? 'Co-ed / Any' : listing.genderPreference}
+                    </strong>
+                  </div>
+                  <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
+                    <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Nearest Campus</span>
+                    <strong className="mt-0.5 block truncate text-xs font-bold text-[#0F2942]" title={listing.collegeName || listing.locality}>
+                      {listing.collegeName || listing.locality}
+                    </strong>
+                  </div>
+                  <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
+                    <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Distance</span>
+                    <strong className="mt-0.5 block text-sm font-bold text-[#0F2942]">
+                      {listing.distance !== null ? `${listing.distance} km` : 'In Locality'}
+                    </strong>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-5 flex flex-col gap-2 border-t border-slate-100 pt-4">
+                <a
+                  href={gmapUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-bold text-[#0F2942] transition hover:bg-slate-100"
+                >
+                  <Camera size={14} className="text-[#F97316]" /> See More Photos on Google Maps <ExternalLink size={12} />
+                </a>
+              </div>
+            </div>
+          </div>
+        ) : validImages.length === 2 ? (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {validImages.map((img, idx) => (
+              <div
+                key={img}
+                role="button"
+                tabIndex={0}
+                onClick={() => setLightboxIndex(idx)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    setLightboxIndex(idx)
+                  }
+                }}
+                className="group relative h-[250px] cursor-pointer overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-sm sm:h-[360px]"
+                aria-label={`View photo ${idx + 1} of ${listing.title}`}
+              >
+                <img
+                  src={img}
+                  alt={`${listing.title} photo ${idx + 1}`}
+                  onError={() => markFailed(img)}
+                  className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
+                />
+                {idx === validImages.length - 1 && (
+                  <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-[#0F2942] shadow-md">
+                    <Camera size={13} className="text-[#F97316]" /> View {validImages.length} photos
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-[1.55fr_1fr]">
+            <div
+              role="button"
+              tabIndex={0}
+              onClick={() => setLightboxIndex(0)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  setLightboxIndex(0)
+                }
+              }}
+              className="group relative h-[270px] cursor-pointer overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-sm sm:h-[380px] lg:h-[430px]"
+              aria-label={`View main photo of ${listing.title}`}
+            >
+              <img
+                src={validImages[0]}
+                alt={`${listing.title} main photo`}
+                onError={() => markFailed(validImages[0])}
+                className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.02]"
+              />
+              <span className="absolute bottom-3.5 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-emerald-700 shadow-sm">
+                <ShieldCheck size={13} /> Verified Real Photos ({validImages.length})
+              </span>
+            </div>
+
+            <div className={`grid gap-3 ${validImages.length >= 4 ? 'grid-cols-2 grid-rows-2' : 'grid-cols-2 lg:grid-cols-1 lg:grid-rows-2'} lg:h-[430px]`}>
+              {validImages.slice(1, validImages.length >= 4 ? 5 : 3).map((img, i) => {
+                const realIdx = i + 1
+                const isLastTile = realIdx === (validImages.length >= 4 ? Math.min(4, validImages.length - 1) : Math.min(2, validImages.length - 1))
+                return (
+                  <div
+                    key={img}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setLightboxIndex(realIdx)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        setLightboxIndex(realIdx)
+                      }
+                    }}
+                    className="group relative h-[145px] cursor-pointer overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-sm lg:h-full"
+                    aria-label={`View photo ${realIdx + 1} of ${listing.title}`}
+                  >
+                    <img
+                      src={img}
+                      alt={`${listing.title} photo ${realIdx + 1}`}
+                      onError={() => markFailed(img)}
+                      className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.04]"
+                    />
+                    {isLastTile && (
+                      <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-[#0F2942] shadow-md">
+                        <Camera size={13} className="text-[#F97316]" /> All {validImages.length} photos
+                      </span>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {lightboxIndex !== null && (
+        <Dialog open={true} onOpenChange={(open) => { if (!open) setLightboxIndex(null) }}>
+          <DialogContent className="max-w-4xl border-slate-800 bg-slate-950 p-4 text-white sm:p-6">
+            <DialogHeader className="text-left">
+              <DialogTitle className="truncate pr-8 font-heading text-base font-bold text-white">
+                {listing.title} — Photo {lightboxIndex + 1} of {validImages.length}
+              </DialogTitle>
+              <DialogDescription className="text-xs text-slate-400">
+                {listing.locality}, {listing.city} · Verified real accommodation photo
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="relative flex min-h-[320px] items-center justify-center overflow-hidden rounded-xl bg-black/70 sm:min-h-[460px]">
+              <img
+                src={validImages[lightboxIndex]}
+                alt={`${listing.title} enlarged photo ${lightboxIndex + 1}`}
+                className="max-h-[68vh] w-auto max-w-full object-contain"
+              />
+              {validImages.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Previous photo"
+                    onClick={() => setLightboxIndex((lightboxIndex - 1 + validImages.length) % validImages.length)}
+                    className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#0F2942] shadow-lg transition hover:bg-white"
+                  >
+                    <ChevronLeft size={20} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next photo"
+                    onClick={() => setLightboxIndex((lightboxIndex + 1) % validImages.length)}
+                    className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#0F2942] shadow-lg transition hover:bg-white"
+                  >
+                    <ChevronRight size={20} />
+                  </button>
+                </>
+              )}
+            </div>
+
+            {validImages.length > 1 && (
+              <div className="flex gap-2 overflow-x-auto pb-1">
+                {validImages.map((thumb, idx) => (
+                  <button
+                    key={thumb}
+                    type="button"
+                    onClick={() => setLightboxIndex(idx)}
+                    aria-label={`Select photo ${idx + 1}`}
+                    className={`h-14 w-20 shrink-0 overflow-hidden rounded-lg border-2 transition ${
+                      idx === lightboxIndex ? 'border-[#F97316] opacity-100' : 'border-transparent opacity-55 hover:opacity-90'
+                    }`}
+                  >
+                    <img src={thumb} alt="" className="h-full w-full object-cover" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
+      )}
+    </>
   )
 }
 

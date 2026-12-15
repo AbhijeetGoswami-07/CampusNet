@@ -116,7 +116,7 @@ type ServiceWithDist = {
   address: string;
   timing: string;
   phone: string;
-  rating: number;
+  rating: number | null;
   priceRange: string;
   description?: string;
   source?: string;
@@ -171,7 +171,7 @@ function NearbyServiceCard({ service }: { service: ServiceWithDist }) {
                 {service.priceRange}
               </span>
             )}
-            {isMess && (
+            {isMess && service.rating !== null && service.rating > 0 && (
               <span style={{ fontSize: 12, color: 'var(--muted)', whiteSpace: 'nowrap' }}>
                 <Star size={11} fill="#e67555" color="#e67555" style={{ display: 'inline' }} /> {service.rating}
               </span>
@@ -416,7 +416,7 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
       locality: l.locality,
       timing: '7:30 AM - 10:00 PM',
       phone: l.phoneNumber || '+91 20 2550 0100',
-      rating: l.rating || 4.5,
+      rating: l.rating ?? null,
       latitude: l.latitude,
       longitude: l.longitude,
       priceRange: `₹${l.price.toLocaleString('en-IN')}/mo`,
@@ -435,7 +435,7 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
       locality: l.locality,
       timing: '8:30 AM - 9:30 PM',
       phone: l.phoneNumber || '+91 20 2550 0100',
-      rating: l.rating || 4.5,
+      rating: l.rating ?? null,
       latitude: l.latitude,
       longitude: l.longitude,
       priceRange: '₹40–60/kg',

@@ -623,19 +623,16 @@ function ListingDetailView({ listing, go }: { listing: Listing; go: (page: strin
         <div className="detail-main-content space-y-5">
           <div className="detail-status">
             <VacancyStatus available={listing.available} total={listing.total} />
-            <RatingStars rating={listing.rating ?? 4.7} />
+            <RatingStars rating={listing.rating} userRatingCount={listing.userRatingCount} source={listing.source} />
           </div>
 
           <Tabs defaultValue="overview" className="w-full">
-            <TabsList className="grid h-auto w-full grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-slate-100/80 p-1 sm:grid-cols-4">
+            <TabsList className="grid h-auto w-full grid-cols-3 gap-1 rounded-xl border border-slate-200 bg-slate-100/80 p-1">
               <TabsTrigger value="overview" className="rounded-lg py-2 text-xs font-bold data-[state=active]:bg-white data-[state=active]:text-[#0F2942] data-[state=active]:shadow-sm">
                 Overview
               </TabsTrigger>
               <TabsTrigger value="neighborhood" className="rounded-lg py-2 text-xs font-bold data-[state=active]:bg-white data-[state=active]:text-[#0F2942] data-[state=active]:shadow-sm">
                 Campus & Safety
-              </TabsTrigger>
-              <TabsTrigger value="costs" className="rounded-lg py-2 text-xs font-bold data-[state=active]:bg-white data-[state=active]:text-[#0F2942] data-[state=active]:shadow-sm">
-                Costs
               </TabsTrigger>
               <TabsTrigger value="reviews" className="rounded-lg py-2 text-xs font-bold data-[state=active]:bg-white data-[state=active]:text-[#0F2942] data-[state=active]:shadow-sm">
                 Reviews ({reviews.length})
@@ -699,22 +696,6 @@ function ListingDetailView({ listing, go }: { listing: Listing; go: (page: strin
                       </a>
                     </Button>
                   </div>
-                </CardContent>
-              </Card>
-            </TabsContent>
-
-            <TabsContent value="costs" className="mt-4">
-              <Card className="border-slate-200 bg-white shadow-sm">
-                <CardHeader className="pb-2">
-                  <CardTitle className="font-heading text-base font-bold text-[#0F2942]">
-                    Full Monthly Cost Estimate
-                  </CardTitle>
-                  <CardDescription className="text-xs text-slate-500">
-                    All recurring monthly expenses and one-time refundable deposit shown clearly.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <CostBreakdown listing={listing} />
                 </CardContent>
               </Card>
             </TabsContent>
@@ -832,7 +813,12 @@ export function ListingPage({ id, go }: { id: string; go: (page: string) => void
   return <ListingDetailView listing={listing} go={go} />
 }
 
-export function ProviderProfilePage({ go }: { go: (page: string) => void }) { return <section className="page-section"><div className="profile-header"><div className="profile-avatar">SH</div><div><VerificationBadge /><h1>Sahyadri Student Homes</h1><p>Verified provider · Pune · Responds within 2 hours</p></div></div><div className="provider-layout"><div><h2>About this provider</h2><p>We create calm, well-maintained homes for students and working professionals across Pune. Every space is photographed and availability is confirmed regularly.</p><h2>Current listings</h2>{sampleListings.slice(0, 2).map((listing) => <ListingCard key={listing.id} listing={listing} onOpen={() => go(`listing/${listing.id}`)} />)}</div><aside className="profile-facts"><RatingStars /><span>Member since 2023</span><span><ShieldCheck size={16} /> Identity verified</span><span><CheckCircle2 size={16} /> 18 successful stays</span></aside></div></section> }
+export function ProviderProfilePage({ go }: { go: (page: string) => void }) {
+  const providerStays = sampleListings.slice(0, 2)
+  const ratedStays = providerStays.map((l) => l.rating).filter((r): r is number => r !== null && r > 0)
+  const avgRating = ratedStays.length ? Number((ratedStays.reduce((a, b) => a + b, 0) / ratedStays.length).toFixed(1)) : null
+  return <section className="page-section"><div className="profile-header"><div className="profile-avatar">SH</div><div><VerificationBadge /><h1>Sahyadri Student Homes</h1><p>Verified provider · Pune · Responds within 2 hours</p></div></div><div className="provider-layout"><div><h2>About this provider</h2><p>We create calm, well-maintained homes for students and working professionals across Pune. Every space is photographed and availability is confirmed regularly.</p><h2>Current listings</h2>{providerStays.map((listing) => <ListingCard key={listing.id} listing={listing} onOpen={() => go(`listing/${listing.id}`)} />)}</div><aside className="profile-facts"><RatingStars rating={avgRating} source={avgRating ? 'Google Maps Verified' : undefined} /><span>Member since 2023</span><span><ShieldCheck size={16} /> Identity verified</span><span><CheckCircle2 size={16} /> 18 successful stays</span></aside></div></section>
+}
 
 export function Workspace({ role, go }: { role: 'student' | 'provider' | 'admin'; go: (page: string) => void }) {
   const isStudent = role === 'student';

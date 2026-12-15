@@ -51,7 +51,7 @@ export type Service = {
   locality: string;
   timing: string;
   phone: string;
-  rating: number;
+  rating: number | null;
   latitude: number;
   longitude: number;
   priceRange: string;
@@ -102,7 +102,7 @@ import extraServicesJson from './data/services-extra.json';
 
 export const puneListings: PuneListing[] = realListingsJson as PuneListing[];
 
-export const puneServices: Service[] = [
+const rawPuneServices: Service[] = [
   // Mess & Tiffin Services
   {
     id: 'annapurna-mess',
@@ -584,6 +584,12 @@ export const puneServices: Service[] = [
   },
   ...(extraServicesJson as Service[])
 ];
+
+/** Preserves ratings strictly for services backed by a verified external source (otherwise null). */
+export const puneServices: Service[] = rawPuneServices.map((s) => ({
+  ...s,
+  rating: s.source && s.rating !== null && s.rating > 0 ? s.rating : null,
+}));
 
 export const puneColleges: College[] = [
   {

@@ -113,7 +113,13 @@ function mapListing(row: any): Listing {
     travelCost: row.travel_cost_estimate === null || row.travel_cost_estimate === undefined ? null : Number(row.travel_cost_estimate),
     securityDeposit: row.security_deposit === null || row.security_deposit === undefined ? null : Number(row.security_deposit),
     distance: row.distance_km === null || row.distance_km === undefined ? null : Number(row.distance_km),
-    rating: summary?.average_rating === null || summary?.average_rating === undefined ? null : Number(summary.average_rating),
+    rating:
+      summary?.average_rating === null ||
+      summary?.average_rating === undefined ||
+      Number(summary.average_rating) <= 0 ||
+      (summary.approved_review_count !== undefined && Number(summary.approved_review_count) === 0)
+        ? null
+        : Number(summary.average_rating),
     lastVerifiedAt: row.last_verified_at ?? null,
     available: row.available_capacity ?? 0,
     total: row.total_capacity ?? 0,

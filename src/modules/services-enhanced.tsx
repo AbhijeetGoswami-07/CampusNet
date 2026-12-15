@@ -88,22 +88,24 @@ function ServiceCard({
         >
           {CATEGORY_LABELS[service.category] || service.category}
         </span>
-        <span
-          className="service-rating"
-          style={{
-            position: 'absolute',
-            top: 10,
-            right: 10,
-            background: 'rgba(255, 255, 255, 0.95)',
-            backdropFilter: 'blur(4px)',
-            padding: '3px 8px',
-            borderRadius: 14,
-            fontWeight: 700,
-            boxShadow: '0 2px 6px rgba(0,0,0,0.12)'
-          }}
-        >
-          <Star size={12} fill="#d97706" color="#d97706" /> {service.rating}
-        </span>
+        {service.rating !== null && service.rating > 0 && (
+          <span
+            className="service-rating"
+            style={{
+              position: 'absolute',
+              top: 10,
+              right: 10,
+              background: 'rgba(255, 255, 255, 0.95)',
+              backdropFilter: 'blur(4px)',
+              padding: '3px 8px',
+              borderRadius: 14,
+              fontWeight: 700,
+              boxShadow: '0 2px 6px rgba(0,0,0,0.12)'
+            }}
+          >
+            <Star size={12} fill="#d97706" color="#d97706" /> {service.rating}
+          </span>
+        )}
       </div>
 
       <div style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 7, flex: 1 }}>
@@ -423,7 +425,7 @@ export function EnhancedServicesPage({ initialCategory = '' }: { initialCategory
                     <div style="font-weight: 800; color: ${badgeColor}; font-size: 11px; text-transform: uppercase;">${badgeText}</div>
                     <div style="font-weight: 700; font-size: 14px; margin: 3px 0 2px;">${s.name}</div>
                     <div style="color: #64748b; font-size: 12px;">${s.address}</div>
-                    <div style="color: #475569; font-size: 12px; margin: 2px 0 8px;"><strong>${s.priceRange}</strong> · ⭐ ${s.rating} · ${s.timing}</div>
+                    <div style="color: #475569; font-size: 12px; margin: 2px 0 8px;"><strong>${s.priceRange}</strong>${s.rating !== null && s.rating > 0 ? ` · ⭐ ${s.rating}` : ''} · ${s.timing}</div>
                     <div style="display: flex; gap: 6px;">
                       <a href="tel:${s.phone}" style="background: #f1f5f9; color: #1e293b; padding: 6px 10px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: 600;">📞 Call</a>
                       <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${s.name}, ${s.address}, Pune`)}" target="_blank" rel="noopener noreferrer" style="background: ${badgeColor}; color: #ffffff; padding: 6px 10px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: 600;">Google Maps ↗</a>
@@ -450,7 +452,7 @@ export function EnhancedServicesPage({ initialCategory = '' }: { initialCategory
                     <span>{CATEGORY_LABELS[s.category] || s.category}</span>
                     <span>{s.address}</span>
                     <span>{s.timing}</span>
-                    <span><strong>{s.priceRange}</strong> · ⭐ {s.rating}</span>
+                    <span><strong>{s.priceRange}</strong>{s.rating !== null && s.rating > 0 ? ` · ⭐ ${s.rating}` : ''}</span>
                     <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
                       <a href={`tel:${s.phone}`} style={{ color: 'var(--coral)', fontWeight: 600, fontSize: 12 }}>
                         📞 Call {s.phone}
