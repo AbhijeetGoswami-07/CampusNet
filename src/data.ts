@@ -119,61 +119,54 @@ export function normalizeIndianPhone(input: string): string | null {
   return `+91 ${tenDigits.slice(0, 5)} ${tenDigits.slice(5)}`
 }
 
-/** Initiates a phone OTP challenge (uses Supabase Phone Auth if configured, otherwise in-app OTP verification). */
+/** Initiates a real SMS OTP via Supabase Phone Auth (`phone_change`) for the signed-in user. */
 export async function requestPhoneOtpChallenge(
   rawPhone: string
-): Promise<{ normalizedPhone: string; mode: 'supabase' | 'in_app'; demoOtp?: string }> {
+): Promise<{ normalizedPhone: string }> {
   const normalizedPhone = normalizeIndianPhone(rawPhone)
   if (!normalizedPhone) {
     throw new Error('Enter a valid 10-digit Indian mobile number starting with 6–9 (e.g. +91 98200 12345).')
   }
 
-  const e164 = normalizedPhone.replace(/\s+/g, '')
-  if (supabase) {
-    try {
-      const { data } = await supabase.auth.getUser()
-      if (data?.user) {
-        const { error } = await supabase.auth.updateUser({ phone: e164 })
-        if (!error) {
-          return { normalizedPhone, mode: 'supabase' }
-        }
-      }
-    } catch {
-      // Fall back cleanly when SMS provider is not configured on Supabase
-    }
+  if (!supabase) {
+    throw new Error('SMS OTP requires Supabase Phone Auth. Connect Supabase and an SMS provider (Twilio / MSG91 / Vonage) first.')
   }
 
-  const demoOtp = String(Math.floor(100000 + Math.random() * 900000))
-  return { normalizedPhone, mode: 'in_app', demoOtp }
+  const { data } = await supabase.auth.getUser()
+  if (!data?.user) {
+    throw new Error('Please sign in with your account first, then request an SMS OTP from Profile Settings.')
+  }
+
+  const e164 = normalizedPhone.replace(/\s+/g, '')
+  const { error } = await supabase.auth.updateUser({ phone: e164 })
+  if (error) {
+    throw new Error(
+      `SMS OTP could not be sent to ${normalizedPhone} (${error.message}). Enable Phone Auth & an SMS provider (Twilio, MSG91, or Vonage) in Supabase → Authentication → Providers → Phone.`
+    )
+  }
+
+  return { normalizedPhone }
 }
 
-/** Verifies an entered 6-digit OTP code for the normalized Indian phone number. */
+/** Verifies the 6-digit SMS OTP sent to the user's mobile number via Supabase Auth. */
 export async function verifyPhoneOtpChallenge(
   normalizedPhone: string,
-  otpInput: string,
-  mode: 'supabase' | 'in_app',
-  expectedDemoOtp?: string
+  otpInput: string
 ): Promise<boolean> {
   const token = otpInput.replace(/[^\d]/g, '').trim()
   if (token.length !== 6) {
-    throw new Error('Please enter the 6-digit verification code.')
+    throw new Error('Please enter the 6-digit SMS OTP received on your phone.')
   }
 
-  if (mode === 'supabase' && supabase) {
-    const e164 = normalizedPhone.replace(/\s+/g, '')
-    const { error } = await supabase.auth.verifyOtp({
-      phone: e164,
-      token,
-      type: 'phone_change',
-    })
-    if (error) {
-      throw new Error(error.message || 'Invalid or expired SMS OTP.')
-    }
-    return true
-  }
-
-  if (!expectedDemoOtp || token !== expectedDemoOtp) {
-    throw new Error('Incorrect OTP code. Please check the 6-digit code and try again.')
+  const client = requireSupabase()
+  const e164 = normalizedPhone.replace(/\s+/g, '')
+  const { error } = await client.auth.verifyOtp({
+    phone: e164,
+    token,
+    type: 'phone_change',
+  })
+  if (error) {
+    throw new Error(error.message || 'Invalid or expired SMS OTP. Please check your messages and try again.')
   }
   return true
 }

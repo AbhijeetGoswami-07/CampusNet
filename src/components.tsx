@@ -2001,7 +2001,7 @@ export function ToastViewport() {
   )
 }
 
-/** Indian phone number input with mandatory OTP verification before saving a non-empty number. */
+/** Indian phone number input with mandatory SMS OTP verification before saving. */
 export function PhoneVerificationField({
   id = 'phone-input',
   label = 'Phone / WhatsApp Number',
@@ -2019,7 +2019,7 @@ export function PhoneVerificationField({
   onVerified: (normalizedPhone: string) => void
   placeholder?: string
 }) {
-  const [challenge, setChallenge] = useState<{ normalizedPhone: string; mode: 'supabase' | 'in_app'; demoOtp?: string } | null>(null)
+  const [challengePhone, setChallengePhone] = useState<string | null>(null)
   const [otpInput, setOtpInput] = useState('')
   const [busy, setBusy] = useState(false)
   const [fieldError, setFieldError] = useState('')
@@ -2033,29 +2033,30 @@ export function PhoneVerificationField({
     setBusy(true)
     try {
       const res = await requestPhoneOtpChallenge(value)
-      setChallenge(res)
+      setChallengePhone(res.normalizedPhone)
       setOtpInput('')
+      notifyToast(`SMS OTP sent to ${res.normalizedPhone}. Check your phone messages.`, 'info')
     } catch (err) {
-      setChallenge(null)
-      setFieldError(err instanceof Error ? err.message : 'Could not start phone verification.')
+      setChallengePhone(null)
+      setFieldError(err instanceof Error ? err.message : 'Could not send SMS OTP.')
     } finally {
       setBusy(false)
     }
   }
 
   const handleVerifyOtp = async () => {
-    if (!challenge) return
+    if (!challengePhone) return
     setFieldError('')
     setBusy(true)
     try {
-      await verifyPhoneOtpChallenge(challenge.normalizedPhone, otpInput, challenge.mode, challenge.demoOtp)
-      onChange(challenge.normalizedPhone)
-      onVerified(challenge.normalizedPhone)
-      setChallenge(null)
+      await verifyPhoneOtpChallenge(challengePhone, otpInput)
+      onChange(challengePhone)
+      onVerified(challengePhone)
+      setChallengePhone(null)
       setOtpInput('')
-      notifyToast('Phone number authenticated and verified!', 'success')
+      notifyToast('Phone number verified via SMS OTP!', 'success')
     } catch (err) {
-      setFieldError(err instanceof Error ? err.message : 'OTP verification failed.')
+      setFieldError(err instanceof Error ? err.message : 'SMS OTP verification failed.')
     } finally {
       setBusy(false)
     }
@@ -2070,11 +2071,11 @@ export function PhoneVerificationField({
         {trimmed ? (
           isVerified ? (
             <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
-              <ShieldCheck size={11} /> OTP Verified
+              <ShieldCheck size={11} /> SMS Verified
             </span>
           ) : (
             <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800">
-              Needs OTP Verification
+              Needs SMS OTP
             </span>
           )
         ) : null}
@@ -2089,7 +2090,7 @@ export function PhoneVerificationField({
             value={value}
             onChange={(e) => {
               setFieldError('')
-              setChallenge(null)
+              setChallengePhone(null)
               onChange(e.target.value)
             }}
             placeholder={placeholder}
@@ -2104,17 +2105,15 @@ export function PhoneVerificationField({
             onClick={() => void handleSendOtp()}
             className="h-10 shrink-0 rounded-xl bg-[#0F2942] px-3.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#1E3A5F] disabled:opacity-60"
           >
-            {busy ? 'Sending...' : challenge ? 'Resend OTP' : 'Verify OTP'}
+            {busy ? 'Sending...' : challengePhone ? 'Resend SMS' : 'Send SMS OTP'}
           </button>
         )}
       </div>
 
-      {challenge && !isVerified && (
+      {challengePhone && !isVerified && (
         <div className="rounded-xl border border-orange-200 bg-orange-50/70 p-3 space-y-2">
           <p className="text-[11px] font-semibold text-[#0F2942]">
-            {challenge.mode === 'supabase'
-              ? `Enter the 6-digit SMS OTP sent to ${challenge.normalizedPhone}:`
-              : `Enter verification code ${challenge.demoOtp} to authenticate ${challenge.normalizedPhone}:`}
+            Enter the 6-digit SMS OTP sent to {challengePhone}:
           </p>
           <div className="flex items-center gap-2">
             <input
@@ -2140,7 +2139,7 @@ export function PhoneVerificationField({
       )}
 
       {fieldError && (
-        <p className="text-xs font-semibold text-rose-600">
+        <p className="text-xs font-semibold leading-relaxed text-rose-600">
           {fieldError}
         </p>
       )}

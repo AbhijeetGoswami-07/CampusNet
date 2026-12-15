@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight, BarChart3, Building2, CheckCircle2, CheckSquare, ClipboardList, Compass, FileText, Heart, Image as ImageIcon, IndianRupee, Map, MapPin, MessageSquare, Plus, Scale, Search, Settings, ShieldCheck, Shirt, Square, Star, Upload, UserCheck, Users, Utensils, Wifi, X } from 'lucide-react'
-import { CategorySelector, ComparisonTable, CostBreakdown, EmptyState, EnquiryModal, FilterSidebar, ImageGallery, Listing, ListingCard, LoadingState, MapView, PhoneVerificationField, RatingStars, ReportListingModal, RoleBanner, SearchBar, VerificationBadge, VacancyFreshness, VacancyStatus, findLocalListingById, getProviderDraftListings, sampleListings } from './components'
+import { CategorySelector, ComparisonTable, CostBreakdown, EmptyState, EnquiryModal, FilterSidebar, ImageGallery, Listing, ListingCard, LoadingState, MapView, RatingStars, ReportListingModal, RoleBanner, SearchBar, VerificationBadge, VacancyFreshness, VacancyStatus, findLocalListingById, getProviderDraftListings, sampleListings } from './components'
 import SpotlightCard from '@/components/SpotlightCard'
 import CountUp from '@/components/CountUp'
 import AnimatedContent from '@/components/AnimatedContent'
@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { clearComparedListings, confirmVacancy, createListing, fetchListingReviews, fetchListings, fetchMyEnquiries, fetchProviderListings, fetchSaved, getComparedListingIds, getComparedListings, getProfileGender, isListingCompared, isListingSaved, isUuid, normalizeIndianPhone, notifyToast, toggleComparedListing, toggleCompareWithToast, getListing, parseNaturalSearch, reportListing, sendEnquiry, submitReview, toggleSaved, type ListingFilters, type ListingReview } from './data'
+import { clearComparedListings, confirmVacancy, createListing, fetchListingReviews, fetchListings, fetchMyEnquiries, fetchProviderListings, fetchSaved, getComparedListingIds, getComparedListings, getProfileGender, isListingCompared, isListingSaved, isUuid, notifyToast, toggleComparedListing, toggleCompareWithToast, getListing, parseNaturalSearch, reportListing, sendEnquiry, submitReview, toggleSaved, type ListingFilters, type ListingReview } from './data'
 import { supabase } from './supabase'
 
 /** Landing page featuring hero search, module spotlight cards, and housing-only Pune stays. */
@@ -1036,8 +1036,6 @@ export function AuthPage({ register: initialRegister, go }: { register?: boolean
   const [role, setRole] = useState<'student' | 'provider'>('student');
   const [college, setCollege] = useState('COEP Technological University');
   const [gender, setGender] = useState<'' | 'Women' | 'Men'>('');
-  const [phone, setPhone] = useState('');
-  const [verifiedPhone, setVerifiedPhone] = useState('');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [busy, setBusy] = useState(false);
@@ -1085,21 +1083,6 @@ export function AuthPage({ register: initialRegister, go }: { register?: boolean
       return;
     }
 
-    const trimmedPhone = phone.trim();
-    let validatedPhone = '';
-    if (isRegister && trimmedPhone) {
-      const normalized = normalizeIndianPhone(trimmedPhone);
-      if (!normalized) {
-        setError('Please enter a valid 10-digit Indian mobile number starting with 6–9.');
-        return;
-      }
-      if (!verifiedPhone || normalized !== verifiedPhone) {
-        setError('Please complete OTP verification on your phone number before creating your account (or leave it empty).');
-        return;
-      }
-      validatedPhone = normalized;
-    }
-
     setBusy(true);
 
     try {
@@ -1114,8 +1097,6 @@ export function AuthPage({ register: initialRegister, go }: { register?: boolean
                 role,
                 college: role === 'student' ? college : undefined,
                 gender: gender || undefined,
-                phone: validatedPhone || undefined,
-                phone_verified: Boolean(validatedPhone),
               },
             },
           });
@@ -1140,8 +1121,6 @@ export function AuthPage({ register: initialRegister, go }: { register?: boolean
             role,
             college: role === 'student' ? college : undefined,
             gender: gender || '',
-            phone: validatedPhone || undefined,
-            phoneVerified: Boolean(validatedPhone),
           };
           localStorage.setItem('campusnet_session', JSON.stringify({ user: supaUser, role }));
           window.dispatchEvent(new Event('campusnet_auth_change'));
@@ -1234,8 +1213,6 @@ export function AuthPage({ register: initialRegister, go }: { register?: boolean
           role,
           college: role === 'student' ? college : undefined,
           gender: gender || '',
-          phone: validatedPhone || undefined,
-          phoneVerified: Boolean(validatedPhone),
         };
 
         storedUsers.push(newUser);
@@ -1465,15 +1442,9 @@ export function AuthPage({ register: initialRegister, go }: { register?: boolean
                 </>
               )}
 
-              <PhoneVerificationField
-                id="register-phone"
-                label="Phone Number (Optional — OTP Verified)"
-                value={phone}
-                verifiedPhone={verifiedPhone}
-                onChange={setPhone}
-                onVerified={setVerifiedPhone}
-                placeholder="+91 98200 12345"
-              />
+              <p style={{ margin: '2px 0 0', fontSize: 11.5, color: '#64748b', lineHeight: 1.45 }}>
+                📱 Add & verify your mobile number via SMS OTP inside Profile Settings after signing in.
+              </p>
             </>
           )}
 

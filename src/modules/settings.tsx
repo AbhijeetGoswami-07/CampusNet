@@ -167,7 +167,7 @@ export function SettingsPage({ role: initialRole, go }: SettingsPageProps) {
         return
       }
       if (!verifiedPhone || normalized !== verifiedPhone) {
-        setErrorMsg('Please verify your phone number using "Verify OTP" before saving (or leave it empty).')
+        setErrorMsg('Please verify your phone number via SMS OTP ("Send SMS OTP") before saving (or leave it empty).')
         setSaving(false)
         return
       }
