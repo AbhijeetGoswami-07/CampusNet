@@ -142,7 +142,11 @@ export function validateNaturalSearchFilters(value: unknown): NaturalSearchFilte
 	if (!value || typeof value !== 'object') throw new Error('The search assistant returned an invalid filter set.')
 	const input = value as Record<string, unknown>
 	const result: NaturalSearchFilters = {}
-	if (input.category !== undefined) { if (!['flat', 'hostel', 'pg', 'mess', 'laundry'].includes(String(input.category))) throw new Error('The search assistant returned an unsupported category.'); result.category = String(input.category) }
+	if (input.category !== undefined) {
+		const normalizedCat = String(input.category).toLowerCase()
+		if (!['flat', 'hostel', 'pg', 'mess', 'laundry'].includes(normalizedCat)) throw new Error('The search assistant returned an unsupported category.')
+		result.category = normalizedCat === 'pg' ? 'PG' : normalizedCat.charAt(0).toUpperCase() + normalizedCat.slice(1)
+	}
 	if (input.college_name !== undefined) { if (typeof input.college_name !== 'string' || input.college_name.length > 120) throw new Error('The college name filter is invalid.'); result.collegeName = input.college_name }
 	for (const [key, target] of [['max_total_monthly_cost', 'maxTotal'], ['max_distance_km', 'maxDistance']] as const) { if (input[key] !== undefined) { const number = Number(input[key]); if (!Number.isFinite(number) || number < 0 || number > 1000000) throw new Error('The search assistant returned an invalid numeric filter.'); result[target] = number } }
 	if (input.gender_preference !== undefined) { if (typeof input.gender_preference !== 'string' || input.gender_preference.length > 60) throw new Error('The gender preference filter is invalid.'); result.gender = input.gender_preference }
@@ -165,13 +169,19 @@ export function parseNaturalSearchLocally(prompt: string): ListingFilters {
   if (/\b(?:girls?|gris|grls|women|woman|ladies|female)\b/i.test(lower)) filters.gender = 'Women'
   else if (/\b(?:boys?|men|man|gents|male)\b/i.test(lower)) filters.gender = 'Men'
 
-  const costMatch = lower.match(/(?:below|under|max|maximum|less than|upto|up to|budget|within)\s*(?:rs\.?|inr|₹)?\s*(\d[\d,]*)/i)
-    || lower.match(/(?:rs\.?|inr|₹)\s*(\d[\d,]*)/i)
-  if (costMatch) {
-    const amount = Number(costMatch[1].replace(/,/g, ''))
+  // Extract budget/cost while ignoring distance numbers like "within 2 km" and supporting "10k" shorthand
+  const sanitizedForCost = lower.replace(/\d+(?:\.\d+)?\s*(?:km|kms|kilometer|kilometers|m|meter|meters)\b/gi, ' ')
+  const costMatches = [
+    ...sanitizedForCost.matchAll(/(?:below|under|max|maximum|less than|upto|up to|budget|within)\s*(?:rs\.?|inr|₹)?\s*(\d[\d,]*(?:\.\d+)?)\s*(k)?\b/gi),
+    ...sanitizedForCost.matchAll(/(?:rs\.?|inr|₹)\s*(\d[\d,]*(?:\.\d+)?)\s*(k)?\b/gi),
+  ]
+  for (const match of costMatches) {
+    const rawNum = Number(match[1].replace(/,/g, ''))
+    const amount = match[2] ? rawNum * 1000 : rawNum
     if (Number.isFinite(amount) && amount >= 500) {
-      if (/\btotal\b/i.test(lower)) filters.maxTotal = amount
-      else filters.maxRent = amount
+      if (/\btotal\b/i.test(lower)) filters.maxTotal = Math.round(amount)
+      else filters.maxRent = Math.round(amount)
+      break
     }
   }
 

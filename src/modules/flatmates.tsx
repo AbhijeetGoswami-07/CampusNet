@@ -21,10 +21,31 @@ function FlatmateCard({
   isConnected?: boolean;
   onToggleSave: (id: string) => void;
 }) {
+  const [avatarFailed, setAvatarFailed] = useState(false)
+  const initials = profile.name
+    .split(' ')
+    .map((n) => n[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase()
   return (
     <article className="flatmate-card">
       <div className="flatmate-card-header">
-        <img src={profile.avatar} alt={profile.name} className="flatmate-avatar" />
+        {profile.avatar && !avatarFailed ? (
+          <img
+            src={profile.avatar}
+            alt={profile.name}
+            className="flatmate-avatar"
+            onError={() => setAvatarFailed(true)}
+          />
+        ) : (
+          <div
+            className="flatmate-avatar flex items-center justify-center bg-[#0F2942] font-heading text-sm font-extrabold text-white"
+            aria-label={profile.name}
+          >
+            {initials}
+          </div>
+        )}
         <div className="flatmate-identity">
           <h3>{profile.name}</h3>
           <p className="flatmate-college"><GraduationCap size={13} /> {profile.college}</p>

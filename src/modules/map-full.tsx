@@ -95,7 +95,7 @@ export function FullMapPage({ go }: { go: (page: string) => void }) {
   }
 
   const googleMapsSearchUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    (searchQuery.trim() || selectedLocality === 'all' ? 'Student Accommodations and Colleges' : selectedLocality) + ' Pune'
+    (searchQuery.trim() || (selectedLocality === 'all' ? 'Student Accommodations and Colleges' : selectedLocality)) + ' Pune'
   )}`
 
   const filteredListings = puneListings.filter(l => {
@@ -248,21 +248,42 @@ export function FullMapPage({ go }: { go: (page: string) => void }) {
         </a>
       </div>
 
-      {/* Locality Quick Jump Chips */}
-      <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 10, marginBottom: 14 }}>
-        <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--muted)', alignSelf: 'center', marginRight: 4, whiteSpace: 'nowrap' }}>
-          <MapPin size={13} style={{ display: 'inline' }} /> Jump to Area:
-        </span>
-        {localities.map(loc => (
+      {/* Locality Quick Jump Chips + Map Engine Switcher */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 14 }}>
+        <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4, flex: 1 }}>
+          <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--muted)', alignSelf: 'center', marginRight: 4, whiteSpace: 'nowrap' }}>
+            <MapPin size={13} style={{ display: 'inline' }} /> Jump to Area:
+          </span>
+          {localities.map(loc => (
+            <button
+              key={loc}
+              className={`service-tab ${selectedLocality === loc ? 'service-tab-active' : ''}`}
+              onClick={() => handleLocalityClick(loc)}
+              style={{ padding: '6px 14px', fontSize: 12, whiteSpace: 'nowrap' }}
+            >
+              {loc === 'all' ? '🌐 All Pune' : loc}
+            </button>
+          ))}
+        </div>
+
+        <div className="map-engine-switcher">
           <button
-            key={loc}
-            className={`service-tab ${selectedLocality === loc ? 'service-tab-active' : ''}`}
-            onClick={() => handleLocalityClick(loc)}
-            style={{ padding: '6px 14px', fontSize: 12, whiteSpace: 'nowrap' }}
+            type="button"
+            className={`map-engine-btn ${mapEngine === 'google' ? 'active' : ''}`}
+            onClick={() => setMapEngine('google')}
+            title="Google Maps JavaScript API with Satellite & Street View"
           >
-            {loc === 'all' ? '🌐 All Pune' : loc}
+            🗺️ Google Maps (Precise)
           </button>
-        ))}
+          <button
+            type="button"
+            className={`map-engine-btn ${mapEngine === 'leaflet' ? 'active' : ''}`}
+            onClick={() => setMapEngine('leaflet')}
+            title="OpenStreetMap Standard Tiles"
+          >
+            🌍 OpenStreetMap
+          </button>
+        </div>
       </div>
 
       <div className="full-map-wrap">
@@ -271,6 +292,7 @@ export function FullMapPage({ go }: { go: (page: string) => void }) {
             center={{ lat: (mapCenter as [number, number])[0], lng: (mapCenter as [number, number])[1] }}
             zoom={mapZoom}
             markers={googleMarkers}
+            onSwitchToOsm={() => setMapEngine('leaflet')}
             className="leaflet-map full-page-map"
           />
         ) : (

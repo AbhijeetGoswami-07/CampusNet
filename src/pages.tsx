@@ -314,32 +314,45 @@ export function HomePage({ go }: { go: (page: string) => void }) {
             <ListingCard key={listing.id} listing={listing} onOpen={() => go(`listing/${listing.id}`)} />
           ))}
         </div>
-        <div style={{ textAlign: 'center', marginTop: 32, display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap' }}>
-          {!showAllHomes ? (
+        {activePool.length > 9 && (
+          <div style={{ textAlign: 'center', marginTop: 32, display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap' }}>
+            {!showAllHomes ? (
+              <button
+                className="outline-button"
+                style={{ padding: '12px 24px', fontSize: 13 }}
+                onClick={() => setShowAllHomes(true)}
+              >
+                Show all {activePool.length} verified homes ({Math.max(0, activePool.length - 9)} more)
+              </button>
+            ) : (
+              <button
+                className="outline-button"
+                style={{ padding: '12px 24px', fontSize: 13 }}
+                onClick={() => setShowAllHomes(false)}
+              >
+                Show 3 rows only
+              </button>
+            )}
             <button
-              className="outline-button"
-              style={{ padding: '12px 24px', fontSize: 13 }}
-              onClick={() => setShowAllHomes(true)}
+              className="solid-button"
+              style={{ padding: '12px 28px', fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 8 }}
+              onClick={() => go('search')}
             >
-              Show all {housingListings.length} verified homes ({Math.max(0, housingListings.length - 9)} more)
+              Explore on Interactive Map <ArrowRight size={16} />
             </button>
-          ) : (
+          </div>
+        )}
+        {activePool.length <= 9 && (
+          <div style={{ textAlign: 'center', marginTop: 32 }}>
             <button
-              className="outline-button"
-              style={{ padding: '12px 24px', fontSize: 13 }}
-              onClick={() => setShowAllHomes(false)}
+              className="solid-button"
+              style={{ padding: '12px 28px', fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 8 }}
+              onClick={() => go('search')}
             >
-              Show 3 rows only
+              Explore on Interactive Map <ArrowRight size={16} />
             </button>
-          )}
-          <button
-            className="solid-button"
-            style={{ padding: '12px 28px', fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 8 }}
-            onClick={() => go('search')}
-          >
-            Explore on Interactive Map <ArrowRight size={16} />
-          </button>
-        </div>
+          </div>
+        )}
       </section>
 
       <AnimatedContent
@@ -1508,7 +1521,7 @@ export function ModulePage({ title, eyebrow, role, go }: { title: string; eyebro
   const isEnquiries = normalized.includes('enquir');
   const isReviews = normalized.includes('review');
   const isReports = normalized.includes('report');
-  const isMyListings = normalized.includes('my listings') || normalized.includes('edit listing');
+  const isMyListings = normalized.includes('my listings') || normalized.includes('edit listing') || normalized.includes('pending listings');
 
   const [enquiries, setEnquiries] = useState<any[]>([]);
   const [reviews, setReviews] = useState<any[]>([]);
@@ -2645,79 +2658,87 @@ export function CompareSearchPage({
     }
   }, [activeFilters.query, activeFilters.category, activeFilters.roomType, activeFilters.gender])
 
-  const available = useMemo(() => {
-    return baseListings.filter((item) => {
-      if (activeFilters.query) {
-        const q = activeFilters.query.toLowerCase().trim()
-        const matchedCollege = puneColleges.find(
-          (c) =>
-            c.name.toLowerCase().includes(q) ||
-            c.shortName.toLowerCase() === q ||
-            q.includes(c.shortName.toLowerCase())
-        )
-        const withinCollegeRadius = (() => {
-          if (!matchedCollege || item.latitude === null || item.longitude === null) return false
-          const dLat = (item.latitude - matchedCollege.latitude) * 111.32
-          const dLon = (item.longitude - matchedCollege.longitude) * 111.32 * Math.cos(matchedCollege.latitude * (Math.PI / 180))
-          const km = Math.sqrt(dLat * dLat + dLon * dLon)
-          return km <= (activeFilters.maxDistance ?? 3.5)
-        })()
-        const matchesQuery =
-          withinCollegeRadius ||
-          item.title.toLowerCase().includes(q) ||
-          item.locality.toLowerCase().includes(q) ||
-          item.city.toLowerCase().includes(q) ||
-          item.category.toLowerCase().includes(q) ||
-          item.roomType.toLowerCase().includes(q) ||
-          (item.collegeName && item.collegeName.toLowerCase().includes(q))
-        if (!matchesQuery) return false
-      }
-      if (activeFilters.collegeName) {
-        const col = activeFilters.collegeName.toLowerCase().trim()
-        if (!item.collegeName || !item.collegeName.toLowerCase().includes(col)) {
-          return false
-        }
-      }
-      if (activeFilters.category && activeFilters.category !== 'all') {
-        const cat = activeFilters.category.toLowerCase().replace(/s$/, '')
-        const itemCat = item.category.toLowerCase().replace(/s$/, '')
-        if (!itemCat.includes(cat) && !cat.includes(itemCat)) return false
-      }
-      if (activeFilters.maxRent && item.price > activeFilters.maxRent) {
+  const matchesFilters = (item: Listing, filters: ListingFilters, includeCategory: boolean) => {
+    if (filters.query) {
+      const q = filters.query.toLowerCase().trim()
+      const matchedCollege = puneColleges.find(
+        (c) =>
+          c.name.toLowerCase().includes(q) ||
+          c.shortName.toLowerCase() === q ||
+          q.includes(c.shortName.toLowerCase())
+      )
+      const withinCollegeRadius = (() => {
+        if (!matchedCollege || item.latitude === null || item.longitude === null) return false
+        const dLat = (item.latitude - matchedCollege.latitude) * 111.32
+        const dLon = (item.longitude - matchedCollege.longitude) * 111.32 * Math.cos(matchedCollege.latitude * (Math.PI / 180))
+        const km = Math.sqrt(dLat * dLat + dLon * dLon)
+        return km <= (filters.maxDistance ?? 3.5)
+      })()
+      const matchesQuery =
+        withinCollegeRadius ||
+        item.title.toLowerCase().includes(q) ||
+        item.locality.toLowerCase().includes(q) ||
+        item.city.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q) ||
+        item.roomType.toLowerCase().includes(q) ||
+        (item.collegeName && item.collegeName.toLowerCase().includes(q))
+      if (!matchesQuery) return false
+    }
+    if (filters.collegeName) {
+      const col = filters.collegeName.toLowerCase().trim()
+      if (!item.collegeName || !item.collegeName.toLowerCase().includes(col)) {
         return false
       }
-      if (activeFilters.roomType && item.roomType.toLowerCase() !== activeFilters.roomType.toLowerCase()) {
+    }
+    if (includeCategory && filters.category && filters.category !== 'all') {
+      const cat = filters.category.toLowerCase().replace(/s$/, '')
+      const itemCat = item.category.toLowerCase().replace(/s$/, '')
+      if (!itemCat.includes(cat) && !cat.includes(itemCat)) return false
+    }
+    if (filters.maxRent && item.price > filters.maxRent) {
+      return false
+    }
+    if (filters.roomType && item.roomType.toLowerCase() !== filters.roomType.toLowerCase()) {
+      return false
+    }
+    if (filters.gender && filters.gender !== 'Any' && filters.gender !== 'any preference') {
+      if (item.genderPreference.toLowerCase() !== filters.gender.toLowerCase()) {
         return false
       }
-      if (activeFilters.gender && activeFilters.gender !== 'Any' && activeFilters.gender !== 'any preference') {
-        if (item.genderPreference.toLowerCase() !== activeFilters.gender.toLowerCase()) {
-          return false
-        }
-      }
-      if (activeFilters.recentlyVerified && !item.verified) {
+    }
+    if (filters.recentlyVerified && !item.verified) {
+      return false
+    }
+    if (filters.food && !item.food) {
+      return false
+    }
+    if (filters.wifi && !item.wifi) {
+      return false
+    }
+    if (filters.laundry && !item.laundry) {
+      return false
+    }
+    if (filters.maxDistance !== undefined && item.distance !== null && item.distance > filters.maxDistance) {
+      return false
+    }
+    if (filters.maxTotal !== undefined) {
+      const total = [item.price, item.foodCost, item.electricityCost, item.wifiCost, item.laundryCost, item.maintenanceCost, item.travelCost].reduce<number>((sum: number, value: number | null) => sum + (value ?? 0), 0)
+      if (total > filters.maxTotal) {
         return false
       }
-      if (activeFilters.food && !item.food) {
-        return false
-      }
-      if (activeFilters.wifi && !item.wifi) {
-        return false
-      }
-      if (activeFilters.laundry && !item.laundry) {
-        return false
-      }
-      if (activeFilters.maxDistance !== undefined && item.distance !== null && item.distance > activeFilters.maxDistance) {
-        return false
-      }
-      if (activeFilters.maxTotal !== undefined) {
-        const total = [item.price, item.foodCost, item.electricityCost, item.wifiCost, item.laundryCost, item.maintenanceCost, item.travelCost].reduce<number>((sum: number, value: number | null) => sum + (value ?? 0), 0)
-        if (total > activeFilters.maxTotal) {
-          return false
-        }
-      }
-      return true
-    })
-  }, [baseListings, activeFilters])
+    }
+    return true
+  }
+
+  const categoryScoped = useMemo(
+    () => baseListings.filter((item) => matchesFilters(item, activeFilters, false)),
+    [baseListings, activeFilters]
+  )
+
+  const available = useMemo(
+    () => baseListings.filter((item) => matchesFilters(item, activeFilters, true)),
+    [baseListings, activeFilters]
+  )
 
   const toggle = (listing: Listing) => {
     toggleCompareWithToast(listing.id)
@@ -2759,6 +2780,13 @@ export function CompareSearchPage({
     go('compare')
   }
 
+  const [naturalResetTick, setNaturalResetTick] = useState(0)
+
+  const clearAllFilters = () => {
+    setNaturalResetTick((n) => n + 1)
+    applyFilters({ sort: 'updated' })
+  }
+
   return (
     <section className="page-section">
       <div className="page-heading">
@@ -2781,7 +2809,7 @@ export function CompareSearchPage({
         </div>
       </div>
 
-      <NaturalSearchBox onApply={applyFilters} />
+      <NaturalSearchBox onApply={applyFilters} resetTick={naturalResetTick} />
       <SearchBar
         defaultValue={activeFilters.query || ''}
         onSearch={(value) => applyFilters({ ...activeFilters, query: value })}
@@ -2798,7 +2826,7 @@ export function CompareSearchPage({
 
       <FilterSidebar
         onApply={(f) => applyFilters({ ...f, query: activeFilters.query })}
-        onClearAll={() => applyFilters({ sort: 'updated' })}
+        onClearAll={clearAllFilters}
         initialFilters={activeFilters}
       />
 
@@ -2811,28 +2839,28 @@ export function CompareSearchPage({
               className={`quick-cat-pill ${!activeFilters.category || activeFilters.category === 'all' ? 'active' : ''}`}
               onClick={() => applyFilters({ ...activeFilters, category: undefined })}
             >
-              All Accommodations ({available.length})
+              All Accommodations ({categoryScoped.length})
             </button>
             <button
               type="button"
               className={`quick-cat-pill ${activeFilters.category === 'PG' ? 'active' : ''}`}
               onClick={() => applyFilters({ ...activeFilters, category: 'PG' })}
             >
-              🏠 PGs ({baseListings.filter(l => l.category === 'PG').length})
+              🏠 PGs ({categoryScoped.filter(l => l.category === 'PG').length})
             </button>
             <button
               type="button"
               className={`quick-cat-pill ${activeFilters.category === 'Hostel' ? 'active' : ''}`}
               onClick={() => applyFilters({ ...activeFilters, category: 'Hostel' })}
             >
-              🏢 Hostels ({baseListings.filter(l => l.category === 'Hostel').length})
+              🏢 Hostels ({categoryScoped.filter(l => l.category === 'Hostel').length})
             </button>
             <button
               type="button"
               className={`quick-cat-pill ${activeFilters.category === 'Flat' ? 'active' : ''}`}
               onClick={() => applyFilters({ ...activeFilters, category: 'Flat' })}
             >
-              🛋️ Flats & Shares ({baseListings.filter(l => l.category === 'Flat').length})
+              🛋️ Flats & Shares ({categoryScoped.filter(l => l.category === 'Flat').length})
             </button>
           </div>
 
@@ -2856,24 +2884,30 @@ export function CompareSearchPage({
               </p>
               <button
                 className="solid-button"
-                onClick={() => applyFilters({ sort: 'updated' })}
+                onClick={clearAllFilters}
                 style={{ padding: '8px 18px', fontSize: 13 }}
               >
                 Clear all filters
               </button>
             </div>
           ) : (
-            paginatedListings.map((listing) => (
-              <ListingCard
-                key={listing.id}
-                listing={listing}
-                onOpen={() => go(`listing/${listing.id}`)}
-                onSave={() => void toggleSaved(listing.id, savedIds.includes(listing.id))}
-                saved={savedIds.includes(listing.id)}
-                onCompare={() => toggle(listing)}
-                compareSelected={selected.some((item) => item.id === listing.id)}
-              />
-            ))
+            paginatedListings.map((listing) => {
+              const isSavedNow = savedIds.includes(listing.id)
+              return (
+                <ListingCard
+                  key={listing.id}
+                  listing={listing}
+                  onOpen={() => go(`listing/${listing.id}`)}
+                  onSave={() => {
+                    void toggleSaved(listing.id, isSavedNow)
+                    notifyToast(isSavedNow ? 'Removed from your saved shortlist.' : 'Saved to your shortlist.', isSavedNow ? 'info' : 'success')
+                  }}
+                  saved={isSavedNow}
+                  onCompare={() => toggle(listing)}
+                  compareSelected={selected.some((item) => item.id === listing.id)}
+                />
+              )
+            })
           )}
 
           {totalPages > 1 && (() => {
@@ -2941,40 +2975,6 @@ export function CompareSearchPage({
         </div>
       </div>
 
-      {/* Sticky Bottom Comparison Dock */}
-      {selected.length > 0 && (
-        <aside className="compare-floating-dock" aria-label="Selected properties comparison dock">
-          <div className="compare-dock-inner">
-            <div className="compare-dock-left">
-              <span className="compare-dock-badge">{selected.length}/3 Selected</span>
-              <div className="compare-dock-chips">
-                {selected.map((item) => (
-                  <div key={item.id} className="compare-dock-chip">
-                    <img src={item.image} alt={item.title} />
-                    <span>{item.title}</span>
-                    <button
-                      type="button"
-                      onClick={() => toggle(item)}
-                      aria-label={`Remove ${item.title} from comparison`}
-                    >
-                      ×
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="compare-dock-right">
-              <button className="solid-button" onClick={scrollToComparison}>
-                Compare Side-by-Side <ArrowRight size={15} />
-              </button>
-              <button className="outline-button" onClick={() => clearComparedListings()}>
-                Clear
-              </button>
-            </div>
-          </div>
-        </aside>
-      )}
-
       {selected.length > 0 && (
         <section id="comparison-section" className="comparison-section" style={{ scrollMarginTop: 90 }}>
           <div className="section-top">
@@ -3000,10 +3000,16 @@ export function CompareSearchPage({
   )
 }
 
-function NaturalSearchBox({ onApply }: { onApply: (filters: ListingFilters) => void }) {
+function NaturalSearchBox({ onApply, resetTick }: { onApply: (filters: ListingFilters) => void; resetTick?: number }) {
   const [prompt, setPrompt] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
+  useEffect(() => {
+    if (resetTick) {
+      setPrompt('');
+      setMessage('');
+    }
+  }, [resetTick]);
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     setBusy(true);

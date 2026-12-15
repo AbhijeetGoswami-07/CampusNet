@@ -28,6 +28,7 @@ export interface GoogleMapViewProps {
   className?: string
   style?: React.CSSProperties
   mapTypeId?: 'roadmap' | 'satellite' | 'hybrid' | 'terrain'
+  onSwitchToOsm?: () => void
 }
 
 function getGoogleMarkerIcon(category: string = 'default') {
@@ -78,7 +79,8 @@ export function GoogleMapView({
   circle,
   className = '',
   style,
-  mapTypeId = 'roadmap'
+  mapTypeId = 'roadmap',
+  onSwitchToOsm
 }: GoogleMapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapInstanceRef = useRef<google.maps.Map | null>(null)
@@ -272,6 +274,25 @@ export function GoogleMapView({
         >
           <p style={{ fontWeight: 700, margin: '0 0 6px' }}>⚠️ Google Maps Notice</p>
           <p style={{ fontSize: 13, margin: 0, maxWidth: 400 }}>{error}</p>
+          {onSwitchToOsm && (
+            <button
+              type="button"
+              onClick={onSwitchToOsm}
+              style={{
+                marginTop: 12,
+                padding: '7px 14px',
+                borderRadius: 8,
+                border: '1px solid #cbd5e1',
+                background: '#ffffff',
+                color: '#0F2942',
+                fontSize: 12,
+                fontWeight: 700,
+                cursor: 'pointer'
+              }}
+            >
+              🌍 Switch to OpenStreetMap
+            </button>
+          )}
         </div>
       )}
     </div>

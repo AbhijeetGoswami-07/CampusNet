@@ -267,7 +267,7 @@ export function Navbar({ onNavigate, active = 'home', signedIn = false, role, on
                     type="button"
                     onClick={() => navTo(item.key)}
                     className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm font-semibold transition-colors ${
-                      active === item.key
+                      normalizedActive === item.key
                         ? 'bg-[#0F2942] text-white'
                         : 'text-slate-700 hover:bg-slate-100 hover:text-[#0F2942]'
                     }`}
@@ -591,14 +591,15 @@ export function ListingCard({
               <TooltipTrigger asChild>
                 <button
                   type="button"
-                  className={`card-wishlist-icon-btn ${saved ? 'saved' : ''}`}
-                  onClick={onSave}
-                  aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
+                  className={`card-wishlist-icon-btn ${isSaved ? 'saved' : ''}`}
+                  onClick={handleSaveClick}
+                  aria-pressed={isSaved}
+                  aria-label={isSaved ? 'Remove from wishlist' : 'Save to wishlist'}
                 >
-                  <Heart size={18} fill={saved ? '#ef4444' : 'none'} color={saved ? '#ef4444' : '#94a3b8'} />
+                  <Heart size={18} fill={isSaved ? '#ef4444' : 'none'} color={isSaved ? '#ef4444' : '#94a3b8'} />
                 </button>
               </TooltipTrigger>
-              <TooltipContent>{saved ? 'Saved in wishlist' : 'Save to wishlist'}</TooltipContent>
+              <TooltipContent>{isSaved ? 'Saved in wishlist' : 'Save to wishlist'}</TooltipContent>
             </Tooltip>
           </div>
 
@@ -1295,7 +1296,17 @@ export function CompareFloatingDock({ go }: { go: (page: string) => void }) {
           <div className="compare-dock-chips">
             {comparedListings.map((item) => (
               <div key={item.id} className="compare-dock-chip">
-                <img src={item.image} alt={item.title} />
+                {item.hasRealPhotos && item.image ? (
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none'
+                    }}
+                  />
+                ) : (
+                  <Building2 size={14} className="shrink-0 text-[#0F2942]" />
+                )}
                 <span>{item.title}</span>
                 <button
                   type="button"

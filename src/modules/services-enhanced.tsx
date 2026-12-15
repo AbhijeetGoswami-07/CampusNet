@@ -375,7 +375,7 @@ export function EnhancedServicesPage({ initialCategory = '' }: { initialCategory
           title="Filter services with verified Google Maps photos"
         >
           <Camera size={14} />
-          {realPhotosOnly ? `Real Photos Only (${totalRealPhotoCount})` : `All Services (${puneServices.length})`}
+          {realPhotosOnly ? `Real Photos Only (${totalRealPhotoCount})` : `All Services (${validServices.length})`}
         </button>
         <div style={{ position: 'relative', minWidth: 240 }}>
           <Search size={15} style={{ position: 'absolute', left: 10, top: 11, color: 'var(--muted)' }} />
@@ -425,6 +425,7 @@ export function EnhancedServicesPage({ initialCategory = '' }: { initialCategory
             <GoogleMapView
               center={{ lat: mapCenter[0], lng: mapCenter[1] }}
               zoom={13}
+              onSwitchToOsm={() => setMapEngine('leaflet')}
               markers={filtered.map(s => {
                 const isDMart = s.name.toLowerCase().includes('dmart');
                 const isJioMart = s.name.toLowerCase().includes('jiomart') || s.name.toLowerCase().includes('smart');

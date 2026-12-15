@@ -806,6 +806,7 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                     fillColor: activeRadiusKm > 2 ? '#fb923c' : '#6366f1'
                   }}
                   markers={googleMarkers}
+                  onSwitchToOsm={() => setMapEngine('leaflet')}
                   className="leaflet-map"
                 />
               ) : (
