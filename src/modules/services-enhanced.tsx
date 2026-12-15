@@ -162,26 +162,34 @@ function ServiceCard({
         <p className="service-address" style={{ margin: 0 }}><MapPin size={13} /> {service.address}</p>
         <p className="service-timing" style={{ margin: 0 }}><Clock size={13} /> {service.timing}</p>
         <p className="service-desc" style={{ margin: '4px 0 0', flex: 1 }}>{service.description}</p>
-        <div className="service-footer" style={{ marginTop: 8, paddingTop: 10, borderTop: '1px solid var(--line)' }}>
+        <div className="service-footer" style={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 10, marginTop: 'auto', paddingTop: 12, borderTop: '1px solid var(--line)' }}>
           <span className="service-price">{service.priceRange}</span>
-          <div style={{ display: 'flex', gap: 8 }}>
+          <div style={{ display: 'flex', gap: 8, width: '100%', alignItems: 'center' }}>
             <a
               href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${service.name}, ${service.address}, Pune`)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="outline-button"
-              style={{ fontSize: 11, padding: '7px 11px' }}
+              className="outline-button shrink-0 whitespace-nowrap"
+              style={{ fontSize: 12, padding: '7px 12px' }}
               title="Open on Google Maps"
             >
               🗺️ Maps <ExternalLink size={11} />
             </a>
             {isRealPhone(service.phone) ? (
-              <a href={`tel:${service.phone}`} className="outline-button service-call">
-                <Phone size={13} /> {service.phone}
+              <a
+                href={`tel:${service.phone}`}
+                className="outline-button service-call flex-1 justify-center whitespace-nowrap"
+                style={{ fontSize: 12, padding: '7px 12px' }}
+              >
+                <Phone size={13} className="shrink-0" /> {service.phone}
               </a>
             ) : (
-              <span className="outline-button service-call cursor-default text-slate-400 opacity-75" title="Phone number not listed">
-                <Phone size={13} /> Not available
+              <span
+                className="outline-button service-call flex-1 cursor-default justify-center whitespace-nowrap text-slate-400 opacity-80"
+                style={{ fontSize: 12, padding: '7px 12px' }}
+                title="Phone number not listed"
+              >
+                <Phone size={13} className="shrink-0" /> Not available
               </span>
             )}
           </div>

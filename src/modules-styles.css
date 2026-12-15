@@ -645,6 +645,8 @@
 }
 
 .service-call {
+  white-space: nowrap;
+  justify-content: center;
   display: flex;
   align-items: center;
   gap: 6px;
