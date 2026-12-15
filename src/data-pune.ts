@@ -116,7 +116,7 @@ const rawPuneServices: Service[] = [
     rating: 4.6,
     latitude: 18.5270,
     longitude: 73.8460,
-    priceRange: '₹1,500–2,500/month',
+    priceRange: '₹3,500–4,200/month',
     description: 'Unlimited Maharashtrian vegetarian thali, freshly prepared chapati and bhaji, daily evening dal bati option.'
   },
   {
@@ -161,7 +161,7 @@ const rawPuneServices: Service[] = [
     rating: 4.4,
     latitude: 18.5070,
     longitude: 73.8110,
-    priceRange: '₹2,000–3,000/month',
+    priceRange: '₹3,400–4,100/month',
     description: 'Fresh tiffin delivery to student PGs in Kothrud & Karve Nagar. Free door delivery twice daily.'
   },
   {
@@ -176,7 +176,7 @@ const rawPuneServices: Service[] = [
     rating: 4.3,
     latitude: 18.4940,
     longitude: 73.8180,
-    priceRange: '₹1,800–2,800/month',
+    priceRange: '₹3,500–4,300/month',
     description: 'Both North & South Indian meals. Sunday special paneer & sweet dish included in monthly card.'
   },
   // Additional Authentic Student Messes around Pune Campuses
@@ -192,7 +192,7 @@ const rawPuneServices: Service[] = [
     rating: 4.7,
     latitude: 18.5200,
     longitude: 73.8435,
-    priceRange: '₹2,200–3,200/month',
+    priceRange: '₹3,800–4,800/month',
     description: 'Renowned authentic Maharashtrian unlimited thali & monthly student meal passes. Near COEP and Fergusson.'
   },
   {
@@ -207,7 +207,7 @@ const rawPuneServices: Service[] = [
     rating: 4.6,
     latitude: 18.5255,
     longitude: 73.8445,
-    priceRange: '₹1,900–2,600/month',
+    priceRange: '₹3,500–4,200/month',
     description: 'Daily fresh thali, 4 rotis, 2 vegetables, dal, rice, and buttermilk. Special Sunday feast near COEP & FC.'
   },
   {
@@ -222,7 +222,7 @@ const rawPuneServices: Service[] = [
     rating: 4.6,
     latitude: 18.5055,
     longitude: 73.8095,
-    priceRange: '₹2,100–3,000/month',
+    priceRange: '₹3,600–4,400/month',
     description: 'Student favorite right opposite MIT campus. Unlimited chapati, seasonal veggies, and hygienic dining.'
   },
   {
@@ -236,7 +236,7 @@ const rawPuneServices: Service[] = [
     rating: 4.6,
     latitude: 18.5305,
     longitude: 73.856,
-    priceRange: "₹2,600/month",
+    priceRange: "₹3,500/month",
     description: "Authentic Maharashtrian unlimited thali with chapati, bhakri, two sabzis, dal, rice, and Sunday sweet.",
     collegeName: "COEP Technological University",
     source: "Justdial Verified",
@@ -253,7 +253,7 @@ const rawPuneServices: Service[] = [
     rating: 4.7,
     latitude: 18.5215,
     longitude: 73.8415,
-    priceRange: "₹2,800/month",
+    priceRange: "₹3,800/month",
     description: "Clean, student-friendly dining hall serving fresh hot rotis, daily variety of vegetables, and curd.",
     collegeName: "Fergusson College",
     source: "Sulekha Verified",
@@ -270,7 +270,7 @@ const rawPuneServices: Service[] = [
     rating: 4.8,
     latitude: 18.515,
     longitude: 73.817,
-    priceRange: "₹2,400/month",
+    priceRange: "₹3,500/month",
     description: "Home-style tiffin delivered directly to student PGs and hostels around MIT-WPU. Flexible skip-meal policy.",
     collegeName: "MIT World Peace University",
     source: "IndiaMART / Justdial Verified",
@@ -287,7 +287,7 @@ const rawPuneServices: Service[] = [
     rating: 4.5,
     latitude: 18.5168,
     longitude: 73.8162,
-    priceRange: "₹2,700/month",
+    priceRange: "₹3,600/month",
     description: "Spacious dining facility with unlimited wholesome lunch and dinner for MIT engineering & design students.",
     collegeName: "MIT World Peace University",
     source: "Justdial Verified",
@@ -304,7 +304,7 @@ const rawPuneServices: Service[] = [
     rating: 4.6,
     latitude: 18.513,
     longitude: 73.813,
-    priceRange: "₹2,500/month",
+    priceRange: "₹3,400–3,900/month",
     description: "Hygienic packed tiffins with options for both North Indian and Maharashtrian diets. Free hostel delivery.",
     collegeName: "MIT World Peace University",
     source: "Sulekha Verified",
@@ -321,7 +321,7 @@ const rawPuneServices: Service[] = [
     rating: 4.6,
     latitude: 18.4575,
     longitude: 73.852,
-    priceRange: "₹2,300/month",
+    priceRange: "₹3,200/month",
     description: "Affordable and filling student meals right behind PICT. Includes unlimited dal, rice, chapatis, and pickle.",
     collegeName: "Pune Institute of Computer Technology",
     source: "Justdial Verified",
@@ -338,7 +338,7 @@ const rawPuneServices: Service[] = [
     rating: 4.5,
     latitude: 18.4595,
     longitude: 73.851,
-    priceRange: "₹2,400/month",
+    priceRange: "₹3,300/month",
     description: "Clean dining hall popular among computer science and engineering hostellers. Unlimited lunch and dinner coupons.",
     collegeName: "Pune Institute of Computer Technology",
     source: "Sulekha Verified",
@@ -355,7 +355,7 @@ const rawPuneServices: Service[] = [
     rating: 4.6,
     latitude: 18.676,
     longitude: 73.8995,
-    priceRange: "₹2,200/month",
+    priceRange: "₹3,000/month",
     description: "Economical, fresh homestyle meals serving MIT AOE engineering students daily. Monthly coupon books available.",
     collegeName: "MIT Academy of Engineering",
     source: "Justdial Verified",
@@ -372,7 +372,7 @@ const rawPuneServices: Service[] = [
     rating: 4.7,
     latitude: 18.5635,
     longitude: 73.914,
-    priceRange: "₹3,200/month",
+    priceRange: "₹4,000–4,800/month",
     description: "North Indian & Continental hygienic meals prepared especially for Symbiosis law, management and design students.",
     collegeName: "Symbiosis Law School",
     source: "Quikr / Justdial Verified",

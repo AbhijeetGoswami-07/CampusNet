@@ -1267,7 +1267,7 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                         Authentic Maharashtrian & North Indian unlimited thalis, monthly meal cards, Sunday feasts, and hostel doorstep tiffin delivery.
                       </p>
                       <div className="see-other-card-footer">
-                        <span>₹1,500 – ₹2,800/month</span>
+                        <span>₹3,000 – ₹4,800/month</span>
                         <span>Open Option <ArrowRight size={14} style={{ display: 'inline', verticalAlign: '-2px' }} /></span>
                       </div>
                     </div>

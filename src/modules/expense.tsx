@@ -29,9 +29,9 @@ type Expenses = {
 }
 
 const PRESETS: Record<'budget' | 'midrange' | 'premium', Expenses> = {
-  budget: { rent: 7000, food: 1800, travel: 600, electricity: 400, internet: 300, laundry: 300, misc: 600 },
-  midrange: { rent: 10500, food: 2500, travel: 1000, electricity: 600, internet: 400, laundry: 500, misc: 1200 },
-  premium: { rent: 15000, food: 3500, travel: 1500, electricity: 900, internet: 500, laundry: 800, misc: 2200 }
+  budget: { rent: 7000, food: 3000, travel: 600, electricity: 400, internet: 300, laundry: 300, misc: 600 },
+  midrange: { rent: 10500, food: 3600, travel: 1000, electricity: 600, internet: 400, laundry: 500, misc: 1200 },
+  premium: { rent: 15000, food: 4500, travel: 1500, electricity: 900, internet: 500, laundry: 800, misc: 2200 }
 }
 
 export function ExpenseEstimatorPage() {
@@ -57,7 +57,7 @@ export function ExpenseEstimatorPage() {
       max: 7000,
       step: 100,
       color: '#4a9e7d',
-      tip: 'Monthly student mess or tiffin services near FC Road and Kothrud average ₹1,800–2,500/month.'
+      tip: 'Pune student messes start at ₹3,000/month in Alandi/Dhankawadi and typically range ₹3,500–₹4,800/month across Kothrud, Shivajinagar, and Viman Nagar.'
     },
     {
       label: 'Commute & Travel',
@@ -187,19 +187,19 @@ export function ExpenseEstimatorPage() {
           className={`outline-button ${activePreset === 'budget' ? 'preset-active' : ''}`}
           onClick={() => applyPreset('budget')}
         >
-          🎒 Budget (Shared PG) · ~₹11,000/mo
+          🎒 Budget (Shared PG) · ~₹12,200/mo
         </button>
         <button
           className={`outline-button ${activePreset === 'midrange' ? 'preset-active' : ''}`}
           onClick={() => applyPreset('midrange')}
         >
-          🏠 Balanced (Private Room) · ~₹16,700/mo
+          🏠 Balanced (Private Room) · ~₹17,800/mo
         </button>
         <button
           className={`outline-button ${activePreset === 'premium' ? 'preset-active' : ''}`}
           onClick={() => applyPreset('premium')}
         >
-          ✨ Comfort (Furnished Flat) · ~₹24,400/mo
+          ✨ Comfort (Furnished Flat) · ~₹25,400/mo
         </button>
       </div>
 
