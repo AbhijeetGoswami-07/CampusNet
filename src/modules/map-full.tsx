@@ -8,7 +8,7 @@ import { useState, useEffect } from 'react'
 import { Layers, ArrowRight, Search, MapPin, ExternalLink, Navigation } from 'lucide-react'
 import { MapContainer, Marker, Popup, TileLayer, Tooltip, useMap } from 'react-leaflet'
 import type { LatLngExpression } from 'leaflet'
-import { puneListings, puneServices, puneColleges } from '../data-pune'
+import { isRealPhone, puneListings, puneServices, puneColleges } from '../data-pune'
 import { getCustomMapIcon } from '../utils/map-icons'
 
 const LOCALITY_COORDS: Record<string, [number, number]> = {
@@ -157,7 +157,7 @@ export function FullMapPage({ go }: { go: (page: string) => void }) {
               <div style="color: #64748b; font-size: 12px;">${s.address}</div>
               <div style="color: #475569; font-size: 12px; margin: 2px 0 8px;"><strong>${s.priceRange}</strong>${s.rating !== null && s.rating > 0 ? ` · ⭐ ${s.rating}` : ''} · ${s.timing}</div>
               <div style="display: flex; gap: 6px;">
-                <a href="tel:${s.phone}" style="background: #f1f5f9; color: #1e293b; padding: 6px 10px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: 600;">📞 Call</a>
+                ${isRealPhone(s.phone) ? `<a href="tel:${s.phone}" style="background: #f1f5f9; color: #1e293b; padding: 6px 10px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: 600;">📞 Call</a>` : `<span style="background: #f8fafc; color: #94a3b8; padding: 6px 10px; border-radius: 6px; font-size: 11px; font-weight: 600;">Phone not available</span>`}
                 <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${s.name}, ${s.address}, Pune`)}" target="_blank" rel="noopener noreferrer" style="background: ${badgeColor}; color: #ffffff; padding: 6px 10px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: 600;">Google Maps ↗</a>
               </div>
             `
@@ -334,9 +334,7 @@ export function FullMapPage({ go }: { go: (page: string) => void }) {
                   <span>{s.address}</span>
                   <span>{s.timing}</span>
                   <span><strong>{s.priceRange}</strong>{s.rating !== null && s.rating > 0 ? ` · ⭐ ${s.rating}` : ''}</span>
-                  <a href={`tel:${s.phone}`} style={{ color: 'var(--coral)', fontSize: 12, fontWeight: 600 }}>
-                    📞 {s.phone}
-                  </a>
+                  {isRealPhone(s.phone) ? <a href={`tel:${s.phone}`} style={{ color: 'var(--coral)', fontSize: 12, fontWeight: 600 }}>📞 {s.phone}</a> : <span style={{ color: '#94a3b8', fontSize: 12 }}>Phone not available</span>}
                   <a
                     href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${s.name}, ${s.address}, Pune`)}`}
                     target="_blank"

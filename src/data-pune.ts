@@ -50,7 +50,7 @@ export type Service = {
   address: string;
   locality: string;
   timing: string;
-  phone: string;
+  phone: string | null;
   rating: number | null;
   latitude: number;
   longitude: number;
@@ -585,10 +585,20 @@ const rawPuneServices: Service[] = [
   ...(extraServicesJson as Service[])
 ];
 
-/** Preserves ratings strictly for services backed by a verified external source (otherwise null). */
+const PLACEHOLDER_PHONES = new Set(['', '+91 20 2550 0100', '+91 20 2553 0000', '020 2550 0100', '020 2553 0000']);
+
+/** Returns true only when a phone number is present and not a synthetic placeholder. */
+export function isRealPhone(phone: string | null | undefined): phone is string {
+  if (!phone) return false;
+  const trimmed = phone.trim().replace(/\s+/g, ' ');
+  return trimmed.length >= 8 && !PLACEHOLDER_PHONES.has(trimmed);
+}
+
+/** Preserves ratings and phone numbers strictly when present and not placeholders (otherwise null). */
 export const puneServices: Service[] = rawPuneServices.map((s) => ({
   ...s,
   rating: s.source && s.rating !== null && s.rating > 0 ? s.rating : null,
+  phone: s.source && isRealPhone(s.phone) ? s.phone : null,
 }));
 
 export const puneColleges: College[] = [

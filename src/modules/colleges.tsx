@@ -12,7 +12,7 @@ import {
 } from 'lucide-react'
 import { MapContainer, Marker, Popup, TileLayer, Circle, Tooltip, useMap } from 'react-leaflet'
 import type { LatLngExpression } from 'leaflet'
-import { puneColleges, puneListings, puneServices, type College } from '../data-pune'
+import { isRealPhone, puneColleges, puneListings, puneServices, type College } from '../data-pune'
 import { getCustomMapIcon } from '../utils/map-icons'
 
 function calcDistanceKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
@@ -115,7 +115,7 @@ type ServiceWithDist = {
   category: string;
   address: string;
   timing: string;
-  phone: string;
+  phone: string | null;
   rating: number | null;
   priceRange: string;
   description?: string;
@@ -204,25 +204,45 @@ function NearbyServiceCard({ service }: { service: ServiceWithDist }) {
           )}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
-          <a
-            href={`tel:${service.phone}`}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 5,
-              fontSize: 12,
-              fontWeight: 700,
-              padding: '6px 12px',
-              borderRadius: 8,
-              textDecoration: 'none',
-              whiteSpace: 'nowrap',
-              background: isMedical ? '#ef4444' : '#ffffff',
-              color: isMedical ? '#ffffff' : '#0f2942',
-              border: isMedical ? '1px solid #ef4444' : '1px solid #e2e8f0'
-            }}
-          >
-            <Phone size={12} /> {isMedical ? 'Emergency' : 'Call'}
-          </a>
+          {isRealPhone(service.phone) ? (
+            <a
+              href={`tel:${service.phone}`}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 5,
+                fontSize: 12,
+                fontWeight: 700,
+                padding: '6px 12px',
+                borderRadius: 8,
+                textDecoration: 'none',
+                whiteSpace: 'nowrap',
+                background: isMedical ? '#ef4444' : '#ffffff',
+                color: isMedical ? '#ffffff' : '#0f2942',
+                border: isMedical ? '1px solid #ef4444' : '1px solid #e2e8f0'
+              }}
+            >
+              <Phone size={12} /> {service.phone}
+            </a>
+          ) : (
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 5,
+                fontSize: 11.5,
+                fontWeight: 600,
+                padding: '6px 10px',
+                borderRadius: 8,
+                whiteSpace: 'nowrap',
+                background: '#f8fafc',
+                color: '#94a3b8',
+                border: '1px solid #e2e8f0'
+              }}
+            >
+              <Phone size={12} /> Not available
+            </span>
+          )}
           <a
             href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${service.name}, ${service.address}, Pune`)}`}
             target="_blank"
@@ -415,7 +435,7 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
       address: l.address || `${l.locality}, Pune`,
       locality: l.locality,
       timing: '7:30 AM - 10:00 PM',
-      phone: l.phoneNumber || '+91 20 2550 0100',
+      phone: isRealPhone(l.phoneNumber) ? l.phoneNumber : null,
       rating: l.rating ?? null,
       latitude: l.latitude,
       longitude: l.longitude,
@@ -434,7 +454,7 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
       address: l.address || `${l.locality}, Pune`,
       locality: l.locality,
       timing: '8:30 AM - 9:30 PM',
-      phone: l.phoneNumber || '+91 20 2550 0100',
+      phone: isRealPhone(l.phoneNumber) ? l.phoneNumber : null,
       rating: l.rating ?? null,
       latitude: l.latitude,
       longitude: l.longitude,
@@ -525,7 +545,7 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                 <div style="color: #64748b; font-size: 12px;">${m.priceRange} · ${m.address}</div>
                 <div style="color: #475569; font-size: 12px; margin: 2px 0 8px;"><strong>${m.calcDist.toFixed(1)} km</strong> from ${selected.shortName}</div>
                 <div style="display: flex; gap: 6px;">
-                  <a href="tel:${m.phone}" style="background: #f1f5f9; color: #1e293b; padding: 6px 10px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: 600;">📞 Call</a>
+                  ${isRealPhone(m.phone) ? `<a href="tel:${m.phone}" style="background: #f1f5f9; color: #1e293b; padding: 6px 10px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: 600;">📞 Call</a>` : `<span style="background: #f8fafc; color: #94a3b8; padding: 6px 10px; border-radius: 6px; font-size: 11px; font-weight: 600;">Phone not available</span>`}
                   <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${m.name}, ${m.address}, Pune`)}" target="_blank" rel="noopener noreferrer" style="background: #d97706; color: #ffffff; padding: 6px 10px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: 600;">Google Maps ↗</a>
                 </div>
               `
@@ -543,7 +563,7 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                 <div style="color: #64748b; font-size: 12px;">${s.priceRange} · ${s.address}</div>
                 <div style="color: #475569; font-size: 12px; margin: 2px 0 8px;"><strong>${s.calcDist.toFixed(1)} km</strong> from ${selected.shortName}</div>
                 <div style="display: flex; gap: 6px;">
-                  <a href="tel:${s.phone}" style="background: #f1f5f9; color: #1e293b; padding: 6px 10px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: 600;">📞 Call</a>
+                  ${isRealPhone(s.phone) ? `<a href="tel:${s.phone}" style="background: #f1f5f9; color: #1e293b; padding: 6px 10px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: 600;">📞 Call</a>` : `<span style="background: #f8fafc; color: #94a3b8; padding: 6px 10px; border-radius: 6px; font-size: 11px; font-weight: 600;">Phone not available</span>`}
                   <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${s.name}, ${s.address}, Pune`)}" target="_blank" rel="noopener noreferrer" style="background: #0891b2; color: #ffffff; padding: 6px 10px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: 600;">Google Maps ↗</a>
                 </div>
               `
@@ -561,7 +581,7 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                 <div style="color: #64748b; font-size: 12px;">${s.priceRange} · ${s.timing}</div>
                 <div style="color: #475569; font-size: 12px; margin: 2px 0 8px;"><strong>${s.calcDist.toFixed(1)} km</strong> from ${selected.shortName}</div>
                 <div style="display: flex; gap: 6px;">
-                  <a href="tel:${s.phone}" style="background: #dc2626; color: #ffffff; padding: 6px 10px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: 600;">📞 Emergency Call</a>
+                  ${isRealPhone(s.phone) ? `<a href="tel:${s.phone}" style="background: #dc2626; color: #ffffff; padding: 6px 10px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: 600;">📞 Emergency Call</a>` : `<span style="background: #f8fafc; color: #94a3b8; padding: 6px 10px; border-radius: 6px; font-size: 11px; font-weight: 600;">Phone not available</span>`}
                   <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${s.name}, ${s.address}, Pune`)}" target="_blank" rel="noopener noreferrer" style="background: #f1f5f9; color: #1e293b; padding: 6px 10px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: 600;">Google Maps ↗</a>
                 </div>
               `
@@ -579,7 +599,7 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                 <div style="color: #64748b; font-size: 12px;">${s.address}</div>
                 <div style="color: #475569; font-size: 12px; margin: 2px 0 8px;"><strong>${s.calcDist.toFixed(1)} km</strong> from ${selected.shortName} · ${s.timing}</div>
                 <div style="display: flex; gap: 6px;">
-                  <a href="tel:${s.phone}" style="background: #f1f5f9; color: #1e293b; padding: 6px 10px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: 600;">📞 Call</a>
+                  ${isRealPhone(s.phone) ? `<a href="tel:${s.phone}" style="background: #f1f5f9; color: #1e293b; padding: 6px 10px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: 600;">📞 Call</a>` : `<span style="background: #f8fafc; color: #94a3b8; padding: 6px 10px; border-radius: 6px; font-size: 11px; font-weight: 600;">Phone not available</span>`}
                   <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${s.name}, ${s.address}, Pune`)}" target="_blank" rel="noopener noreferrer" style="background: #16a34a; color: #ffffff; padding: 6px 10px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: 600;">Google Maps ↗</a>
                 </div>
               `
@@ -868,9 +888,13 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                         <span>{m.timing}</span>
                         <span><strong>{m.calcDist.toFixed(1)} km</strong> from {selected.shortName}</span>
                         <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-                          <a href={`tel:${m.phone}`} style={{ color: 'var(--coral)', fontWeight: 600, fontSize: 12 }}>
-                            📞 {m.phone}
-                          </a>
+                          {isRealPhone(m.phone) ? (
+                            <a href={`tel:${m.phone}`} style={{ color: 'var(--coral)', fontWeight: 600, fontSize: 12 }}>
+                              📞 {m.phone}
+                            </a>
+                          ) : (
+                            <span style={{ color: '#94a3b8', fontSize: 12 }}>Phone not available</span>
+                          )}
                           <a
                             href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${m.name}, ${m.address}, Pune`)}`}
                             target="_blank"
@@ -902,7 +926,7 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                         <span>{s.priceRange} · {s.timing}</span>
                         <span><strong>{s.calcDist.toFixed(1)} km</strong> from {selected.shortName}</span>
                         <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-                          <a href={`tel:${s.phone}`} style={{ color: 'var(--coral)', fontWeight: 600, fontSize: 12 }}>📞 Call</a>
+                          {isRealPhone(s.phone) ? <a href={`tel:${s.phone}`} style={{ color: 'var(--coral)', fontWeight: 600, fontSize: 12 }}>📞 Call</a> : <span style={{ color: '#94a3b8', fontSize: 12 }}>Phone not available</span>}
                           <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${s.name}, ${s.address}, Pune`)}`} target="_blank" rel="noopener noreferrer" className="google-maps-btn">Google Maps ↗</a>
                         </div>
                       </div>
@@ -927,7 +951,7 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                         <span>{s.priceRange} · {s.timing}</span>
                         <span><strong>{s.calcDist.toFixed(1)} km</strong> from {selected.shortName}</span>
                         <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-                          <a href={`tel:${s.phone}`} style={{ color: 'var(--coral)', fontWeight: 600, fontSize: 12 }}>📞 Emergency Call</a>
+                          {isRealPhone(s.phone) ? <a href={`tel:${s.phone}`} style={{ color: 'var(--coral)', fontWeight: 600, fontSize: 12 }}>📞 Emergency Call</a> : <span style={{ color: '#94a3b8', fontSize: 12 }}>Phone not available</span>}
                           <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${s.name}, ${s.address}, Pune`)}`} target="_blank" rel="noopener noreferrer" className="google-maps-btn">Google Maps ↗</a>
                         </div>
                       </div>
@@ -958,7 +982,7 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                           <span>{s.timing}</span>
                           <span><strong>{s.calcDist.toFixed(1)} km</strong> from {selected.shortName}</span>
                           <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-                            <a href={`tel:${s.phone}`} style={{ color: 'var(--coral)', fontWeight: 600, fontSize: 12 }}>📞 Call</a>
+                            {isRealPhone(s.phone) ? <a href={`tel:${s.phone}`} style={{ color: 'var(--coral)', fontWeight: 600, fontSize: 12 }}>📞 Call</a> : <span style={{ color: '#94a3b8', fontSize: 12 }}>Phone not available</span>}
                             <a
                               href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${s.name}, ${s.address}, Pune`)}`}
                               target="_blank"
