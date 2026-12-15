@@ -409,10 +409,32 @@ function CollegeCard({
 }
 
 export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
-  const [selected, setSelected] = useState<College | null>(puneColleges[0])
+  const savedCollegesState = (() => {
+    try {
+      const raw = sessionStorage.getItem('campusnet_colleges_state')
+      return raw ? (JSON.parse(raw) as { selectedId?: string; activeTab?: 'hostels' | 'messes' | 'laundry' | 'medical' | 'marts' | 'other_options'; mapEngine?: 'google' | 'leaflet' }) : null
+    } catch {
+      return null
+    }
+  })()
+
+  const [selected, setSelected] = useState<College | null>(
+    () => puneColleges.find(c => c.id === savedCollegesState?.selectedId) ?? puneColleges[0]
+  )
   // Allow choosing one option category at a time instead of dumping all at once
-  const [activeTab, setActiveTab] = useState<'hostels' | 'messes' | 'laundry' | 'medical' | 'marts' | 'other_options'>('hostels')
-  const [mapEngine, setMapEngine] = useState<'google' | 'leaflet'>('google')
+  const [activeTab, setActiveTab] = useState<'hostels' | 'messes' | 'laundry' | 'medical' | 'marts' | 'other_options'>(
+    savedCollegesState?.activeTab || 'hostels'
+  )
+  const [mapEngine, setMapEngine] = useState<'google' | 'leaflet'>(savedCollegesState?.mapEngine || 'google')
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(
+        'campusnet_colleges_state',
+        JSON.stringify({ selectedId: selected?.id, activeTab, mapEngine })
+      )
+    } catch {}
+  }, [selected?.id, activeTab, mapEngine])
 
   const handleSelectCollege = (c: College) => {
     setSelected(c)

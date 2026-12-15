@@ -21,8 +21,28 @@ import { supabase } from './supabase'
 
 /** Landing page featuring hero search, module spotlight cards, and housing-only Pune stays. */
 export function HomePage({ go }: { go: (page: string) => void }) {
-  const [showAllHomes, setShowAllHomes] = useState(false)
-  const [filterRealOnly, setFilterRealOnly] = useState(true)
+  const [showAllHomes, setShowAllHomes] = useState<boolean>(() => {
+    try {
+      const raw = sessionStorage.getItem('campusnet_home_state')
+      return raw ? Boolean(JSON.parse(raw).showAllHomes) : false
+    } catch {
+      return false
+    }
+  })
+  const [filterRealOnly, setFilterRealOnly] = useState<boolean>(() => {
+    try {
+      const raw = sessionStorage.getItem('campusnet_home_state')
+      return raw && JSON.parse(raw).filterRealOnly !== undefined ? Boolean(JSON.parse(raw).filterRealOnly) : true
+    } catch {
+      return true
+    }
+  })
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem('campusnet_home_state', JSON.stringify({ showAllHomes, filterRealOnly }))
+    } catch {}
+  }, [showAllHomes, filterRealOnly])
 
   const housingListings = useMemo(() => {
     return sampleListings.filter((l) => ['hostel', 'pg', 'flat'].includes(l.category.toLowerCase()))
@@ -559,10 +579,31 @@ function ListingDetailView({ listing, go }: { listing: Listing; go: (page: strin
     listing.title
   )})`
 
+  const returnRoute = (() => {
+    try {
+      const raw = sessionStorage.getItem('campusnet_return_route') || 'search'
+      return raw && !raw.startsWith('listing') ? raw : 'search'
+    } catch {
+      return 'search'
+    }
+  })()
+
+  const backLabel = returnRoute.startsWith('home')
+    ? '← Back to home'
+    : returnRoute.startsWith('colleges')
+    ? '← Back to colleges'
+    : returnRoute.startsWith('saved-listings')
+    ? '← Back to shortlist'
+    : returnRoute.startsWith('compare')
+    ? '← Back to comparison'
+    : returnRoute.startsWith('map')
+    ? '← Back to map'
+    : '← Back to search'
+
   return (
     <section className="page-section detail-page">
       <div className="detail-top-nav">
-        <button className="back-link" onClick={() => go('search')}>← Back to search</button>
+        <button className="back-link" onClick={() => go(returnRoute)}>{backLabel}</button>
         <div className="detail-top-actions">
           <button
             type="button"
@@ -2561,20 +2602,36 @@ export function CompareSearchPage({
     window.addEventListener('campusnet_saved_change', handleSavedChange)
     return () => window.removeEventListener('campusnet_saved_change', handleSavedChange)
   }, [])
-  const [showMap, setShowMap] = useState(false)
-  const [error, setError] = useState('')
-  const [activeFilters, setActiveFilters] = useState<ListingFilters>(() => ({
-    sort: 'updated',
-    query: initialQuery || '',
-    category: initialCategory || undefined,
-  }))
+  const readSavedSearchState = () => {
+    try {
+      const raw = sessionStorage.getItem('campusnet_search_state')
+      return raw ? (JSON.parse(raw) as { currentPage?: number; showMap?: boolean; activeFilters?: ListingFilters }) : null
+    } catch {
+      return null
+    }
+  }
+  const hasExplicitUrlFilter = Boolean(initialQuery || initialCategory)
+  const initialSavedSearch = hasExplicitUrlFilter ? null : readSavedSearchState()
 
-  useEffect(() => {
-    setActiveFilters((prev) => ({
-      ...prev,
+  const [showMap, setShowMap] = useState<boolean>(() => Boolean(initialSavedSearch?.showMap))
+  const [error, setError] = useState('')
+  const [activeFilters, setActiveFilters] = useState<ListingFilters>(() =>
+    initialSavedSearch?.activeFilters ?? {
+      sort: 'updated',
       query: initialQuery || '',
       category: initialCategory || undefined,
-    }))
+    }
+  )
+
+  useEffect(() => {
+    if (initialQuery || initialCategory) {
+      setCurrentPage(1)
+      setActiveFilters((prev) => ({
+        ...prev,
+        query: initialQuery || '',
+        category: initialCategory || undefined,
+      }))
+    }
   }, [initialQuery, initialCategory])
 
   useEffect(() => {
@@ -2646,10 +2703,24 @@ export function CompareSearchPage({
     toggleCompareWithToast(listing.id)
   }
 
-  const [currentPage, setCurrentPage] = useState(1)
+  const [currentPage, setCurrentPage] = useState<number>(() => Math.max(1, Number(initialSavedSearch?.currentPage || 1)))
   const PAGE_SIZE = 8
   const totalPages = Math.max(1, Math.ceil(available.length / PAGE_SIZE))
-  const paginatedListings = available.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+  const safePage = Math.min(currentPage, totalPages)
+  const paginatedListings = available.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
+
+  useEffect(() => {
+    if (currentPage !== safePage) setCurrentPage(safePage)
+  }, [currentPage, safePage])
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(
+        'campusnet_search_state',
+        JSON.stringify({ currentPage: safePage, showMap, activeFilters })
+      )
+    } catch {}
+  }, [safePage, showMap, activeFilters])
 
   const applyFilters = (filters: ListingFilters) => {
     setCurrentPage(1)
@@ -2745,7 +2816,7 @@ export function CompareSearchPage({
 
           <div className="result-toolbar">
             <b>
-              Showing {available.length === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, available.length)} of {available.length} verified accommodations
+              Showing {available.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1}–{Math.min(safePage * PAGE_SIZE, available.length)} of {available.length} verified accommodations
             </b>
             <span style={{ fontSize: 12, color: 'var(--muted)' }}>
               Check 'Compare' on any 2 or 3 cards to view side-by-side
@@ -2798,8 +2869,8 @@ export function CompareSearchPage({
               for (let i = 1; i <= totalPages; i++) pages.push(i)
             } else {
               pages.push(1)
-              const start = Math.max(2, currentPage - 1)
-              const end = Math.min(totalPages - 1, currentPage + 1)
+              const start = Math.max(2, safePage - 1)
+              const end = Math.min(totalPages - 1, safePage + 1)
               if (start > 2) pages.push('ellipsis-left')
               for (let i = start; i <= end; i++) pages.push(i)
               if (end < totalPages - 1) pages.push('ellipsis-right')
@@ -2815,8 +2886,8 @@ export function CompareSearchPage({
                 <button
                   type="button"
                   className="pagination-btn"
-                  disabled={currentPage === 1}
-                  onClick={() => goToPage(Math.max(1, currentPage - 1))}
+                  disabled={safePage === 1}
+                  onClick={() => goToPage(Math.max(1, safePage - 1))}
                 >
                   ← Prev
                 </button>
@@ -2829,8 +2900,8 @@ export function CompareSearchPage({
                       <button
                         key={item}
                         type="button"
-                        className={`pagination-num ${currentPage === item ? 'active' : ''}`}
-                        aria-current={currentPage === item ? 'page' : undefined}
+                        className={`pagination-num ${safePage === item ? 'active' : ''}`}
+                        aria-current={safePage === item ? 'page' : undefined}
                         onClick={() => goToPage(item)}
                       >
                         {item}
@@ -2842,8 +2913,8 @@ export function CompareSearchPage({
                 <button
                   type="button"
                   className="pagination-btn"
-                  disabled={currentPage === totalPages}
-                  onClick={() => goToPage(Math.min(totalPages, currentPage + 1))}
+                  disabled={safePage === totalPages}
+                  onClick={() => goToPage(Math.min(totalPages, safePage + 1))}
                 >
                   Next →
                 </button>

@@ -3,7 +3,7 @@
  * Parses hash routes (`#home`, `#search`, `#colleges`, `#services`, etc.),
  * synchronizes Supabase and localStorage auth sessions, and enforces role-based views.
  */
-import { Suspense, lazy, useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { CompareFloatingDock, ErrorBoundary, Footer, LoadingState, Navbar, ToastViewport } from './components'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import {
@@ -50,6 +50,8 @@ function parseRoute() {
 
 export default function App() {
   const [routeInfo, setRouteInfo] = useState(parseRoute)
+  const routeFullRef = useRef(routeInfo.full)
+  const prevSectionRef = useRef(routeInfo.section)
   const [session, setSession] = useState<boolean>(() => {
     return Boolean(localStorage.getItem('campusnet_session'))
   })
@@ -67,7 +69,34 @@ export default function App() {
   })
 
   useEffect(() => {
-    const update = () => setRouteInfo(parseRoute())
+    const saveCurrentScroll = () => {
+      try {
+        const raw = sessionStorage.getItem('campusnet_scroll_memory')
+        const map = raw ? (JSON.parse(raw) as Record<string, number>) : {}
+        map[routeFullRef.current] = window.scrollY
+        sessionStorage.setItem('campusnet_scroll_memory', JSON.stringify(map))
+      } catch {}
+    }
+
+    const handleScroll = () => {
+      saveCurrentScroll()
+    }
+
+    const update = () => {
+      const prevFull = routeFullRef.current
+      const prevSection = prevSectionRef.current
+      const next = parseRoute()
+      if (next.full === prevFull) return
+      if (next.section === 'listing' && prevSection !== 'listing' && !prevFull.startsWith('listing')) {
+        try {
+          sessionStorage.setItem('campusnet_return_route', prevFull)
+        } catch {}
+      }
+      routeFullRef.current = next.full
+      setRouteInfo(next)
+    }
+
+    window.addEventListener('scroll', handleScroll, { passive: true })
     window.addEventListener('hashchange', update)
 
     const syncLocalSession = () => {
@@ -140,6 +169,7 @@ export default function App() {
         }
       })
       return () => {
+        window.removeEventListener('scroll', handleScroll)
         window.removeEventListener('hashchange', update)
         window.removeEventListener('campusnet_auth_change', syncLocalSession)
         auth.data.subscription.unsubscribe()
@@ -147,18 +177,49 @@ export default function App() {
     }
 
     return () => {
+      window.removeEventListener('scroll', handleScroll)
       window.removeEventListener('hashchange', update)
       window.removeEventListener('campusnet_auth_change', syncLocalSession)
     }
   }, [])
 
   useEffect(() => {
+    const wasListing = prevSectionRef.current === 'listing'
+    prevSectionRef.current = routeInfo.section
+
+    if (routeInfo.section !== 'listing' && wasListing) {
+      let targetY = 0
+      try {
+        const raw = sessionStorage.getItem('campusnet_scroll_memory')
+        const map = raw ? (JSON.parse(raw) as Record<string, number>) : {}
+        targetY = Number(map[routeInfo.full] || 0)
+      } catch {}
+
+      if (targetY > 0) {
+        const restore = () => window.scrollTo({ top: targetY, left: 0, behavior: 'instant' })
+        requestAnimationFrame(() => {
+          restore()
+          window.setTimeout(restore, 80)
+        })
+        return
+      }
+    }
+
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
-  }, [routeInfo.section, routeInfo.id])
+  }, [routeInfo.section, routeInfo.id, routeInfo.full])
 
   const go = (page: string) => {
-    window.location.hash = page
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+    const cleanTarget = page.replace(/^#\/?/, '') || 'home'
+    try {
+      const raw = sessionStorage.getItem('campusnet_scroll_memory')
+      const map = raw ? (JSON.parse(raw) as Record<string, number>) : {}
+      map[routeInfo.full] = window.scrollY
+      sessionStorage.setItem('campusnet_scroll_memory', JSON.stringify(map))
+      if (cleanTarget.startsWith('listing/') && routeInfo.section !== 'listing' && !routeInfo.full.startsWith('listing')) {
+        sessionStorage.setItem('campusnet_return_route', routeInfo.full)
+      }
+    } catch {}
+    window.location.hash = cleanTarget
   }
 
   const { section, id, params } = routeInfo
