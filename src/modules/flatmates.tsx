@@ -6,16 +6,19 @@
 import { useState } from 'react'
 import { MapPin, Heart, MessageCircle, Filter, X, GraduationCap, Moon, Sun, Clock, Utensils, Sparkles, CheckCircle2 } from 'lucide-react'
 import { flatmateProfiles, type FlatmateProfile } from '../data-pune'
+import { notifyToast } from '../data'
 
 function FlatmateCard({
   profile,
   onConnect,
   isSaved,
+  isConnected,
   onToggleSave
 }: {
   profile: FlatmateProfile;
   onConnect: (p: FlatmateProfile) => void;
   isSaved: boolean;
+  isConnected?: boolean;
   onToggleSave: (id: string) => void;
 }) {
   return (
@@ -64,19 +67,20 @@ function FlatmateCard({
           <Heart size={15} fill={isSaved ? '#e67555' : 'none'} color={isSaved ? '#e67555' : 'currentColor'} />
         </button>
         <button className="solid-button flatmate-connect" onClick={() => onConnect(profile)}>
-          <MessageCircle size={15} /> Connect
+          {isConnected ? <><CheckCircle2 size={15} /> Request Sent</> : <><MessageCircle size={15} /> Connect</>}
         </button>
       </div>
     </article>
   )
 }
 
-function ConnectModal({ profile, onClose }: { profile: FlatmateProfile; onClose: () => void }) {
+function ConnectModal({ profile, onClose, onSent }: { profile: FlatmateProfile; onClose: () => void; onSent: (profileId: string) => void }) {
   const [msg, setMsg] = useState(
     `Hi ${profile.name}! I noticed you're studying at ${profile.college} and looking for a place in ${profile.locality}. I have a similar budget (~₹${profile.budget}) and routine. Would love to explore options together!`
   )
   const [phone, setPhone] = useState('')
   const [sent, setSent] = useState(false)
+  const [err, setErr] = useState('')
 
   if (sent) {
     return (
@@ -124,10 +128,19 @@ function ConnectModal({ profile, onClose }: { profile: FlatmateProfile; onClose:
             style={{ width: '100%', minHeight: 90, padding: 10, border: '1px solid var(--line)', marginTop: 4, borderRadius: 3, resize: 'vertical', fontSize: 13, fontFamily: 'inherit' }}
           />
         </label>
+        {err && <p style={{ color: '#b91c1c', fontSize: 12, margin: '8px 0 0' }}>{err}</p>}
         <button
           className="solid-button wide-button"
           style={{ marginTop: 16 }}
-          onClick={() => setSent(true)}
+          onClick={() => {
+            if (!msg.trim()) {
+              setErr('Please enter a brief introduction message.')
+              return
+            }
+            setErr('')
+            onSent(profile.id)
+            setSent(true)
+          }}
         >
           Send Connect Request
         </button>
@@ -143,10 +156,44 @@ export function FlatmateMatchingPage() {
   const [localityFilter, setLocalityFilter] = useState('')
   const [connecting, setConnecting] = useState<FlatmateProfile | null>(null)
   const [showFilters, setShowFilters] = useState(false)
-  const [savedIds, setSavedIds] = useState<string[]>([])
+  const [savedIds, setSavedIds] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem('campusnet_flatmate_saved')
+      return raw ? JSON.parse(raw) : []
+    } catch {
+      return []
+    }
+  })
+  const [connectedIds, setConnectedIds] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem('campusnet_flatmate_requests')
+      return raw ? JSON.parse(raw) : []
+    } catch {
+      return []
+    }
+  })
 
   const toggleSave = (id: string) => {
-    setSavedIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id])
+    setSavedIds(prev => {
+      const exists = prev.includes(id)
+      const next = exists ? prev.filter(x => x !== id) : [...prev, id]
+      try {
+        localStorage.setItem('campusnet_flatmate_saved', JSON.stringify(next))
+      } catch {}
+      notifyToast(exists ? 'Removed flatmate profile from saved.' : 'Flatmate profile saved!', exists ? 'info' : 'success')
+      return next
+    })
+  }
+
+  const handleMarkConnected = (id: string) => {
+    setConnectedIds(prev => {
+      const next = prev.includes(id) ? prev : [...prev, id]
+      try {
+        localStorage.setItem('campusnet_flatmate_requests', JSON.stringify(next))
+      } catch {}
+      return next
+    })
+    notifyToast('Flatmate connection request sent!', 'success')
   }
 
   const filtered = flatmateProfiles.filter(p => {
@@ -236,6 +283,7 @@ export function FlatmateMatchingPage() {
               profile={p}
               onConnect={setConnecting}
               isSaved={savedIds.includes(p.id)}
+              isConnected={connectedIds.includes(p.id)}
               onToggleSave={toggleSave}
             />
           ))
@@ -248,7 +296,7 @@ export function FlatmateMatchingPage() {
         )}
       </div>
 
-      {connecting && <ConnectModal profile={connecting} onClose={() => setConnecting(null)} />}
+      {connecting && <ConnectModal profile={connecting} onClose={() => setConnecting(null)} onSent={handleMarkConnected} />}
     </section>
   )
 }

@@ -19,6 +19,8 @@ import {
   User,
   AlertCircle
 } from 'lucide-react'
+import { supabase } from '../supabase'
+import { notifyToast } from '../data'
 
 interface SettingsPageProps {
   role: 'student' | 'provider' | 'admin'
@@ -194,10 +196,23 @@ export function SettingsPage({ role: initialRole, go }: SettingsPageProps) {
         })
       )
 
-      // 4. Notify app of auth changes
+      // 4. Sync Supabase profile & auth metadata when signed in
+      if (supabase) {
+        void supabase.auth.getUser().then(({ data }) => {
+          if (data?.user) {
+            void supabase!.from('profiles').update({
+              full_name: updatedUser.name,
+              phone: updatedUser.phone || null,
+            }).eq('id', data.user.id)
+          }
+        })
+      }
+
+      // 5. Notify app of auth changes
       window.dispatchEvent(new Event('campusnet_auth_change'))
 
       setSuccessMsg('Profile and preferences saved successfully!')
+      notifyToast('Profile preferences saved.', 'success')
       setTimeout(() => setSuccessMsg(''), 4000)
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Failed to save changes.')
@@ -206,7 +221,7 @@ export function SettingsPage({ role: initialRole, go }: SettingsPageProps) {
     }
   }
 
-  const handlePasswordUpdate = (e: React.FormEvent) => {
+  const handlePasswordUpdate = async (e: React.FormEvent) => {
     e.preventDefault()
     setErrorMsg('')
     setSuccessMsg('')
@@ -222,6 +237,17 @@ export function SettingsPage({ role: initialRole, go }: SettingsPageProps) {
     }
 
     try {
+      if (supabase) {
+        const { data } = await supabase.auth.getUser()
+        if (data?.user) {
+          const { error: updateErr } = await supabase.auth.updateUser({ password: newPassword })
+          if (updateErr) {
+            setErrorMsg(updateErr.message)
+            return
+          }
+        }
+      }
+
       const rawUsers = localStorage.getItem('campusnet_users')
       if (rawUsers) {
         const users: StoredUser[] = JSON.parse(rawUsers)
@@ -235,6 +261,7 @@ export function SettingsPage({ role: initialRole, go }: SettingsPageProps) {
       setNewPassword('')
       setConfirmPassword('')
       setSuccessMsg('Security credentials updated successfully!')
+      notifyToast('Password updated.', 'success')
       setTimeout(() => setSuccessMsg(''), 4000)
     } catch {
       setErrorMsg('Could not update password.')
@@ -242,8 +269,10 @@ export function SettingsPage({ role: initialRole, go }: SettingsPageProps) {
   }
 
   const handleLogout = () => {
+    void supabase?.auth.signOut()
     localStorage.removeItem('campusnet_session')
     window.dispatchEvent(new Event('campusnet_auth_change'))
+    notifyToast('Signed out of CampusNest.', 'info')
     go('home')
   }
 
