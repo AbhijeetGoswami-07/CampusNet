@@ -2776,11 +2776,9 @@ export function CompareSearchPage({
         </button>
       </div>
 
-      <div className={showMap ? 'search-layout-compare map-mode' : 'search-layout-compare'}>
-        <aside className="search-filter-sidebar">
-          <FilterSidebar onApply={applyFilters} />
-        </aside>
+      <FilterSidebar onApply={applyFilters} initialFilters={activeFilters} />
 
+      <div className={showMap ? 'search-layout-compare map-mode' : 'search-layout-compare'}>
         <div className="result-stack">
           {/* Quick Category Filter Bar */}
           <div className="search-quick-category-tabs">

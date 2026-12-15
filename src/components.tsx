@@ -695,7 +695,8 @@ export function ListingCard({
   )
 }
 export function FilterSidebar({
-  onApply
+  onApply,
+  initialFilters,
 }: {
   onApply?: (filters: {
     category?: string
@@ -708,16 +709,51 @@ export function FilterSidebar({
     laundry?: boolean
     wifi?: boolean
   }) => void
+  initialFilters?: {
+    category?: string
+    maxRent?: number
+    maxTotal?: number
+    maxDistance?: number
+    roomType?: string
+    gender?: string
+    food?: boolean
+    laundry?: boolean
+    wifi?: boolean
+  }
 }) {
-  const [category, setCategory] = useState('')
-  const [maxRent, setMaxRent] = useState(50000)
-  const [maxTotal, setMaxTotal] = useState('')
-  const [maxDistance, setMaxDistance] = useState('')
-  const [roomType, setRoomType] = useState('')
-  const [gender, setGender] = useState('')
-  const [food, setFood] = useState(false)
-  const [wifi, setWifi] = useState(false)
-  const [laundry, setLaundry] = useState(false)
+  const [category, setCategory] = useState(initialFilters?.category || '')
+  const [maxRent, setMaxRent] = useState(initialFilters?.maxRent ?? 50000)
+  const [maxTotal, setMaxTotal] = useState(initialFilters?.maxTotal ? String(initialFilters.maxTotal) : '')
+  const [maxDistance, setMaxDistance] = useState(initialFilters?.maxDistance ? String(initialFilters.maxDistance) : '')
+  const [roomType, setRoomType] = useState(initialFilters?.roomType || '')
+  const [gender, setGender] = useState(initialFilters?.gender || '')
+  const [food, setFood] = useState(Boolean(initialFilters?.food))
+  const [wifi, setWifi] = useState(Boolean(initialFilters?.wifi))
+  const [laundry, setLaundry] = useState(Boolean(initialFilters?.laundry))
+  const [showMore, setShowMore] = useState(false)
+
+  useEffect(() => {
+    if (!initialFilters) return
+    setCategory(initialFilters.category || '')
+    setMaxRent(initialFilters.maxRent ?? 50000)
+    setMaxTotal(initialFilters.maxTotal ? String(initialFilters.maxTotal) : '')
+    setMaxDistance(initialFilters.maxDistance ? String(initialFilters.maxDistance) : '')
+    setRoomType(initialFilters.roomType || '')
+    setGender(initialFilters.gender || '')
+    setFood(Boolean(initialFilters.food))
+    setWifi(Boolean(initialFilters.wifi))
+    setLaundry(Boolean(initialFilters.laundry))
+  }, [
+    initialFilters?.category,
+    initialFilters?.maxRent,
+    initialFilters?.maxTotal,
+    initialFilters?.maxDistance,
+    initialFilters?.roomType,
+    initialFilters?.gender,
+    initialFilters?.food,
+    initialFilters?.wifi,
+    initialFilters?.laundry,
+  ])
 
   const activeCount = [
     category !== '',
@@ -728,7 +764,7 @@ export function FilterSidebar({
     gender !== '',
     food,
     wifi,
-    laundry
+    laundry,
   ].filter(Boolean).length
 
   const emit = (overrides: {
@@ -759,9 +795,9 @@ export function FilterSidebar({
       maxDistance: d ? Number(d) : undefined,
       roomType: rt || undefined,
       gender: g || undefined,
-      food: f,
-      laundry: l,
-      wifi: w
+      food: f || undefined,
+      laundry: l || undefined,
+      wifi: w || undefined,
     })
   }
 
@@ -778,191 +814,234 @@ export function FilterSidebar({
     onApply?.({})
   }
 
-  return (
-    <aside className="filter-sidebar">
-      <div className="filter-heading">
-        <div className="filter-heading-title">
-          <h3>Refine search</h3>
-          {activeCount > 0 && <span className="active-filter-badge">{activeCount} active</span>}
-        </div>
-        <div className="filter-heading-actions">
-          <button
-            type="button"
-            className="filter-quick-apply-btn"
-            onClick={() => emit()}
-            title="Apply current filters"
-          >
-            Apply
-          </button>
-          {activeCount > 0 && (
-            <button
-              type="button"
-              className="filter-clear"
-              onClick={clearAll}
-              title="Reset all filters"
-            >
-              Clear
-            </button>
-          )}
-        </div>
-      </div>
+  const selectClass =
+    'h-9 rounded-xl border border-slate-200 bg-slate-50/80 px-3 text-xs font-semibold text-[#0F2942] outline-none transition hover:border-slate-300 focus:border-[#F97316] focus:bg-white'
 
-      <div className="filter-scroll-content">
-        <label>
-          Category
+  const pillBtnClass = (active: boolean) =>
+    `inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold whitespace-nowrap transition ${
+      active
+        ? 'border-[#0F2942] bg-[#0F2942] text-white shadow-sm'
+        : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
+    }`
+
+  return (
+    <section
+      aria-label="Accommodation filters"
+      className="mt-4 w-full rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex flex-1 flex-wrap items-center gap-2">
           <select
+            aria-label="Category"
             value={category}
             onChange={(event) => {
               const val = event.target.value
               setCategory(val)
               emit({ category: val })
             }}
+            className={selectClass}
           >
-            <option value="">All categories</option>
-            <option value="flat">Flat</option>
-            <option value="hostel">Hostel</option>
-            <option value="pg">PG</option>
+            <option value="">All Categories</option>
+            <option value="Flat">Flats</option>
+            <option value="Hostel">Hostels</option>
+            <option value="PG">PGs</option>
           </select>
-        </label>
 
-        <label>
-          Maximum rent
-          <input
-            type="range"
-            min="0"
-            max="50000"
-            step="500"
-            value={maxRent}
+          <select
+            aria-label="Maximum rent"
+            value={maxRent < 50000 ? String(maxRent) : ''}
             onChange={(event) => {
-              const val = Number(event.target.value)
+              const val = event.target.value ? Number(event.target.value) : 50000
               setMaxRent(val)
               emit({ maxRent: val })
             }}
-          />
-          <span className="range-labels">
-            <small>₹0</small>
-            <small>₹{maxRent.toLocaleString('en-IN')}</small>
-          </span>
-        </label>
+            className={selectClass}
+          >
+            <option value="">Any Budget</option>
+            <option value="6000">Rent ≤ ₹6,000</option>
+            <option value="8500">Rent ≤ ₹8,500</option>
+            <option value="10000">Rent ≤ ₹10,000</option>
+            <option value="12500">Rent ≤ ₹12,500</option>
+            <option value="15000">Rent ≤ ₹15,000</option>
+            <option value="20000">Rent ≤ ₹20,000</option>
+          </select>
 
-        <label>
-          Maximum total monthly cost
-          <input
-            type="number"
-            min="0"
-            value={maxTotal}
-            onChange={(event) => {
-              const val = event.target.value
-              setMaxTotal(val)
-              emit({ maxTotal: val })
-            }}
-            placeholder="Any total"
-          />
-        </label>
-
-        <label>
-          Maximum distance (km)
-          <input
-            type="number"
-            min="0"
+          <select
+            aria-label="Maximum distance"
             value={maxDistance}
             onChange={(event) => {
               const val = event.target.value
               setMaxDistance(val)
               emit({ maxDistance: val })
             }}
-            placeholder="Any distance"
-          />
-        </label>
+            className={selectClass}
+          >
+            <option value="">Any Distance</option>
+            <option value="1">Within 1 km</option>
+            <option value="2">Within 2 km</option>
+            <option value="3">Within 3 km</option>
+            <option value="5">Within 5 km</option>
+          </select>
 
-        <label>
-          Room type
           <select
+            aria-label="Room type"
             value={roomType}
             onChange={(event) => {
               const val = event.target.value
               setRoomType(val)
               emit({ roomType: val })
             }}
+            className={selectClass}
           >
-            <option value="">Any room type</option>
-            <option>Private room</option>
-            <option>Shared room</option>
-            <option>Entire place</option>
+            <option value="">Any Room Type</option>
+            <option value="Single">Single Room</option>
+            <option value="Twin Sharing">Twin Sharing</option>
+            <option value="Triple Sharing">Triple Sharing</option>
+            <option value="Private room">Private room</option>
+            <option value="Shared room">Shared room</option>
+            <option value="Entire place">Entire place</option>
           </select>
-        </label>
 
-        <label>
-          Gender preference
           <select
+            aria-label="Gender preference"
             value={gender}
             onChange={(event) => {
               const val = event.target.value
               setGender(val)
               emit({ gender: val })
             }}
+            className={selectClass}
           >
-            <option value="">Any preference</option>
-            <option>Any</option>
-            <option>Women</option>
-            <option>Men</option>
+            <option value="">Any Gender</option>
+            <option value="Any">Co-ed / Any</option>
+            <option value="Women">Girls / Women</option>
+            <option value="Men">Boys / Men</option>
           </select>
-        </label>
 
-        <fieldset>
-          <legend>Amenities</legend>
-          <label className="check-row">
-            <input
-              type="checkbox"
-              checked={food}
-              onChange={(event) => {
-                const val = event.target.checked
-                setFood(val)
-                emit({ food: val })
-              }}
-            />{' '}
-            Food included
-          </label>
-          <label className="check-row">
-            <input
-              type="checkbox"
-              checked={wifi}
-              onChange={(event) => {
-                const val = event.target.checked
-                setWifi(val)
-                emit({ wifi: val })
-              }}
-            />{' '}
-            Wi-Fi
-          </label>
-          <label className="check-row">
-            <input
-              type="checkbox"
-              checked={laundry}
-              onChange={(event) => {
-                const val = event.target.checked
-                setLaundry(val)
-                emit({ laundry: val })
-              }}
-            />{' '}
-            Laundry
-          </label>
-        </fieldset>
-      </div>
+          <button
+            type="button"
+            aria-pressed={food}
+            onClick={() => {
+              const next = !food
+              setFood(next)
+              emit({ food: next })
+            }}
+            className={pillBtnClass(food)}
+          >
+            🍽️ Food
+          </button>
 
-      <div className="filter-footer-sticky">
-        <button
-          type="button"
-          className="solid-button filter-apply"
-          onClick={() => emit()}
-        >
-          Apply filters {activeCount > 0 ? `(${activeCount})` : ''}
-        </button>
-        <div className="filter-live-indicator">
-          <span className="live-dot" /> Live auto-updating
+          <button
+            type="button"
+            aria-pressed={wifi}
+            onClick={() => {
+              const next = !wifi
+              setWifi(next)
+              emit({ wifi: next })
+            }}
+            className={pillBtnClass(wifi)}
+          >
+            <Wifi size={13} /> Wi-Fi
+          </button>
+
+          <button
+            type="button"
+            aria-pressed={laundry}
+            onClick={() => {
+              const next = !laundry
+              setLaundry(next)
+              emit({ laundry: next })
+            }}
+            className={pillBtnClass(laundry)}
+          >
+            🧺 Laundry
+          </button>
+        </div>
+
+        <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => setShowMore((s) => !s)}
+            aria-expanded={showMore}
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-[#0F2942] transition hover:bg-slate-100"
+          >
+            {showMore ? 'Less filters' : 'More filters'}
+          </button>
+
+          {activeCount > 0 && (
+            <button
+              type="button"
+              onClick={clearAll}
+              className="inline-flex h-9 items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 text-xs font-bold text-rose-700 transition hover:bg-rose-100"
+            >
+              Clear ({activeCount})
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => emit()}
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#F97316] px-4 text-xs font-bold text-white shadow-sm transition hover:bg-[#EA580C]"
+          >
+            Apply filters
+          </button>
         </div>
       </div>
-    </aside>
+
+      {showMore && (
+        <div className="mt-3 grid grid-cols-1 gap-3 border-t border-slate-100 pt-3 sm:grid-cols-3">
+          <label className="flex flex-col gap-1 text-xs font-semibold text-[#0F2942]">
+            <span>Max rent slider: ₹{maxRent.toLocaleString('en-IN')}/mo</span>
+            <input
+              type="range"
+              min="0"
+              max="50000"
+              step="500"
+              value={maxRent}
+              onChange={(event) => {
+                const val = Number(event.target.value)
+                setMaxRent(val)
+                emit({ maxRent: val })
+              }}
+              className="accent-[#F97316]"
+            />
+          </label>
+
+          <label className="flex flex-col gap-1 text-xs font-semibold text-[#0F2942]">
+            <span>Max total monthly cost (₹)</span>
+            <input
+              type="number"
+              min="0"
+              value={maxTotal}
+              onChange={(event) => {
+                const val = event.target.value
+                setMaxTotal(val)
+                emit({ maxTotal: val })
+              }}
+              placeholder="e.g. 12000"
+              className="h-9 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-[#0F2942] outline-none focus:border-[#F97316]"
+            />
+          </label>
+
+          <label className="flex flex-col gap-1 text-xs font-semibold text-[#0F2942]">
+            <span>Exact distance limit (km)</span>
+            <input
+              type="number"
+              min="0"
+              step="0.5"
+              value={maxDistance}
+              onChange={(event) => {
+                const val = event.target.value
+                setMaxDistance(val)
+                emit({ maxDistance: val })
+              }}
+              placeholder="e.g. 2.5"
+              className="h-9 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-[#0F2942] outline-none focus:border-[#F97316]"
+            />
+          </label>
+        </div>
+      )}
+    </section>
   )
 }
 export function CategorySelector({
