@@ -40,6 +40,31 @@ import {
 import { QuickSearchCommand } from '@/components/quick-search-command'
 import PillNav, { type PillNavItem } from '@/components/PillNav'
 
+export type LegalVerificationInfo = {
+  ownerLegalName: string;
+  ownershipRole: string;
+  contactPhone: string;
+  registrationType: string;
+  registrationNumber: string;
+  policeVerification: boolean;
+  fireSafetyNoc: boolean;
+  agreementType: string;
+  noticePeriodDays: number;
+  depositRefundDays: number;
+  proofFileName?: string;
+  declarationAccepted: boolean;
+  verificationTier?: 'admin_verified' | 'documents_submitted' | 'pending_review';
+  submittedAt?: string;
+}
+
+/** Masks sensitive middle digits of registration/tax IDs for public student & parent viewing. */
+export function maskLegalRef(value?: string): string {
+  const clean = String(value || '').trim()
+  if (!clean) return 'On file'
+  if (clean.length <= 5) return `${clean.slice(0, 2)}***`
+  return `${clean.slice(0, 4)}${'*'.repeat(Math.min(6, clean.length - 8))}${clean.slice(-4)}`
+}
+
 export type Listing = {
   id: string;
   title: string;
@@ -71,6 +96,9 @@ export type Listing = {
   address?: string;
   userRatingCount?: number;
   verified: boolean;
+  verificationStatus?: string;
+  legalInfo?: LegalVerificationInfo;
+  description?: string;
   food: boolean;
   laundry: boolean;
   wifi: boolean;
@@ -384,7 +412,29 @@ export function SearchBar({
     </form>
   )
 }
-export function VerificationBadge() { return <span className="verification-badge"><BadgeCheck size={15} /> Verified</span> }
+export function VerificationBadge({ verified = true, status }: { verified?: boolean; status?: string }) {
+  if (!verified && (status === 'documents_submitted' || status === 'address_verified')) {
+    return (
+      <span
+        className="verification-badge"
+        style={{ background: '#FFFBEB', color: '#B45309', border: '1px solid #FDE68A' }}
+      >
+        <ShieldCheck size={15} /> Legal Docs Submitted · Pending Admin
+      </span>
+    )
+  }
+  if (!verified) {
+    return (
+      <span
+        className="verification-badge"
+        style={{ background: '#F1F5F9', color: '#475569', border: '1px solid #CBD5E1' }}
+      >
+        <ShieldCheck size={15} /> Pending Verification
+      </span>
+    )
+  }
+  return <span className="verification-badge"><BadgeCheck size={15} /> Verified</span>
+}
 export function VacancyStatus({ available, total }: { available: number; total: number }) { return <span className={available ? 'vacancy-status' : 'vacancy-status sold'}><span /> {available ? `${available} spot${available > 1 ? 's' : ''} available` : 'Currently full'} <small>of {total}</small></span> }
 export function VacancyFreshness({ lastVerifiedAt }: { lastVerifiedAt: string | null }) { if (!lastVerifiedAt) return <span className="freshness-status outdated"><span /> Outdated <small>No confirmation yet</small></span>; const days = Math.floor((Date.now() - new Date(lastVerifiedAt).getTime()) / 86400000); const status = days <= 3 ? 'recent' : days <= 14 ? 'needs' : 'outdated'; const label = status === 'recent' ? 'Verified recently' : status === 'needs' ? 'Needs confirmation' : 'Outdated'; return <span className={`freshness-status ${status}`}><span /> {label} <small>Last confirmed {new Date(lastVerifiedAt).toLocaleDateString()}</small></span> }
 export function RatingStars({

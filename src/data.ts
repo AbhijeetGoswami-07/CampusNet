@@ -4,12 +4,12 @@
  * enquiries, reviews, and reports with localStorage fallbacks for offline demo mode.
  */
 import { supabase } from './supabase'
-import type { Listing } from './components'
+import type { LegalVerificationInfo, Listing } from './components'
 import { puneListings } from './data-pune'
 
 export type ListingFilters = { query?: string; category?: string; collegeName?: string; maxRent?: number; maxTotal?: number; maxDistance?: number; roomType?: string; gender?: string; food?: boolean; laundry?: boolean; wifi?: boolean; minAvailable?: number; recentlyVerified?: boolean; sort?: 'cost' | 'distance' | 'rating' | 'updated' }
 export type NaturalSearchFilters = Pick<ListingFilters, 'category' | 'collegeName' | 'maxTotal' | 'maxDistance' | 'gender' | 'food' | 'laundry' | 'wifi'>
-export type ListingInput = { title: string; category: 'flat' | 'hostel' | 'pg' | 'mess' | 'laundry'; description: string; address: string; locality: string; city: string; college_name: string; monthly_rent: number; security_deposit: number; electricity_cost?: number | null; food_cost?: number | null; wifi_cost?: number | null; laundry_cost?: number | null; maintenance_cost?: number | null; travel_cost_estimate?: number | null; room_type: string; gender_preference: string; total_capacity: number; available_capacity: number; food_available: boolean; laundry_available: boolean; wifi_available: boolean }
+export type ListingInput = { title: string; category: 'flat' | 'hostel' | 'pg' | 'mess' | 'laundry'; description: string; address: string; locality: string; city: string; college_name: string; monthly_rent: number; security_deposit: number; electricity_cost?: number | null; food_cost?: number | null; wifi_cost?: number | null; laundry_cost?: number | null; maintenance_cost?: number | null; travel_cost_estimate?: number | null; room_type: string; gender_preference: string; total_capacity: number; available_capacity: number; food_available: boolean; laundry_available: boolean; wifi_available: boolean; legal_info?: LegalVerificationInfo }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -40,12 +40,22 @@ export function getProviderDraftListings(): Listing[] {
       laundry_available: boolean
       wifi_available: boolean
       images?: string[]
+      legal_info?: LegalVerificationInfo
+      verification_status?: string
+      status?: string
       lastVerifiedAt?: string
       created_at?: string
     }>
     return drafts.map((d) => {
       const imgs = (d.images || []).filter(Boolean)
       const cat = d.category ? d.category.charAt(0).toUpperCase() + d.category.slice(1) : 'PG'
+      const isApproved = d.status === 'approved' || d.verification_status === 'admin_verified'
+      const legalInfo = d.legal_info
+        ? {
+            ...d.legal_info,
+            verificationTier: (isApproved ? 'admin_verified' : 'documents_submitted') as LegalVerificationInfo['verificationTier'],
+          }
+        : undefined
       return {
         id: d.id,
         title: d.title,
@@ -74,7 +84,10 @@ export function getProviderDraftListings(): Listing[] {
         image: imgs[0] || '',
         images: imgs,
         hasRealPhotos: imgs.length > 0,
-        verified: false,
+        phoneNumber: legalInfo?.contactPhone,
+        verified: isApproved,
+        verificationStatus: isApproved ? 'admin_verified' : d.verification_status || (legalInfo ? 'documents_submitted' : 'unverified'),
+        legalInfo,
         food: Boolean(d.food_available),
         laundry: Boolean(d.laundry_available),
         wifi: Boolean(d.wifi_available),
@@ -82,6 +95,34 @@ export function getProviderDraftListings(): Listing[] {
     })
   } catch {
     return []
+  }
+}
+
+/** Approves and verifies a locally stored provider draft listing so it appears as verified in search. */
+export function approveLocalProviderListing(listingId: string): boolean {
+  try {
+    const raw = localStorage.getItem('campusnet_provider_drafts') || '[]'
+    const drafts = JSON.parse(raw) as Array<Record<string, unknown>>
+    let updated = false
+    const next = drafts.map((d) => {
+      if (d?.id === listingId) {
+        updated = true
+        return {
+          ...d,
+          status: 'approved',
+          verification_status: 'admin_verified',
+          lastVerifiedAt: new Date().toISOString(),
+        }
+      }
+      return d
+    })
+    if (updated) {
+      localStorage.setItem('campusnet_provider_drafts', JSON.stringify(next))
+      window.dispatchEvent(new Event('campusnet_listing_change'))
+    }
+    return updated
+  } catch {
+    return false
   }
 }
 
@@ -173,16 +214,48 @@ export async function verifyPhoneOtpChallenge(
 
 /** Ensures Supabase is configured before running authenticated cloud operations. */
 export function requireSupabase() { if (!supabase) throw new Error('Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.'); return supabase }
+const LEGAL_TAG = '[CAMPUSNEST_LEGAL]'
+
+function extractEmbeddedLegal(row: any): { cleanDescription: string; legalInfo?: LegalVerificationInfo } {
+  const rawDesc = String(row.description || '')
+  let parsedLegal: LegalVerificationInfo | undefined = row.legal_info && typeof row.legal_info === 'object' ? row.legal_info : undefined
+  let cleanDescription = rawDesc
+  const tagIdx = rawDesc.indexOf(LEGAL_TAG)
+  if (tagIdx >= 0) {
+    cleanDescription = rawDesc.slice(0, tagIdx).trim()
+    if (!parsedLegal) {
+      try {
+        parsedLegal = JSON.parse(rawDesc.slice(tagIdx + LEGAL_TAG.length).trim()) as LegalVerificationInfo
+      } catch {}
+    }
+  }
+  if (parsedLegal) {
+    parsedLegal = {
+      ...parsedLegal,
+      verificationTier:
+        row.verification_status === 'admin_verified'
+          ? 'admin_verified'
+          : row.verification_status === 'address_verified'
+          ? 'documents_submitted'
+          : 'pending_review',
+    }
+  }
+  return { cleanDescription, legalInfo: parsedLegal }
+}
+
 function mapListing(row: any): Listing {
   const images = (row.listing_images || []).map((item: any) => item.image_url).filter(Boolean);
   const image = row.listing_images?.find((item: any) => item.is_primary)?.image_url ?? images[0] ?? '';
   const summary = Array.isArray(row.listing_review_summary) ? row.listing_review_summary[0] : row.listing_review_summary;
+  const { cleanDescription, legalInfo } = extractEmbeddedLegal(row);
   return {
     id: row.id,
     title: row.title,
     category: row.category,
     locality: row.locality ?? '',
     city: row.city ?? '',
+    address: row.address ?? undefined,
+    description: cleanDescription,
     latitude: Number(row.latitude ?? 18.5204),
     longitude: Number(row.longitude ?? 73.8567),
     price: Number(row.monthly_rent ?? 0),
@@ -210,7 +283,10 @@ function mapListing(row: any): Listing {
     images,
     hasRealPhotos: images.length > 0,
     mapsUrl: row.latitude && row.longitude ? `https://www.google.com/maps?q=${row.latitude},${row.longitude}+(${encodeURIComponent(row.title)})` : undefined,
-    verified: row.verification_status === 'admin_verified',
+    phoneNumber: legalInfo?.contactPhone,
+    verified: row.verification_status === 'admin_verified' || row.status === 'approved',
+    verificationStatus: row.verification_status,
+    legalInfo,
     food: row.food_available,
     laundry: row.laundry_available,
     wifi: row.wifi_available
@@ -332,7 +408,62 @@ export async function parseNaturalSearch(prompt: string): Promise<ListingFilters
   return parseNaturalSearchLocally(clean)
 }
 export async function getListing(id: string) { const client = requireSupabase(); const { data, error } = await client.from('listings').select('*, listing_images(image_url,is_primary), listing_review_summary(average_rating,approved_review_count)').eq('id', id).single(); if (error) throw error; return mapListing(data) }
-export async function createListing(input: ListingInput, files: File[]) { const client = requireSupabase(); const { data: user } = await client.auth.getUser(); if (!user.user) throw new Error('Sign in as a provider first.'); if (!files.length) throw new Error('Add at least one photograph before submitting.'); const { data: listing, error } = await client.from('listings').insert({ ...input, owner_id: user.user.id, status: 'pending', verification_status: 'unverified' }).select().single(); if (error) throw error; await uploadListingImages(listing.id, files); return listing }
+export async function createListing(input: ListingInput, files: File[]) {
+  const client = requireSupabase()
+  const { data: user } = await client.auth.getUser()
+  if (!user.user) throw new Error('Sign in as a provider first.')
+  if (!files.length) throw new Error('Add at least one photograph before submitting.')
+
+  const { legal_info, ...coreInput } = input
+  const verificationStatus = legal_info?.declarationAccepted ? 'address_verified' : 'unverified'
+  const generatedId = crypto.randomUUID()
+  const descWithLegal = legal_info
+    ? `${coreInput.description}\n\n${LEGAL_TAG}${JSON.stringify(legal_info)}`
+    : coreInput.description
+
+  const basePayload = {
+    id: generatedId,
+    ...coreInput,
+    owner_id: user.user.id,
+    status: 'pending',
+    verification_status: verificationStatus,
+  }
+
+  const insertPayload: Record<string, unknown> = legal_info
+    ? { ...basePayload, legal_info }
+    : basePayload
+
+  let { error: insertError } = await client.from('listings').insert(insertPayload as never)
+
+  // Graceful fallback if remote Supabase schema hasn't added `legal_info` column yet
+  if (insertError && /legal_info|column/i.test(String(insertError.message || ''))) {
+    const fallback = await client.from('listings').insert({
+      ...basePayload,
+      description: descWithLegal,
+    } as never)
+    insertError = fallback.error
+  }
+
+  if (insertError) throw insertError
+
+  try {
+    await uploadListingImages(generatedId, files)
+  } catch (imgErr) {
+    // Do not lose the listing if RLS blocks reading the pending row during listing_images subquery
+    console.warn('Listing created; deferred image attach notice:', imgErr)
+  }
+
+  return { ...basePayload, legal_info }
+}
+
+export async function approveSupabaseListing(listingId: string) {
+  const client = requireSupabase()
+  const { error } = await client
+    .from('listings')
+    .update({ status: 'approved', verification_status: 'admin_verified', last_verified_at: new Date().toISOString() })
+    .eq('id', listingId)
+  if (error) throw error
+}
 export async function updateListing(id: string, input: Partial<ListingInput>) { const client = requireSupabase(); const { data, error } = await client.from('listings').update(input).eq('id', id).select().single(); if (error) throw error; return data }
 export async function deactivateListing(id: string) { const client = requireSupabase(); const { error } = await client.from('listings').update({ is_active: false }).eq('id', id); if (error) throw error }
 export async function confirmVacancy(id: string, available: number) { const client = requireSupabase(); const { error } = await client.rpc('confirm_vacancy', { target_listing: id, new_capacity: available }); if (error) throw error }

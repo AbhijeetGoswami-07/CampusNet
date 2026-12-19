@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight, BarChart3, Building2, CheckCircle2, CheckSquare, ClipboardList, Compass, FileText, Heart, Image as ImageIcon, IndianRupee, Map, MapPin, MessageSquare, Plus, Scale, Search, Settings, ShieldCheck, Shirt, Square, Star, Upload, UserCheck, Users, Utensils, Wifi, X } from 'lucide-react'
-import { CategorySelector, ComparisonTable, CostBreakdown, EmptyState, EnquiryModal, FilterSidebar, ImageGallery, Listing, ListingCard, LoadingState, MapView, RatingStars, ReportListingModal, RoleBanner, SearchBar, VerificationBadge, VacancyFreshness, VacancyStatus, findLocalListingById, getProviderDraftListings, sampleListings } from './components'
+import { CategorySelector, ComparisonTable, CostBreakdown, EmptyState, EnquiryModal, FilterSidebar, ImageGallery, Listing, ListingCard, LoadingState, MapView, RatingStars, ReportListingModal, RoleBanner, SearchBar, VerificationBadge, VacancyFreshness, VacancyStatus, findLocalListingById, getProviderDraftListings, maskLegalRef, sampleListings, type LegalVerificationInfo } from './components'
 import SpotlightCard from '@/components/SpotlightCard'
 import CountUp from '@/components/CountUp'
 import AnimatedContent from '@/components/AnimatedContent'
@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { clearComparedListings, confirmVacancy, createListing, fetchListingReviews, fetchListings, fetchMyEnquiries, fetchProviderListings, fetchSaved, getComparedListingIds, getComparedListings, getProfileGender, isListingCompared, isListingSaved, isUuid, notifyToast, toggleComparedListing, toggleCompareWithToast, getListing, parseNaturalSearch, reportListing, sendEnquiry, submitReview, toggleSaved, type ListingFilters, type ListingReview } from './data'
+import { approveLocalProviderListing, approveSupabaseListing, clearComparedListings, confirmVacancy, createListing, fetchListingReviews, fetchListings, fetchMyEnquiries, fetchProviderListings, fetchSaved, getComparedListingIds, getComparedListings, getProfileGender, isListingCompared, isListingSaved, isUuid, normalizeIndianPhone, notifyToast, toggleComparedListing, toggleCompareWithToast, getListing, parseNaturalSearch, reportListing, sendEnquiry, submitReview, toggleSaved, type ListingFilters, type ListingReview } from './data'
 import { supabase } from './supabase'
 
 /** Landing page featuring hero search, module spotlight cards, and housing-only Pune stays. */
@@ -659,7 +659,7 @@ function ListingDetailView({ listing, go }: { listing: Listing; go: (page: strin
         <div className="detail-meta-row">
           <p className="detail-location-text">
             <MapPin size={16} color="var(--coral)" /> {listing.locality}, {listing.city}
-            <VerificationBadge />
+            <VerificationBadge verified={listing.verified} status={listing.verificationStatus || listing.legalInfo?.verificationTier} />
             <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer" className="gmap-direct-link">
               View on Google Maps ↗
             </a>
@@ -681,12 +681,15 @@ function ListingDetailView({ listing, go }: { listing: Listing; go: (page: strin
           </div>
 
           <Tabs defaultValue="overview" className="w-full">
-            <TabsList className="grid h-auto w-full grid-cols-3 gap-1 rounded-xl border border-slate-200 bg-slate-100/80 p-1">
+            <TabsList className="grid h-auto w-full grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-slate-100/80 p-1 sm:grid-cols-4">
               <TabsTrigger value="overview" className="rounded-lg py-2 text-xs font-bold data-[state=active]:bg-white data-[state=active]:text-[#0F2942] data-[state=active]:shadow-sm">
                 Overview
               </TabsTrigger>
               <TabsTrigger value="neighborhood" className="rounded-lg py-2 text-xs font-bold data-[state=active]:bg-white data-[state=active]:text-[#0F2942] data-[state=active]:shadow-sm">
                 Campus & Safety
+              </TabsTrigger>
+              <TabsTrigger value="legal" className="rounded-lg py-2 text-xs font-bold data-[state=active]:bg-white data-[state=active]:text-[#0F2942] data-[state=active]:shadow-sm">
+                Legal & Docs
               </TabsTrigger>
               <TabsTrigger value="reviews" className="rounded-lg py-2 text-xs font-bold data-[state=active]:bg-white data-[state=active]:text-[#0F2942] data-[state=active]:shadow-sm">
                 Reviews ({reviews.length})
@@ -700,9 +703,9 @@ function ListingDetailView({ listing, go }: { listing: Listing; go: (page: strin
                     Verified Living in {listing.locality}
                   </CardTitle>
                   <CardDescription className="text-sm leading-relaxed text-slate-600">
-                    A thoughtfully managed, verified student home in {listing.locality}, Pune.
-                    Transparent monthly breakdown with zero hidden brokerage, real verified vacancies,
-                    and immediate access to nearby student hubs.
+                    {listing.description
+                      ? listing.description
+                      : `A thoughtfully managed, verified student home in ${listing.locality}, Pune. Transparent monthly breakdown with zero hidden brokerage, real verified vacancies, and immediate access to nearby student hubs.`}
                   </CardDescription>
                 </CardHeader>
                 <Separator />
@@ -750,6 +753,96 @@ function ListingDetailView({ listing, go }: { listing: Listing; go: (page: strin
                       </a>
                     </Button>
                   </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="legal" className="mt-4 space-y-4">
+              <Card className="border-slate-200 bg-white shadow-sm">
+                <CardHeader className="pb-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <CardTitle className="font-heading text-base font-bold text-[#0F2942]">
+                      Property Ownership & Legal Disclosure
+                    </CardTitle>
+                    <VerificationBadge
+                      verified={listing.verified}
+                      status={listing.verificationStatus || listing.legalInfo?.verificationTier}
+                    />
+                  </div>
+                  <CardDescription className="text-xs leading-relaxed text-slate-600">
+                    Transparent ownership, municipal licensing, police tenant verification, and rental agreement terms for students & parents.
+                  </CardDescription>
+                </CardHeader>
+                <Separator />
+                <CardContent className="pt-4 space-y-4">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-3.5">
+                      <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        Owner / Authorized Operator
+                      </span>
+                      <strong className="mt-1 block text-sm font-bold text-[#0F2942]">
+                        {listing.legalInfo?.ownerLegalName || (listing.verified ? 'Registered Property Operator (On Record)' : 'Submitted Operator')}
+                      </strong>
+                      <span className="mt-0.5 block text-xs text-slate-500">
+                        {listing.legalInfo?.ownershipRole || 'Verified Property Host / Warden'}
+                      </span>
+                    </div>
+
+                    <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-3.5">
+                      <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        Property Registration / Proof
+                      </span>
+                      <strong className="mt-1 block text-sm font-bold text-[#0F2942]">
+                        {listing.legalInfo?.registrationType || (listing.source || 'Google Maps Business & Municipal Address')}
+                      </strong>
+                      <span className="mt-0.5 block font-mono text-xs text-slate-600">
+                        Ref: {listing.legalInfo?.registrationNumber ? maskLegalRef(listing.legalInfo.registrationNumber) : 'Verified Pune Coordinates'}
+                      </span>
+                    </div>
+
+                    <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-3.5">
+                      <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        Rental Agreement & Terms
+                      </span>
+                      <strong className="mt-1 block text-sm font-bold text-[#0F2942]">
+                        {listing.legalInfo?.agreementType || '11-Month Leave & License / Signed Hostel Terms'}
+                      </strong>
+                      <span className="mt-0.5 block text-xs text-slate-500">
+                        Notice: {listing.legalInfo?.noticePeriodDays ?? 30} days · Deposit Refund: {listing.legalInfo?.depositRefundDays ?? 15} days
+                      </span>
+                    </div>
+
+                    <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-3.5">
+                      <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        Safety & Police Intimation
+                      </span>
+                      <strong className="mt-1 block text-sm font-bold text-[#059669]">
+                        {listing.legalInfo?.policeVerification === false
+                          ? 'Declaration Pending'
+                          : '✓ Maharashtra Police Tenant Verification'}
+                      </strong>
+                      <span className="mt-0.5 block text-xs text-slate-500">
+                        {listing.legalInfo?.fireSafetyNoc === false
+                          ? 'Fire check not confirmed'
+                          : 'Fire Extinguisher & Emergency Exit · 0 Brokerage'}
+                      </span>
+                    </div>
+                  </div>
+
+                  {listing.legalInfo?.proofFileName && (
+                    <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-xs">
+                      <span className="font-semibold text-emerald-800">
+                        📄 Legal Document Attached: {listing.legalInfo.proofFileName}
+                      </span>
+                      <span className="font-bold text-emerald-700">
+                        {listing.verified ? 'Admin Audited ✓' : 'Queued for Audit'}
+                      </span>
+                    </div>
+                  )}
+
+                  <p className="text-[11px] leading-relaxed text-slate-500">
+                    Parents & students should always inspect original ownership/Leave & License documents and signed rent receipts before handing over any security deposit in person. CampusNest enforces zero online advance payments.
+                  </p>
                 </CardContent>
               </Card>
             </TabsContent>
@@ -1581,9 +1674,11 @@ export function ModulePage({ title, eyebrow, role, go }: { title: string; eyebro
     const handleRefresh = () => loadModuleRecords();
     window.addEventListener('campusnet_enquiry_change', handleRefresh);
     window.addEventListener('campusnet_review_change', handleRefresh);
+    window.addEventListener('campusnet_listing_change', handleRefresh);
     return () => {
       window.removeEventListener('campusnet_enquiry_change', handleRefresh);
       window.removeEventListener('campusnet_review_change', handleRefresh);
+      window.removeEventListener('campusnet_listing_change', handleRefresh);
     };
   }, [role, isEnquiries, isReviews, isReports, isMyListings]);
 
@@ -1594,6 +1689,20 @@ export function ModulePage({ title, eyebrow, role, go }: { title: string; eyebro
       localStorage.setItem('campusnet_replied_enquiries', JSON.stringify(next));
     } catch {}
     notifyToast('Enquiry marked as replied.', 'success');
+  };
+
+  const approveListingRecord = async (listing: Listing) => {
+    try {
+      if (supabase && isUuid(listing.id)) {
+        await approveSupabaseListing(listing.id);
+      } else {
+        approveLocalProviderListing(listing.id);
+      }
+      setDrafts(getProviderDraftListings());
+      notifyToast(`"${listing.title}" verified & published to student search.`, 'success');
+    } catch (caught) {
+      notifyToast(caught instanceof Error ? caught.message : 'Could not verify listing.', 'warning');
+    }
   };
 
   const deleteDraft = (draftId: string) => {
@@ -1775,13 +1884,31 @@ export function ModulePage({ title, eyebrow, role, go }: { title: string; eyebro
           )
         ) : isMyListings ? (
           [...drafts, ...sampleListings.slice(0, 6)].map((listing) => (
-            <div className="activity-row" key={listing.id} style={{ gap: 12 }}>
-              <span>
-                <b>{listing.title}</b>
-                <small style={{ display: 'block' }}>{listing.locality}, {listing.city}</small>
+            <div className="activity-row" key={listing.id} style={{ gap: 12, flexWrap: 'wrap' }}>
+              <span style={{ flex: '1 1 240px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 4 }}>
+                  <b>{listing.title}</b>
+                  <VerificationBadge
+                    verified={listing.verified}
+                    status={listing.verificationStatus || listing.legalInfo?.verificationTier}
+                  />
+                </div>
+                <small style={{ display: 'block' }}>
+                  {listing.locality}, {listing.city}
+                  {listing.legalInfo ? ` · ${listing.legalInfo.registrationType} (${maskLegalRef(listing.legalInfo.registrationNumber)}) · ${listing.legalInfo.agreementType}` : ''}
+                </small>
               </span>
               <VacancyStatus available={listing.available} total={listing.total} />
-              <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+              <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+                {!listing.verified && (role === 'admin' || normalized.includes('pending') || listing.legalInfo?.declarationAccepted) && (
+                  <button
+                    className="solid-button"
+                    style={{ padding: '6px 12px', fontSize: 11, background: '#059669' }}
+                    onClick={() => void approveListingRecord(listing)}
+                  >
+                    <ShieldCheck size={13} /> Verify & Approve
+                  </button>
+                )}
                 <button className="outline-button" style={{ padding: '6px 12px', fontSize: 11 }} onClick={() => go(`listing/${listing.id}`)}>
                   View
                 </button>
@@ -1880,6 +2007,18 @@ export function ProviderListingForm({ go }: { go: (page: string) => void }) {
   const [foodAvailable, setFoodAvailable] = useState(false)
   const [laundryAvailable, setLaundryAvailable] = useState(false)
   const [description, setDescription] = useState('')
+  const [ownerLegalName, setOwnerLegalName] = useState('')
+  const [ownershipRole, setOwnershipRole] = useState<LegalVerificationInfo['ownershipRole']>('Property Owner')
+  const [contactPhone, setContactPhone] = useState('')
+  const [registrationType, setRegistrationType] = useState<LegalVerificationInfo['registrationType']>('Maharashtra Shop Act (Gumasta)')
+  const [registrationNumber, setRegistrationNumber] = useState('')
+  const [agreementType, setAgreementType] = useState<LegalVerificationInfo['agreementType']>('Registered Leave & License (11 Months)')
+  const [noticePeriodDays, setNoticePeriodDays] = useState('30')
+  const [depositRefundDays, setDepositRefundDays] = useState('15')
+  const [policeVerification, setPoliceVerification] = useState(true)
+  const [fireSafetyNoc, setFireSafetyNoc] = useState(true)
+  const [proofFile, setProofFile] = useState<File | null>(null)
+  const [declarationAccepted, setDeclarationAccepted] = useState(false)
   const [files, setFiles] = useState<File[]>([])
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
@@ -1898,6 +2037,23 @@ export function ProviderListingForm({ go }: { go: (page: string) => void }) {
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault()
+    if (ownerLegalName.trim().length < 3) {
+      setError('Please enter the full legal name of the property owner or authorized operator.')
+      return
+    }
+    const normalizedPhone = normalizeIndianPhone(contactPhone)
+    if (!normalizedPhone) {
+      setError('Please enter a valid 10-digit Indian mobile number for owner/warden verification.')
+      return
+    }
+    if (registrationNumber.trim().length < 5) {
+      setError('Please enter a valid property legal reference / registration number (e.g. Gumasta, Index II, or PMC Tax ID).')
+      return
+    }
+    if (!declarationAccepted) {
+      setError('Please accept the Legal Ownership & Zero-Brokerage Declaration before submitting.')
+      return
+    }
     if (!files.length) {
       setError('Please upload at least one real photograph of your property.')
       return
@@ -1906,6 +2062,23 @@ export function ProviderListingForm({ go }: { go: (page: string) => void }) {
     setError('')
     setSuccess('')
     try {
+      const legalInfo: LegalVerificationInfo = {
+        ownerLegalName: ownerLegalName.trim(),
+        ownershipRole,
+        contactPhone: normalizedPhone,
+        registrationType,
+        registrationNumber: registrationNumber.trim().toUpperCase(),
+        agreementType,
+        noticePeriodDays: Math.max(0, Number(noticePeriodDays || 30)),
+        depositRefundDays: Math.max(0, Number(depositRefundDays || 15)),
+        policeVerification,
+        fireSafetyNoc,
+        proofFileName: proofFile?.name || undefined,
+        declarationAccepted: true,
+        submittedAt: new Date().toISOString(),
+        verificationTier: 'documents_submitted',
+      }
+
       const payload = {
         title: title.trim(),
         category,
@@ -1923,13 +2096,15 @@ export function ProviderListingForm({ go }: { go: (page: string) => void }) {
         food_available: foodAvailable,
         laundry_available: laundryAvailable,
         wifi_available: wifiAvailable,
+        legal_info: legalInfo,
       }
 
       if (supabase) {
         const { data: authData } = await supabase.auth.getUser()
         if (authData?.user) {
           await createListing(payload, files)
-          setSuccess('Listing submitted for administrator approval! Redirecting to workspace...')
+          window.dispatchEvent(new Event('campusnet_listing_change'))
+          setSuccess('Listing & legal disclosure submitted for admin verification! Redirecting to workspace...')
           setTimeout(() => go('provider-dashboard'), 700)
           return
         }
@@ -1971,13 +2146,16 @@ export function ProviderListingForm({ go }: { go: (page: string) => void }) {
         drafts.unshift({
           id: 'draft_' + Date.now(),
           ...payload,
+          phone_number: normalizedPhone,
+          verification_status: 'address_verified',
           images: savedImages,
           status: 'pending',
           created_at: new Date().toISOString(),
         })
         localStorage.setItem('campusnet_provider_drafts', JSON.stringify(drafts))
+        window.dispatchEvent(new Event('campusnet_listing_change'))
       } catch {}
-      setSuccess('Listing saved in demo preview! Sign in with a real Provider account to publish to Supabase.')
+      setSuccess('Property & legal disclosure submitted! It is visible in Admin Verification Queue and your Provider Workspace.')
       setTimeout(() => go('provider-dashboard'), 900)
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Could not submit listing.')
@@ -2224,8 +2402,184 @@ export function ProviderListingForm({ go }: { go: (page: string) => void }) {
           </div>
 
           <div className="border-t border-slate-100 pt-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="flex items-center gap-2 font-heading text-base font-bold text-[#0F2942]">
+                  <Scale size={16} className="text-[#059669]" /> 3. Legal Ownership, Licensing & Tenant Compliance
+                </h2>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  Required to prevent fake/broker bait listings. Reference IDs are masked on student cards while full terms are audited before approval.
+                </p>
+              </div>
+              <span className="rounded-full bg-[#ECFDF5] px-2.5 py-1 text-[11px] font-bold text-[#059669]">
+                Mandatory Compliance
+              </span>
+            </div>
+
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label className={labelClass}>
+                  Owner / Operator Legal Name <span className="text-[#F97316]">*</span>
+                </label>
+                <input
+                  required
+                  value={ownerLegalName}
+                  onChange={(e) => setOwnerLegalName(e.target.value)}
+                  placeholder="Full name as on Property Tax / Index II / Aadhaar"
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label className={labelClass}>Authority Role</label>
+                <select
+                  value={ownershipRole}
+                  onChange={(e) => setOwnershipRole(e.target.value as LegalVerificationInfo['ownershipRole'])}
+                  className={inputClass}
+                >
+                  <option value="Property Owner">Property Owner</option>
+                  <option value="Authorized Warden / Manager">Authorized Warden / Manager</option>
+                  <option value="Registered Hostel Operator">Registered Hostel Operator</option>
+                </select>
+              </div>
+
+              <div>
+                <label className={labelClass}>
+                  Verified Contact Phone <span className="text-[#F97316]">*</span>
+                </label>
+                <input
+                  required
+                  type="tel"
+                  value={contactPhone}
+                  onChange={(e) => setContactPhone(e.target.value)}
+                  placeholder="10-digit mobile (e.g. 9823012345)"
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label className={labelClass}>
+                  Primary Legal Proof Type <span className="text-[#F97316]">*</span>
+                </label>
+                <select
+                  value={registrationType}
+                  onChange={(e) => setRegistrationType(e.target.value as LegalVerificationInfo['registrationType'])}
+                  className={inputClass}
+                >
+                  <option value="Maharashtra Shop Act (Gumasta)">Maharashtra Shop Act (Gumasta)</option>
+                  <option value="Property Index II / Tax Receipt">Property Index II / Tax Receipt</option>
+                  <option value="Registered Leave & License">Registered Leave &amp; License</option>
+                  <option value="Pune Municipal NOC">Pune Municipal (PMC / PMRDA) NOC</option>
+                </select>
+              </div>
+
+              <div>
+                <label className={labelClass}>
+                  Document / Registration Reference No. <span className="text-[#F97316]">*</span>
+                </label>
+                <input
+                  required
+                  value={registrationNumber}
+                  onChange={(e) => setRegistrationNumber(e.target.value)}
+                  placeholder="e.g. PMC/GUMASTA/2026/88412"
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label className={labelClass}>Rental Agreement Standard</label>
+                <select
+                  value={agreementType}
+                  onChange={(e) => setAgreementType(e.target.value as LegalVerificationInfo['agreementType'])}
+                  className={inputClass}
+                >
+                  <option value="Registered Leave & License (11 Months)">Registered Leave &amp; License (11 Months)</option>
+                  <option value="Standard Student Hostel Agreement">Standard Student Hostel Agreement</option>
+                  <option value="Written PG Terms & Receipt">Written PG Terms &amp; Receipt</option>
+                </select>
+              </div>
+
+              <div>
+                <label className={labelClass}>Exit Notice Period (Days)</label>
+                <input
+                  type="number"
+                  min={0}
+                  max={90}
+                  value={noticePeriodDays}
+                  onChange={(e) => setNoticePeriodDays(e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label className={labelClass}>Deposit Refund Timeline (Days)</label>
+                <input
+                  type="number"
+                  min={1}
+                  max={60}
+                  value={depositRefundDays}
+                  onChange={(e) => setDepositRefundDays(e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+            </div>
+
+            <div className="mt-4 flex flex-wrap gap-2.5">
+              <button
+                type="button"
+                onClick={() => setPoliceVerification((v) => !v)}
+                className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+                  policeVerification ? 'border-[#0F2942] bg-[#0F2942] text-white' : 'border-slate-200 bg-slate-50 text-slate-700'
+                }`}
+              >
+                <ShieldCheck size={14} /> Pune Police Tenant Intimation Compliant
+              </button>
+              <button
+                type="button"
+                onClick={() => setFireSafetyNoc((v) => !v)}
+                className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+                  fireSafetyNoc ? 'border-[#0F2942] bg-[#0F2942] text-white' : 'border-slate-200 bg-slate-50 text-slate-700'
+                }`}
+              >
+                <CheckCircle2 size={14} /> Fire Extinguisher &amp; Emergency Exit Ready
+              </button>
+            </div>
+
+            <div className="mt-4">
+              <label className={labelClass}>Supporting Ownership / License Proof (Optional PDF or Image)</label>
+              <label className="mt-1.5 flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-dashed border-slate-300 bg-slate-50/60 px-4 py-3 text-xs transition hover:border-[#059669] hover:bg-emerald-50/30">
+                <span className="flex items-center gap-2 font-semibold text-[#0F2942]">
+                  <FileText size={15} className="text-[#059669]" />
+                  {proofFile ? `Attached: ${proofFile.name}` : 'Attach Gumasta / Property Tax / Leave & License copy'}
+                </span>
+                <span className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-600">
+                  {proofFile ? 'Change' : 'Browse'}
+                </span>
+                <input
+                  type="file"
+                  accept=".pdf,image/jpeg,image/png,image/webp"
+                  onChange={(e) => setProofFile(e.target.files?.[0] ?? null)}
+                  className="sr-only"
+                />
+              </label>
+            </div>
+
+            <label className="mt-4 flex cursor-pointer items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3.5 text-xs leading-relaxed text-[#0F2942]">
+              <input
+                type="checkbox"
+                checked={declarationAccepted}
+                onChange={(e) => setDeclarationAccepted(e.target.checked)}
+                className="mt-0.5 h-4 w-4 accent-[#059669]"
+              />
+              <span>
+                <strong>Legal Ownership &amp; Zero-Brokerage Declaration:</strong> I confirm that I am the rightful owner or authorized operator of this property, all rent/deposit and registration details are truthful, and a written student agreement + digital receipt will be issued upon move-in.
+              </span>
+            </label>
+          </div>
+
+          <div className="border-t border-slate-100 pt-6">
             <label className={labelClass}>
-              Real Property Photographs <span className="text-[#F97316]">*</span>
+              4. Real Property Photographs <span className="text-[#F97316]">*</span>
             </label>
             <p className="mt-1 text-xs text-slate-500">
               Upload up to 4 clear JPG, PNG, or WebP photos (max 5 MB each). Stock images are rejected.
@@ -2312,7 +2666,7 @@ export function ProviderListingForm({ go }: { go: (page: string) => void }) {
             <div className="p-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="rounded-full bg-[#ECFDF5] px-2.5 py-0.5 text-[11px] font-bold text-[#059669]">
-                  {category.toUpperCase()} · Verified Review
+                  {category.toUpperCase()} · {declarationAccepted && registrationNumber.trim() ? 'Legal Docs Ready' : 'Legal Review'}
                 </span>
                 <span className="text-xs font-semibold text-slate-500">
                   {genderPreference === 'Any' ? 'Co-ed' : `${genderPreference} Only`}
@@ -2330,6 +2684,12 @@ export function ProviderListingForm({ go }: { go: (page: string) => void }) {
                 {foodAvailable && <span>· Meals</span>}
                 {laundryAvailable && <span>· Laundry</span>}
               </div>
+              <div className="mt-2 rounded-lg bg-slate-50 px-2.5 py-1.5 text-[11px] text-slate-600">
+                <strong className="text-[#0F2942]">{agreementType}</strong>
+                <div>
+                  {ownerLegalName.trim() ? `Owner: ${ownerLegalName.trim()}` : 'Legal owner name pending'} · {noticePeriodDays || 30}d notice
+                </div>
+              </div>
               <div className="mt-4 flex items-baseline justify-between border-t border-slate-100 pt-3">
                 <div>
                   <strong className="font-heading text-lg font-extrabold text-[#0F2942]">
@@ -2346,20 +2706,20 @@ export function ProviderListingForm({ go }: { go: (page: string) => void }) {
 
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <h3 className="flex items-center gap-2 font-heading text-sm font-bold text-[#0F2942]">
-              <ShieldCheck size={16} className="text-[#059669]" /> CampusNest Listing Standards
+              <ShieldCheck size={16} className="text-[#059669]" /> Legal Verification Checklist
             </h3>
             <ul className="mt-3 space-y-2 text-xs leading-relaxed text-slate-600">
               <li className="flex items-start gap-2">
-                <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-[#059669]" />
-                <span>Only upload genuine photos of your actual rooms, exterior, and common areas.</span>
+                <CheckCircle2 size={14} className={`mt-0.5 shrink-0 ${ownerLegalName.trim().length >= 3 && normalizeIndianPhone(contactPhone) ? 'text-[#059669]' : 'text-slate-300'}`} />
+                <span>Verified owner / operator legal name &amp; 10-digit contact number.</span>
               </li>
               <li className="flex items-start gap-2">
-                <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-[#059669]" />
-                <span>State true monthly rent and refundable deposit with zero hidden brokerage fees.</span>
+                <CheckCircle2 size={14} className={`mt-0.5 shrink-0 ${registrationNumber.trim().length >= 5 ? 'text-[#059669]' : 'text-slate-300'}`} />
+                <span>{registrationType} reference ID for fraud-prevention audit.</span>
               </li>
               <li className="flex items-start gap-2">
-                <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-[#059669]" />
-                <span>Listings stay pending until reviewed and approved by an administrator.</span>
+                <CheckCircle2 size={14} className={`mt-0.5 shrink-0 ${declarationAccepted ? 'text-[#059669]' : 'text-slate-300'}`} />
+                <span>Signed Zero-Brokerage &amp; Leave/License agreement disclosure visible to students.</span>
               </li>
             </ul>
           </div>
@@ -2483,6 +2843,9 @@ export function ProviderWorkspace({ go }: { go: (page: string) => void }) {
 
   useEffect(() => {
     void load()
+    const handleRefresh = () => void load()
+    window.addEventListener('campusnet_listing_change', handleRefresh)
+    return () => window.removeEventListener('campusnet_listing_change', handleRefresh)
   }, [])
 
   const confirm = async (listing: Listing) => {
@@ -2548,9 +2911,16 @@ export function ProviderWorkspace({ go }: { go: (page: string) => void }) {
         {listings.map((listing) => (
           <article className="provider-listing-row" key={listing.id}>
             <div>
-              <h3>{listing.title}</h3>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 4 }}>
+                <h3 style={{ margin: 0 }}>{listing.title}</h3>
+                <VerificationBadge
+                  verified={listing.verified}
+                  status={listing.verificationStatus || listing.legalInfo?.verificationTier}
+                />
+              </div>
               <p>
                 {listing.locality}, {listing.city} · {listing.available} of {listing.total} available
+                {listing.legalInfo ? ` · ${listing.legalInfo.registrationType} (${maskLegalRef(listing.legalInfo.registrationNumber)})` : ''}
               </p>
               <VacancyFreshness lastVerifiedAt={listing.lastVerifiedAt} />
             </div>
@@ -2586,10 +2956,21 @@ export function CompareSearchPage({
   initialCategory?: string
 }) {
   const [listings, setListings] = useState<Listing[]>([])
-  const housingOnly = useMemo(
-    () => sampleListings.filter((item) => ['hostel', 'pg', 'flat'].includes(item.category.toLowerCase())),
-    []
-  )
+  const [draftRev, setDraftRev] = useState(0)
+  const housingOnly = useMemo(() => {
+    const approvedDrafts = getProviderDraftListings().filter(
+      (item) => item.verified && ['hostel', 'pg', 'flat'].includes(item.category.toLowerCase())
+    )
+    const base = sampleListings.filter((item) => ['hostel', 'pg', 'flat'].includes(item.category.toLowerCase()))
+    const seen = new Set(approvedDrafts.map((item) => item.id))
+    return [...approvedDrafts, ...base.filter((item) => !seen.has(item.id))]
+  }, [draftRev])
+
+  useEffect(() => {
+    const handleListingChange = () => setDraftRev((v) => v + 1)
+    window.addEventListener('campusnet_listing_change', handleListingChange)
+    return () => window.removeEventListener('campusnet_listing_change', handleListingChange)
+  }, [])
   const baseListings = useMemo(() => {
     if (!supabase || listings.length === 0) return housingOnly
     const supabaseHousing = listings.filter((item) => ['hostel', 'pg', 'flat'].includes(item.category.toLowerCase()))

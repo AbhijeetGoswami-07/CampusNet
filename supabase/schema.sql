@@ -53,6 +53,7 @@ create table public.listings (
   status text not null default 'pending' check (status in ('pending', 'approved', 'rejected', 'suspended')),
   is_active boolean not null default true,
   verification_status text not null default 'unverified' check (verification_status in ('unverified', 'phone_verified', 'address_verified', 'admin_verified')),
+  legal_info jsonb,
   last_verified_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
@@ -243,6 +244,7 @@ alter table public.reports enable row level security;
 alter table public.vacancy_history enable row level security;
 
 create policy "Public reads approved listings" on public.listings for select using (status = 'approved' and is_active = true);
+create policy "Providers read own listings" on public.listings for select using (auth.uid() = owner_id);
 create policy "Providers insert own listings" on public.listings for insert with check (auth.uid() = owner_id and exists (select 1 from public.profiles where id = auth.uid() and role = 'provider'));
 create policy "Providers update own listings" on public.listings for update using (auth.uid() = owner_id and exists (select 1 from public.profiles where id = auth.uid() and role = 'provider')) with check (auth.uid() = owner_id);
 create policy "Providers delete own listings" on public.listings for delete using (auth.uid() = owner_id and exists (select 1 from public.profiles where id = auth.uid() and role = 'provider'));
@@ -256,6 +258,7 @@ create policy "Providers insert listing amenities" on public.listing_amenities f
 create policy "Providers update listing amenities" on public.listing_amenities for update using (exists (select 1 from public.listings where id = listing_id and owner_id = auth.uid())) with check (exists (select 1 from public.listings where id = listing_id and owner_id = auth.uid()));
 create policy "Providers delete listing amenities" on public.listing_amenities for delete using (exists (select 1 from public.listings where id = listing_id and owner_id = auth.uid()));
 create policy "Public reads approved images" on public.listing_images for select using (exists (select 1 from public.listings where id = listing_id and status = 'approved'));
+create policy "Providers read own listing images" on public.listing_images for select using (exists (select 1 from public.listings where id = listing_id and owner_id = auth.uid()));
 create policy "Providers insert own images" on public.listing_images for insert with check (exists (select 1 from public.listings where id = listing_id and owner_id = auth.uid()));
 create policy "Providers update own images" on public.listing_images for update using (exists (select 1 from public.listings where id = listing_id and owner_id = auth.uid())) with check (exists (select 1 from public.listings where id = listing_id and owner_id = auth.uid()));
 create policy "Providers delete own images" on public.listing_images for delete using (exists (select 1 from public.listings where id = listing_id and owner_id = auth.uid()));
@@ -295,6 +298,10 @@ for select using (bucket_id = 'listing-images' and exists (
 create policy "Providers upload own listing images" on storage.objects
 for insert to authenticated
 with check (bucket_id = 'listing-images' and name like (auth.uid()::text || '/%'));
+
+create policy "Providers read own stored images" on storage.objects
+for select to authenticated
+using (bucket_id = 'listing-images' and name like (auth.uid()::text || '/%'));
 
 create policy "Providers update own stored images" on storage.objects
 for update to authenticated
