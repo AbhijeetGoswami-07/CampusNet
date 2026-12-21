@@ -2,9 +2,6 @@
    CampusNest - Complete UI Alignment & 6 Core Modules Styles (Pune Edition)
    ========================================================================== */
 
-/* --------------------------------------------------------------------------
-   GLOBAL LAYOUT & CONTAINERS ALIGNMENT
-   -------------------------------------------------------------------------- */
 .portal-hero,
 .home-section,
 .page-section,
@@ -23,9 +20,6 @@
   padding-bottom: 60px !important;
 }
 
-/* --------------------------------------------------------------------------
-   STICKY NAVIGATION & MOBILE MENU
-   -------------------------------------------------------------------------- */
 .site-nav {
   position: sticky !important;
   top: 0 !important;
@@ -133,9 +127,6 @@
   }
 }
 
-/* --------------------------------------------------------------------------
-   FOOTER ALIGNMENT
-   -------------------------------------------------------------------------- */
 .site-footer {
   max-width: 1680px !important;
   margin: auto !important;
@@ -159,9 +150,6 @@
   font-size: 11px;
 }
 
-/* --------------------------------------------------------------------------
-   HOMEPAGE 6-MODULES SHOWCASE
-   -------------------------------------------------------------------------- */
 .modules-showcase {
   margin-top: 20px !important;
   margin-bottom: 60px !important;
@@ -224,9 +212,6 @@
   margin-top: auto;
 }
 
-/* --------------------------------------------------------------------------
-   MODULE 1: SEARCH & COMPARE (3-PANE CLEAN LAYOUT)
-   -------------------------------------------------------------------------- */
 .search-layout-compare {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(360px, 0.95fr);
@@ -281,7 +266,6 @@
   font-size: 13px;
 }
 
-/* Responsiveness for Compare Search */
 @media (max-width: 1240px) {
   .search-layout-compare {
     grid-template-columns: minmax(0, 1fr);
@@ -311,9 +295,6 @@
   }
 }
 
-/* --------------------------------------------------------------------------
-   DETAIL PAGE ASIDE & MAPVIEW ALIGNMENT
-   -------------------------------------------------------------------------- */
 .detail-aside {
   display: flex;
   flex-direction: column;
@@ -332,9 +313,6 @@
   height: 100% !important;
 }
 
-/* --------------------------------------------------------------------------
-   MODULE 2: FLATMATE MATCHING
-   -------------------------------------------------------------------------- */
 .flatmate-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -526,9 +504,6 @@
   font-size: 13px;
 }
 
-/* --------------------------------------------------------------------------
-   MODULE 3: ESSENTIAL SERVICES
-   -------------------------------------------------------------------------- */
 .services-category-tabs {
   display: flex;
   gap: 8px;
@@ -668,9 +643,6 @@
   height: 560px !important;
 }
 
-/* --------------------------------------------------------------------------
-   MODULE 4: MONTHLY EXPENSE ESTIMATION
-   -------------------------------------------------------------------------- */
 .expense-presets {
   display: flex;
   align-items: center;
@@ -815,9 +787,6 @@
   border-radius: 6px;
 }
 
-/* --------------------------------------------------------------------------
-   MODULE 5: LOCATION & MAP EXPLORER
-   -------------------------------------------------------------------------- */
 .full-map-wrap {
   height: 620px;
   border: 1px solid var(--line);
@@ -864,9 +833,6 @@
   font-weight: 600;
 }
 
-/* --------------------------------------------------------------------------
-   MODULE 6: COLLEGE & NEARBY PLACES
-   -------------------------------------------------------------------------- */
 .colleges-layout {
   display: flex;
   flex-direction: column;
@@ -1130,7 +1096,6 @@
   line-height: 1.45;
 }
 
-/* "See other options" Grid & Cards */
 .see-other-options-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -1201,9 +1166,6 @@
   color: var(--coral);
 }
 
-/* --------------------------------------------------------------------------
-   LEAFLET POPUP CLEANUP & FIXES
-   -------------------------------------------------------------------------- */
 .leaflet-popup-content-wrapper {
   border-radius: 6px !important;
   box-shadow: 0 8px 24px rgba(24, 61, 59, 0.15) !important;
@@ -1232,10 +1194,6 @@
   color: var(--muted);
 }
 
-
-/* --------------------------------------------------------------------------
-   MAP BADGE TOOLTIP (PERMANENT MARKER LABELS)
-   -------------------------------------------------------------------------- */
 .map-badge-tooltip {
   background: rgba(24, 61, 59, 0.94) !important;
   color: #ffffff !important;
@@ -1258,9 +1216,6 @@
   border-top-color: rgba(24, 61, 59, 0.94) !important;
 }
 
-/* --------------------------------------------------------------------------
-   REAL-TIME PUNE MAP SEARCH & GOOGLE MAPS INTEGRATION
-   -------------------------------------------------------------------------- */
 .map-search-bar-wrap {
   display: flex;
   gap: 12px;
@@ -1343,9 +1298,6 @@
   color: #fff;
 }
 
-/* --------------------------------------------------------------------------
-   DETAIL PAGE ALIGNMENT & PREVENTING COLLISION WITH IMAGES
-   -------------------------------------------------------------------------- */
 .detail-page {
   padding-top: 24px !important;
 }
@@ -1443,7 +1395,6 @@
   border: 1px solid var(--line);
 }
 
-/* Image gallery fix: STRICT bounded height, no overflow into costing */
 .image-gallery {
   display: grid !important;
   grid-template-columns: 2fr 1fr !important;
@@ -1528,9 +1479,6 @@
   font-weight: 600;
 }
 
-/* --------------------------------------------------------------------------
-   COMPARE FLOATING DOCK & COMPARISON TABLE FIXES
-   -------------------------------------------------------------------------- */
 .compare-floating-dock {
   position: fixed;
   bottom: 24px;
@@ -1629,7 +1577,6 @@
   gap: 10px;
 }
 
-/* Comparison Table Styling */
 .comparison-section {
   margin-top: 48px;
   padding-top: 32px;
@@ -1780,10 +1727,6 @@
   font-weight: 700;
 }
 
-
-/* --------------------------------------------------------------------------
-   CUSTOM MAP MARKER ICONS (COLLEGE, HOSTEL, MESS, SERVICES)
-   -------------------------------------------------------------------------- */
 .custom-map-marker-container {
   background: transparent !important;
   border: none !important;
@@ -1837,7 +1780,6 @@
   margin-top: -1px;
 }
 
-/* Specific Marker Color Themes */
 .marker-college .custom-marker-bubble { background: linear-gradient(135deg, #6366f1, #4338ca); }
 .marker-college .custom-marker-tip { border-top-color: #4338ca; }
 
@@ -1862,7 +1804,6 @@
 .marker-service .custom-marker-bubble { background: linear-gradient(135deg, #64748b, #475569); }
 .marker-service .custom-marker-tip { border-top-color: #475569; }
 
-/* College Module Visual Legend */
 .college-map-legend {
   display: flex;
   gap: 12px;
@@ -1901,10 +1842,6 @@
 .badge-medical { background: #ef4444; }
 .badge-grocery { background: #10b981; }
 
-
-/* --------------------------------------------------------------------------
-   CAMPUS QUICK SELECTOR BAR
-   -------------------------------------------------------------------------- */
 .campus-quick-bar {
   display: flex;
   gap: 12px;

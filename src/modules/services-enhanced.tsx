@@ -35,7 +35,6 @@ function calcDistanceKm(lat1: number, lon1: number, lat2: number, lon2: number):
   return Math.sqrt(dLat * dLat + dLon * dLon)
 }
 
-/** Renders an individual verified service card with image fallback, campus badge, and Maps/call links. */
 function ServiceCard({
   service,
   distanceKm,
@@ -296,7 +295,6 @@ export function EnhancedServicesPage({ initialCategory = '' }: { initialCategory
         </div>
       </div>
 
-      {/* College Proximity Filter Bar */}
       <div style={{
         display: 'flex',
         gap: 12,

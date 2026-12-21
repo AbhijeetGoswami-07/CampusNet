@@ -18,7 +18,6 @@ import argparse
 import urllib.parse
 import urllib.request
 
-# Ensure UTF-8 output on Windows consoles
 if hasattr(sys.stdout, "reconfigure"):
     try:
         sys.stdout.reconfigure(encoding="utf-8")
@@ -69,7 +68,7 @@ def download_image(url: str, dest_path: str, seen_hashes: set | None = None) -> 
         )
         with urllib.request.urlopen(req, timeout=10) as resp:
             content = resp.read()
-            if len(content) > 5000:  # Valid image > 5KB
+            if len(content) > 5000:
                 digest = hashlib.sha256(content).hexdigest()
                 if seen_hashes is not None:
                     if digest in seen_hashes:
@@ -111,7 +110,6 @@ def extract_photos_from_google_maps(page, maps_url: str, title: str, locality: s
         page.goto(maps_url, timeout=18000, wait_until="domcontentloaded")
         page.wait_for_timeout(2000)
 
-        # Handle cookie consent / dialog buttons if present
         try:
             accept_btn = page.locator('button:has-text("Accept all"), button:has-text("I agree")').first
             if accept_btn.is_visible(timeout=800):
@@ -120,7 +118,6 @@ def extract_photos_from_google_maps(page, maps_url: str, title: str, locality: s
         except Exception:
             pass
 
-        # 1. Grab hero image first
         try:
             hero_img = page.locator('button[jsaction*="heroHeaderImage"] img').first
             if hero_img.is_visible(timeout=1500):
@@ -128,7 +125,6 @@ def extract_photos_from_google_maps(page, maps_url: str, title: str, locality: s
         except Exception:
             pass
 
-        # 2. Open Photos gallery (hero image button or "Photos" section)
         opened = False
         for sel in [
             'button[jsaction*="heroHeaderImage"]',
@@ -153,7 +149,6 @@ def extract_photos_from_google_maps(page, maps_url: str, title: str, locality: s
             except Exception:
                 pass
 
-        # 3. Extract URLs from both <img> tags and CSS background-image styles (Maps renders thumbnails via style bg)
         try:
             extracted = page.evaluate("""() => {
                 const urls = [];
@@ -188,9 +183,8 @@ def extract_photos_from_google_maps(page, maps_url: str, title: str, locality: s
 def extract_photos_from_web_search(page, title: str, locality: str, max_photos: int = 3) -> list:
     """Secondary lookup: Search web images for the exact PG / Hostel in Pune."""
     photo_urls = []
-    # Clean title for clean search query
     clean_title = re.sub(r'[:/,\-()]+', ' ', title).strip()
-    clean_title = ' '.join(clean_title.split()[:5])  # first 5 words
+    clean_title = ' '.join(clean_title.split()[:5])
     query = f"{clean_title} {locality} Pune hostel room"
     search_url = f"https://www.bing.com/images/search?q={urllib.parse.quote(query)}"
 
@@ -206,7 +200,6 @@ def extract_photos_from_web_search(page, title: str, locality: str, max_photos: 
                     data = json.loads(m_attr)
                     murl = data.get('murl')
                     turl = data.get('turl')
-                    # Validate URL
                     target = murl if murl and murl.startswith('http') else turl
                     if target and target not in photo_urls:
                         photo_urls.append(target)
@@ -215,7 +208,6 @@ def extract_photos_from_web_search(page, title: str, locality: str, max_photos: 
                 except Exception:
                     pass
 
-        # Fallback to direct img tags on search page if iusc links empty
         if not photo_urls:
             imgs = page.locator('.imgpt img, img.mimg').all()
             for img in imgs[:5]:
@@ -251,7 +243,6 @@ def main():
     with open(data_path, "r", encoding="utf-8") as f:
         listings = json.load(f)
 
-    # Index existing files by SHA-256 hash to guarantee zero duplicates
     seen_hashes = set()
     for fname in os.listdir(images_dir):
         fpath = os.path.join(images_dir, fname)
@@ -333,7 +324,6 @@ def main():
             if needed == 0:
                 continue
 
-            # 1. Try Google Maps first
             maps_url = item.get("mapsUrl")
             if not maps_url or "cid=" not in maps_url:
                 search_query = f"{title} {locality} Pune"
@@ -341,7 +331,6 @@ def main():
 
             photo_urls = extract_photos_from_google_maps(page, maps_url, title, locality, max_photos=args.min_photos)
 
-            # 2. Only fall back to Bing web search if the property has zero images from Google Maps
             if not photo_urls and not existing_imgs:
                 print("    [-] Google Maps yielded 0 URLs. Checking web image search...")
                 photo_urls = extract_photos_from_web_search(page, title, locality, max_photos=args.min_photos)
@@ -379,11 +368,9 @@ def main():
                 fallback_count += 1
                 print("    [-] No photos found anywhere -> Using clean architectural fallback card.")
 
-            # Save incrementally after each listing so progress is never lost
             with open(data_path, "w", encoding="utf-8") as f:
                 json.dump(listings, f, indent=2)
 
-            # Keep TypeScript sync updated
             ts_content = (
                 "// Auto-generated real listings dataset from Google Places / Google Maps\n"
                 "import type { PuneListing } from '../data-pune';\n"

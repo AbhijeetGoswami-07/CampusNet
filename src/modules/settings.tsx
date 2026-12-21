@@ -70,7 +70,6 @@ export function SettingsPage({ role: initialRole, go }: SettingsPageProps) {
   const [activeTab, setActiveTab] = useState<'profile' | 'notifications' | 'security'>('profile')
   const [role, setRole] = useState(initialRole)
 
-  // Profile state
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
@@ -81,23 +80,19 @@ export function SettingsPage({ role: initialRole, go }: SettingsPageProps) {
   const [budget, setBudget] = useState('8500')
   const [bio, setBio] = useState('')
 
-  // Notification preferences
   const [notifyNewListings, setNotifyNewListings] = useState(true)
   const [notifyVacancy, setNotifyVacancy] = useState(true)
   const [notifyEnquiries, setNotifyEnquiries] = useState(true)
   const [notifyFlatmates, setNotifyFlatmates] = useState(true)
 
-  // Security state
   const [currPassword, setCurrPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
 
-  // Feedback alerts
   const [successMsg, setSuccessMsg] = useState('')
   const [errorMsg, setErrorMsg] = useState('')
   const [saving, setSaving] = useState(false)
 
-  // Load current user data on mount
   useEffect(() => {
     try {
       const rawSession = localStorage.getItem('campusnet_session')
@@ -120,7 +115,6 @@ export function SettingsPage({ role: initialRole, go }: SettingsPageProps) {
         if (user.budget) setBudget(String(user.budget))
         if (user.bio) setBio(user.bio)
       } else {
-        // Fallback default demo data
         setName(initialRole === 'provider' ? 'Sharma Properties' : 'Rahul Patil')
         setEmail(initialRole === 'provider' ? 'sharma.pg@campusnet.in' : 'rahul.student@campusnet.in')
         setPhone('+91 98200 12345')
@@ -135,7 +129,6 @@ export function SettingsPage({ role: initialRole, go }: SettingsPageProps) {
         if (prefs.flatmates !== undefined) setNotifyFlatmates(prefs.flatmates)
       }
     } catch {
-      // Ignored
     }
   }, [initialRole])
 
@@ -175,7 +168,6 @@ export function SettingsPage({ role: initialRole, go }: SettingsPageProps) {
     }
 
     try {
-      // 1. Update session in localStorage
       const rawSession = localStorage.getItem('campusnet_session')
       const currentSession = rawSession ? JSON.parse(rawSession) : {}
       const updatedUser: StoredUser = {
@@ -213,7 +205,6 @@ export function SettingsPage({ role: initialRole, go }: SettingsPageProps) {
         }
       } catch {}
 
-      // 2. Update user in stored users registry if present
       const rawUsers = localStorage.getItem('campusnet_users')
       if (rawUsers) {
         try {
@@ -223,11 +214,9 @@ export function SettingsPage({ role: initialRole, go }: SettingsPageProps) {
           )
           localStorage.setItem('campusnet_users', JSON.stringify(updatedList))
         } catch {
-          // Ignored
         }
       }
 
-      // 3. Save notification preferences
       localStorage.setItem(
         'campusnet_notif_prefs',
         JSON.stringify({
@@ -238,7 +227,6 @@ export function SettingsPage({ role: initialRole, go }: SettingsPageProps) {
         })
       )
 
-      // 4. Sync Supabase profile & auth metadata when signed in
       if (supabase) {
         void supabase.auth.getUser().then(({ data }) => {
           if (data?.user) {
@@ -257,7 +245,6 @@ export function SettingsPage({ role: initialRole, go }: SettingsPageProps) {
         })
       }
 
-      // 5. Notify app of auth changes
       window.dispatchEvent(new Event('campusnet_auth_change'))
 
       setSuccessMsg('Profile and preferences saved successfully!')
@@ -336,7 +323,6 @@ export function SettingsPage({ role: initialRole, go }: SettingsPageProps) {
 
   return (
     <section className="page-section settings-page-container">
-      {/* Top Header & Breadcrumb */}
       <div className="settings-header-nav">
         <button
           type="button"
@@ -359,7 +345,6 @@ export function SettingsPage({ role: initialRole, go }: SettingsPageProps) {
         </div>
       </div>
 
-      {/* Status Alerts */}
       {successMsg && (
         <div className="settings-alert settings-alert-success">
           <CheckCircle2 size={18} />
@@ -373,7 +358,6 @@ export function SettingsPage({ role: initialRole, go }: SettingsPageProps) {
         </div>
       )}
 
-      {/* Tab Switcher */}
       <div className="settings-tabs" role="tablist">
         <button
           className={`settings-tab ${activeTab === 'profile' ? 'active' : ''}`}
@@ -399,7 +383,6 @@ export function SettingsPage({ role: initialRole, go }: SettingsPageProps) {
       </div>
 
       <div className="settings-card">
-        {/* Tab 1: Profile Form */}
         {activeTab === 'profile' && (
           <form onSubmit={handleSaveProfile} className="settings-form">
             <h2 className="settings-section-title">Personal Information</h2>
@@ -559,7 +542,6 @@ export function SettingsPage({ role: initialRole, go }: SettingsPageProps) {
           </form>
         )}
 
-        {/* Tab 2: Notifications */}
         {activeTab === 'notifications' && (
           <div className="settings-notifications-tab">
             <h2 className="settings-section-title">Notification Preferences</h2>
@@ -630,7 +612,6 @@ export function SettingsPage({ role: initialRole, go }: SettingsPageProps) {
           </div>
         )}
 
-        {/* Tab 3: Security & Session */}
         {activeTab === 'security' && (
           <div className="settings-security-tab">
             <h2 className="settings-section-title">Change Password</h2>

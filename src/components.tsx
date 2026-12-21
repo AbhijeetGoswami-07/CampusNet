@@ -57,7 +57,6 @@ export type LegalVerificationInfo = {
   submittedAt?: string;
 }
 
-/** Masks sensitive middle digits of registration/tax IDs for public student & parent viewing. */
 export function maskLegalRef(value?: string): string {
   const clean = String(value || '').trim()
   if (!clean) return 'On file'
@@ -589,7 +588,6 @@ export function ListingCard({
       )}
 
       <div className="card-content">
-        {/* Tier 1: Top Row (Clamped Title + Unified Verified Real Photos Shield Badge + Wishlist) */}
         <div>
           <div className="card-title-row">
             <div className="card-title-wrap">
@@ -653,7 +651,6 @@ export function ListingCard({
             </Tooltip>
           </div>
 
-          {/* Tier 2: Middle Row (Locality + Near College Chip + Inline Dot-Separated Specs) */}
           <div className="card-location-row">
             <span className="card-loc-text">
               <MapPin size={13} /> {listing.locality}, {listing.city}
@@ -706,7 +703,6 @@ export function ListingCard({
           </div>
         </div>
 
-        {/* Tier 3: Bottom Row (Bold Price with Muted Deposit on Left, View Details + Ghost Compare on Right) */}
         <div className="card-bottom-bar">
           <div className="card-price-block">
             <div className="card-rent">
@@ -1235,7 +1231,6 @@ export function ComparisonTable({
   return (
     <div className="comparison-table-wrapper">
       <div className="comparison-table">
-        {/* Header Row with Property Thumbnails, Titles, and Quick Actions */}
         <div className="comparison-row comparison-cards-row" style={rowStyle}>
           <div className="comparison-cell-label">
             <strong>Properties</strong>
@@ -1316,7 +1311,6 @@ export function ComparisonTable({
           )}
         </div>
 
-        {/* Highlighted Monthly Recurring Total */}
         <div className="comparison-row comparison-highlight-row" style={rowStyle}>
           <div className="comparison-cell-label">
             <b>Total Monthly Cost</b>
@@ -1336,7 +1330,6 @@ export function ComparisonTable({
           )}
         </div>
 
-        {/* Breakdown Items */}
         {[
           ['Monthly Rent', (item: Listing) => money(item.price)],
           ['Food / Mess Cost', (item: Listing) => money(item.foodCost)],
@@ -1391,7 +1384,6 @@ export function CompareFloatingDock({ go }: { go: (page: string) => void }) {
 
   if (comparedListings.length === 0) return null
 
-  // Do not show floating dock on the dedicated compare page itself
   if (typeof window !== 'undefined' && window.location.hash.startsWith('#compare')) {
     return null
   }
@@ -1950,7 +1942,6 @@ interface ErrorBoundaryState {
   hasError: boolean
 }
 
-/** Catches runtime or lazy-chunk failures across route transitions without blanking the viewport. */
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   state: ErrorBoundaryState = { hasError: false }
 
@@ -2051,7 +2042,6 @@ export function ToastViewport() {
   )
 }
 
-/** Indian phone number input with mandatory SMS OTP verification before saving. */
 export function PhoneVerificationField({
   id = 'phone-input',
   label = 'Phone / WhatsApp Number',

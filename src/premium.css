@@ -9,37 +9,31 @@
   --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-sans: 'Inter', 'Plus Jakarta Sans', sans-serif;
 
-  /* Trusted, Safe & Energetic Palette */
   --canvas: #f8fafc;
   --surface: #ffffff;
   --surface-subtle: #f1f5f9;
   
-  /* Trust & Safety Primary */
   --ink: #0f2942;
   --ink-light: #1e3a5f;
   --deep: #0f2942;
   --deep-dark: #071726;
 
-  /* Verification & Safety Accent */
   --emerald: #059669;
   --emerald-hover: #047857;
   --emerald-soft: #ecfdf5;
   --emerald-border: #a7f3d0;
 
-  /* Energetic Action Accent */
   --coral: #f97316;
   --coral-hover: #ea580c;
   --coral-gradient: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
   --coral-soft: #fff7ed;
   --coral-border: #fed7aa;
 
-  /* Neutral Slates */
   --muted: #64748b;
   --muted-light: #94a3b8;
   --line: #e2e8f0;
   --line-subtle: #f1f5f9;
 
-  /* Elevation Shadows */
   --shadow-subtle: 0 1px 3px rgba(15, 41, 66, 0.04);
   --shadow-card: 0 3px 12px rgba(15, 41, 66, 0.05), 0 1px 2px rgba(15, 41, 66, 0.02);
   --shadow-hover: 0 10px 25px -5px rgba(15, 41, 66, 0.08), 0 2px 6px rgba(15, 41, 66, 0.04);
@@ -65,9 +59,6 @@ h1, h2, h3, h4, h5, h6, .brand, .wordmark {
   font-family: var(--font-heading) !important;
 }
 
-/* --------------------------------------------------------------------------
-   2. STICKY FROSTED-GLASS TOPBAR & NAVBAR
-   -------------------------------------------------------------------------- */
 header.site-nav {
   position: sticky !important;
   top: 0 !important;
@@ -208,9 +199,6 @@ header.site-nav {
   box-shadow: 0 4px 14px rgba(15, 41, 66, 0.28) !important;
 }
 
-/* --------------------------------------------------------------------------
-   3. HERO SECTION & ELEVATED PROPTECH SEARCH BAR
-   -------------------------------------------------------------------------- */
 .portal-hero {
   max-width: 1720px !important;
   margin: 0 auto !important;
@@ -241,7 +229,6 @@ header.site-nav {
   margin-bottom: 24px !important;
 }
 
-/* Elevated Proptech Search Bar (Airbnb / Zillow Style) */
 .proptech-search-bar {
   display: flex !important;
   align-items: center !important;
@@ -328,9 +315,6 @@ header.site-nav {
   box-shadow: 0 6px 18px rgba(249, 115, 22, 0.45) !important;
 }
 
-/* --------------------------------------------------------------------------
-   4. FILTER BAR & TACTILE "REAL PHOTOS ONLY" TOGGLE
-   -------------------------------------------------------------------------- */
 .filter-bar-container {
   display: flex !important;
   align-items: center !important;
@@ -374,7 +358,6 @@ header.site-nav {
   box-shadow: 0 3px 10px rgba(15, 41, 66, 0.2) !important;
 }
 
-/* Prominent Tactile Emerald Toggle Switch */
 .real-photos-tactile-toggle {
   display: inline-flex !important;
   align-items: center !important;
@@ -441,9 +424,6 @@ header.site-nav {
   color: #059669 !important;
 }
 
-/* --------------------------------------------------------------------------
-   5. LISTING CARDS (DECLUTTERED 3-TIER VISUAL-FIRST HIERARCHY)
-   -------------------------------------------------------------------------- */
 .listing-grid {
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
@@ -483,7 +463,6 @@ header.site-nav {
   border-color: #cbd5e1 !important;
 }
 
-/* Wider Smooth Photo Box with Zoom-on-Hover */
 .card-image-wrap {
   flex: 0 0 240px !important;
   width: 240px !important;
@@ -555,7 +534,6 @@ header.site-nav {
   z-index: 2 !important;
 }
 
-/* Refined Architectural Placeholder Fallback */
 .card-fallback-wrap {
   background: #f8fafc !important;
 }
@@ -622,7 +600,6 @@ header.site-nav {
   color: #f97316 !important;
 }
 
-/* Card Content: 3-Tier Layout */
 .component-listing-card .card-content {
   flex: 1 1 auto !important;
   display: flex !important;
@@ -633,7 +610,6 @@ header.site-nav {
   gap: 10px !important;
 }
 
-/* Tier 1: Title & Verified Badge */
 .card-title-row {
   display: flex !important;
   justify-content: space-between !important;
@@ -695,7 +671,6 @@ header.site-nav {
   width: max-content !important;
 }
 
-/* Tier 2: Locality & Inline Dot-Separated Specs */
 .card-location-row {
   display: flex !important;
   align-items: center !important;
@@ -767,7 +742,6 @@ header.site-nav {
   font-weight: 700 !important;
 }
 
-/* Tier 3: Bottom Row (Price on Left, Actions on Right) */
 .card-bottom-bar {
   display: flex !important;
   align-items: center !important;
@@ -860,9 +834,6 @@ header.site-nav {
   box-shadow: 0 4px 14px rgba(249, 115, 22, 0.4) !important;
 }
 
-/* --------------------------------------------------------------------------
-   6. INTERACTIVE MAP PANEL
-   -------------------------------------------------------------------------- */
 .search-map,
 .map-view {
   border-radius: 16px !important;
@@ -899,7 +870,6 @@ header.site-nav {
   margin-bottom: 24px !important;
 }
 
-/* Premium Floating Search Bar */
 .component-search {
   display: flex !important;
   align-items: center !important;
@@ -1033,9 +1003,6 @@ header.site-nav {
   font-weight: 500 !important;
 }
 
-/* --------------------------------------------------------------------------
-   4. CATEGORY SELECTOR PILLS
-   -------------------------------------------------------------------------- */
 .category-selector {
   display: flex !important;
   gap: 10px !important;
@@ -1072,9 +1039,6 @@ header.site-nav {
   box-shadow: 0 4px 14px rgba(23, 76, 75, 0.25) !important;
 }
 
-/* --------------------------------------------------------------------------
-   5. LISTING CARDS (AIRBNB-STYLE MODERN CARDS)
-   -------------------------------------------------------------------------- */
 .listing-grid {
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
@@ -1096,9 +1060,6 @@ header.site-nav {
   }
 }
 
-/* ==========================================================================
-   HORIZONTAL COMPACT ACCOMMODATION CARDS (AirBnB / Booking style)
-   ========================================================================== */
 .component-listing-card {
   display: flex !important;
   flex-direction: row !important;
@@ -1119,7 +1080,6 @@ header.site-nav {
   border-color: #cbd5e1 !important;
 }
 
-/* Left Image Box - Fills 100% of card height with zero gap below image */
 .card-image-wrap {
   flex: 0 0 220px !important;
   width: 220px !important;
@@ -1149,7 +1109,6 @@ header.site-nav {
   transform: scale(1.05) !important;
 }
 
-/* Category Badge in small left of image */
 .card-category-badge {
   position: absolute !important;
   top: 10px !important;
@@ -1168,7 +1127,6 @@ header.site-nav {
   text-transform: uppercase !important;
 }
 
-/* Wishlist quick overlay on image corner */
 .card-wishlist-overlay {
   position: absolute !important;
   top: 10px !important;
@@ -1197,7 +1155,6 @@ header.site-nav {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2) !important;
 }
 
-/* Right Content */
 .component-listing-card .card-content {
   flex: 1 1 auto !important;
   display: flex !important;
@@ -1321,7 +1278,6 @@ header.site-nav {
   border-radius: 6px !important;
 }
 
-/* Bottom Bar: Price & Action Buttons */
 .card-bottom-bar {
   display: flex !important;
   align-items: center !important;
@@ -1412,7 +1368,6 @@ header.site-nav {
   box-shadow: 0 4px 10px rgba(230, 117, 85, 0.35) !important;
 }
 
-/* Pagination Bar */
 .search-pagination-bar {
   display: flex !important;
   flex-wrap: wrap !important;
@@ -1502,7 +1457,6 @@ header.site-nav {
   box-shadow: 0 2px 6px rgba(230, 117, 85, 0.3) !important;
 }
 
-/* Quick Category Tabs */
 .search-quick-category-tabs {
   display: flex !important;
   gap: 8px !important;
@@ -1722,9 +1676,6 @@ header.site-nav {
   transform: translateX(3px) !important;
 }
 
-/* --------------------------------------------------------------------------
-   6. MODULE SHOWCASE CARDS (HOME)
-   -------------------------------------------------------------------------- */
 .modules-showcase {
   max-width: 1720px !important;
   margin: 40px auto 60px !important;
@@ -1818,9 +1769,6 @@ header.site-nav {
   transform: translateX(4px) !important;
 }
 
-/* --------------------------------------------------------------------------
-   7. TRUST STRIP & FOOTER
-   -------------------------------------------------------------------------- */
 .home-trust {
   background: linear-gradient(135deg, #133f3e 0%, #0c2b2a 100%) !important;
   color: #ffffff !important;
@@ -1874,9 +1822,6 @@ header.site-nav {
   color: var(--ink) !important;
 }
 
-/* --------------------------------------------------------------------------
-   8. DETAIL PAGE LUXURY POLISH
-   -------------------------------------------------------------------------- */
 .detail-page {
   max-width: 1540px !important;
   margin: 0 auto !important;
@@ -1991,9 +1936,6 @@ header.site-nav {
   color: var(--deep) !important;
 }
 
-/* --------------------------------------------------------------------------
-   9. AI NATURAL SEARCH BAR POLISH
-   -------------------------------------------------------------------------- */
 .natural-search {
   background: linear-gradient(135deg, #f4f8f6 0%, #edf4f0 100%) !important;
   border: 1.5px solid #d5e5dc !important;
@@ -2027,9 +1969,6 @@ header.site-nav {
   box-shadow: 0 0 0 3px rgba(230, 117, 85, 0.12) !important;
 }
 
-/* --------------------------------------------------------------------------
-   10. MOBILE RESPONSIVENESS REFINEMENTS
-   -------------------------------------------------------------------------- */
 @media (max-width: 860px) {
   header.site-nav {
     padding: 0 18px !important;
@@ -2067,10 +2006,6 @@ header.site-nav {
   }
 }
 
-
-/* --------------------------------------------------------------------------
-   FLUID FULL-WIDTH LAYOUT (Eliminates excessive empty side margins)
-   -------------------------------------------------------------------------- */
 .page-section {
   max-width: 100% !important;
   width: 100% !important;
@@ -2135,10 +2070,6 @@ header.site-nav {
 .result-stack .component-listing-card {
   width: 100% !important;
 }
-
-/* ==========================================================================
-   REAL PROPERTIES CLEAN FALLBACK & STRICT REAL-IMAGE STYLES
-   ========================================================================== */
 
 .card-fallback-wrap {
   background: #f8fafc !important;
@@ -2233,7 +2164,6 @@ header.site-nav {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25) !important;
 }
 
-/* Detail Page Fallback Gallery */
 .detail-fallback-gallery {
   width: 100% !important;
   border-radius: 14px !important;
@@ -2313,7 +2243,6 @@ header.site-nav {
   box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25) !important;
 }
 
-/* Real Photos Only Toggle in Search Bar */
 .real-photos-toggle-btn {
   display: inline-flex !important;
   align-items: center !important;
@@ -2356,9 +2285,6 @@ header.site-nav {
   flex-shrink: 0 !important;
 }
 
-/* --------------------------------------------------------------------------
-   SHADCN / RADIX DESIGN TOKENS (Prefixed to avoid legacy CSS var clashes)
-   -------------------------------------------------------------------------- */
 :root {
   --sh-background: 210 40% 98%;
   --sh-foreground: 209 63% 16%;
@@ -2382,13 +2308,11 @@ header.site-nav {
   --sh-radius: 0.75rem;
 }
 
-/* Protect shadcn dialog/popover/sheet layers above Leaflet maps (z-index 400-1000) */
 [data-radix-popper-content-wrapper],
 [role="dialog"] {
   z-index: 2100 !important;
 }
 
-/* Ensure shadcn button/card padding & borders override legacy portal resets cleanly */
 .cn-spotlight-module {
   border-radius: 18px !important;
   padding: 24px !important;
@@ -2413,7 +2337,6 @@ header.site-nav {
   }
 }
 
-/* College Hub Category Tabs & Overflow-Safe Service Rows */
 .college-category-tabs {
   display: flex !important;
   flex-wrap: wrap !important;
@@ -2464,7 +2387,6 @@ html, body {
   overflow-x: clip !important;
 }
 
-/* College Hub Header & Rounded Pill Map Legend */
 .nearby-header {
   display: flex !important;
   justify-content: space-between !important;

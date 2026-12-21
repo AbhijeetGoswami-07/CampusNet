@@ -28,7 +28,6 @@ type AdaptiveRadiusResult<T> = {
   usedNearestFallback: boolean;
 }
 
-/** Filters `pool` around `college` starting at `baseRadiusKm` (2 km), expanding to `expandedRadiusKm` (3 km) or nearest `minOptions` if needed. */
 function getNearbyWithAdaptiveRadius<T extends { latitude: number; longitude: number }>(
   pool: T[],
   college: College | null,
@@ -53,7 +52,6 @@ function getNearbyWithAdaptiveRadius<T extends { latitude: number; longitude: nu
     return { items: within3Km, radiusKm: expandedRadiusKm, expandedTo3Km: true, usedNearestFallback: false }
   }
 
-  // Fallback for outer campuses (e.g. Lavale / Charholi): always guarantee at least 4 nearest options
   const nearest = sorted.slice(0, Math.min(minOptions, sorted.length))
   return {
     items: nearest,
@@ -421,7 +419,6 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
   const [selected, setSelected] = useState<College | null>(
     () => puneColleges.find(c => c.id === savedCollegesState?.selectedId) ?? puneColleges[0]
   )
-  // Allow choosing one option category at a time instead of dumping all at once
   const [activeTab, setActiveTab] = useState<'hostels' | 'messes' | 'laundry' | 'medical' | 'marts' | 'other_options'>(
     savedCollegesState?.activeTab || 'hostels'
   )
@@ -446,7 +443,6 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
     }, 60)
   }
 
-  // Separate housing accommodations from Mess/Laundry entries in puneListings so Hostels & PGs map only shows housing
   const housingPool = puneListings.filter(l => l.category === 'Hostel' || l.category === 'PG' || l.category === 'Flat')
   const extraMessFromListings = puneListings
     .filter(l => l.category === 'Mess')
@@ -499,7 +495,6 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
     ...extraLaundryFromListings.filter(l => Boolean(l.image && l.image.trim().length > 0))
   ]
 
-  // Adaptive radius: check 2.0 km first; if fewer than 4 options, expand to 3.0 km (and nearest 4 fallback if needed)
   const hostelsResult = getNearbyWithAdaptiveRadius(housingPool, selected, 4, 2.0, 3.0)
   const messesResult = getNearbyWithAdaptiveRadius(messPool, selected, 4, 2.0, 3.0)
   const laundryResult = getNearbyWithAdaptiveRadius(laundryPool, selected, 4, 2.0, 3.0)
@@ -657,7 +652,6 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
         )}
       </div>
 
-      {/* Quick Campus Switch Bar */}
       <div className="campus-quick-bar">
         <span className="campus-quick-label">
           <GraduationCap size={15} color="var(--coral)" /> Quick Campus Select:
@@ -700,7 +694,6 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
               </button>
             </div>
 
-            {/* Interactive Category & Map Pin Legend (click any chip to filter map pins & list below) */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 10 }}>
               <div className="college-map-legend" style={{ margin: 0 }}>
                 <span className="legend-chip legend-college">
@@ -817,7 +810,6 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                   url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                 />
 
-                {/* College Marker */}
                 <Marker position={[selected.latitude, selected.longitude]} icon={getCustomMapIcon('college')}>
                   <Tooltip direction="top" offset={[0, -22]}>
                     🎓 {selected.shortName} Campus
@@ -841,7 +833,6 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                   </Popup>
                 </Marker>
 
-                {/* Proximity Zone Circle Indicator (2.0 km default, expands to 3.0 km if < 4 options) */}
                 <Circle
                   center={[selected.latitude, selected.longitude]}
                   radius={activeRadiusKm * 1000}
@@ -854,7 +845,6 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                   }}
                 />
 
-                {/* Hostels & PGs (Visible when hostels or other_options is active) */}
                 {(activeTab === 'hostels' || activeTab === 'other_options') && nearbyListings.map(l => (
                   <Marker
                     key={l.id}
@@ -891,7 +881,6 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                   </Marker>
                 ))}
 
-                {/* Messes (Visible when messes or other_options is active) */}
                 {(activeTab === 'messes' || activeTab === 'other_options') && nearbyMesses.map(m => (
                   <Marker
                     key={m.id}
@@ -932,7 +921,6 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                   </Marker>
                 ))}
 
-                {/* Laundry Services */}
                 {(activeTab === 'laundry' || activeTab === 'other_options') && nearbyLaundry.map(s => (
                   <Marker
                     key={s.id}
@@ -957,7 +945,6 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                   </Marker>
                 ))}
 
-                {/* Medical Services */}
                 {(activeTab === 'medical' || activeTab === 'other_options') && nearbyMedical.map(s => (
                   <Marker
                     key={s.id}
@@ -982,7 +969,6 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                   </Marker>
                 ))}
 
-                {/* DMart & JioMart Supermarts */}
                 {(activeTab === 'marts' || activeTab === 'other_options') && nearbyMarts.map(s => {
                   const isDMart = s.name.toLowerCase().includes('dmart');
                   const isJioMart = s.name.toLowerCase().includes('jiomart') || s.name.toLowerCase().includes('smart');
@@ -1024,10 +1010,8 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
               )}
             </div>
 
-            {/* Content Area - Displays One Category Cleanly Instead of Everything at the Same Time */}
             <div style={{ marginTop: 24 }}>
 
-              {/* TAB 1: Hostels & PGs Only */}
               {activeTab === 'hostels' && (
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
@@ -1094,7 +1078,6 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                 </div>
               )}
 
-              {/* TAB 2: Student Messes Only */}
               {activeTab === 'messes' && (
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
@@ -1120,7 +1103,6 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                 </div>
               )}
 
-              {/* TAB 3: Laundry Services Only */}
               {activeTab === 'laundry' && (
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
@@ -1146,7 +1128,6 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                 </div>
               )}
 
-              {/* TAB 4: Medical Clinics Only */}
               {activeTab === 'medical' && (
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
@@ -1172,7 +1153,6 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                 </div>
               )}
 
-              {/* TAB 5: DMart & JioMart Supermarts Only */}
               {activeTab === 'marts' && (
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
@@ -1198,7 +1178,6 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                 </div>
               )}
 
-              {/* TAB 5: "See Other Options" - Comprehensively Explains ALL Student Options */}
               {activeTab === 'other_options' && (
                 <div>
                   <div style={{ marginBottom: 16 }}>
@@ -1212,7 +1191,6 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                   </div>
 
                   <div className="see-other-options-grid">
-                    {/* Option 0: DMart & JioMart Supermarts */}
                     <div className="see-other-card" onClick={() => setActiveTab('marts')}>
                       <div className="see-other-card-header">
                         <div className="see-other-icon-wrap" style={{ background: 'linear-gradient(135deg, #10b981, #059669)' }}>
@@ -1232,7 +1210,6 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                       </div>
                     </div>
 
-                    {/* Option 1: Hostels & PGs */}
                     <div className="see-other-card" onClick={() => setActiveTab('hostels')}>
                       <div className="see-other-card-header">
                         <div className="see-other-icon-wrap" style={{ background: 'linear-gradient(135deg, #f97316, #e67555)' }}>
@@ -1252,7 +1229,6 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                       </div>
                     </div>
 
-                    {/* Option 2: Student Messes & Tiffins */}
                     <div className="see-other-card" onClick={() => setActiveTab('messes')}>
                       <div className="see-other-card-header">
                         <div className="see-other-icon-wrap" style={{ background: 'linear-gradient(135deg, #f59e0b, #d97706)' }}>
@@ -1272,7 +1248,6 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                       </div>
                     </div>
 
-                    {/* Option 3: Laundry & Laundromats */}
                     <div className="see-other-card" onClick={() => setActiveTab('laundry')}>
                       <div className="see-other-card-header">
                         <div className="see-other-icon-wrap" style={{ background: 'linear-gradient(135deg, #06b6d4, #0891b2)' }}>
@@ -1292,7 +1267,6 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                       </div>
                     </div>
 
-                    {/* Option 4: Medical & Emergency */}
                     <div className="see-other-card" onClick={() => setActiveTab('medical')}>
                       <div className="see-other-card-header">
                         <div className="see-other-icon-wrap" style={{ background: 'linear-gradient(135deg, #ef4444, #dc2626)' }}>
@@ -1312,7 +1286,6 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                       </div>
                     </div>
 
-                    {/* Option 5: Flatmate Matching */}
                     <div className="see-other-card" onClick={() => go('flatmates')}>
                       <div className="see-other-card-header">
                         <div className="see-other-icon-wrap" style={{ background: 'linear-gradient(135deg, #8b5cf6, #6d28d9)' }}>
@@ -1332,7 +1305,6 @@ export function CollegesNearbyPage({ go }: { go: (page: string) => void }) {
                       </div>
                     </div>
 
-                    {/* Option 6: Student Expense Estimator */}
                     <div className="see-other-card" onClick={() => go('expense-estimator')}>
                       <div className="see-other-card-header">
                         <div className="see-other-icon-wrap" style={{ background: 'linear-gradient(135deg, #10b981, #059669)' }}>

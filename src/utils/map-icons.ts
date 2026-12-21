@@ -5,7 +5,6 @@
  */
 import L from 'leaflet'
 
-/** Builds a color-coded Leaflet `divIcon` pin for colleges, accommodations, and Pune services. */
 export const getCustomMapIcon = (type: string) => {
   const t = (type || '').toLowerCase()
   let markerClass = 'marker-service'

@@ -12,7 +12,6 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// 1. Read API Key from .env or process.env
 function getApiKey() {
   if (process.env.GOOGLE_PLACES_API_KEY) {
     return process.env.GOOGLE_PLACES_API_KEY.trim();
@@ -21,7 +20,6 @@ function getApiKey() {
     return process.env.VITE_GOOGLE_MAPS_API_KEY.trim();
   }
 
-  // Parse .env directly from root
   const envPath = path.resolve(__dirname, '..', '.env');
   if (fs.existsSync(envPath)) {
     const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
@@ -49,7 +47,6 @@ if (!API_KEY) {
 
 console.log(`🔑 Using Google Places API Key: ${API_KEY.slice(0, 8)}...${API_KEY.slice(-4)}`);
 
-// 2. Pune Colleges for Haversine distance calculations
 const PUNE_COLLEGES = [
   { id: 'coep', name: 'COEP Technological University', lat: 18.5290, lng: 73.8567 },
   { id: 'mit-wpu', name: 'MIT World Peace University', lat: 18.5175, lng: 73.8152 },
@@ -63,7 +60,7 @@ const PUNE_COLLEGES = [
 ];
 
 function calculateHaversineDistance(lat1, lon1, lat2, lon2) {
-  const R = 6371; // Radius of the Earth in km
+  const R = 6371;
   const dLat = (lat2 - lat1) * Math.PI / 180;
   const dLon = (lon2 - lon1) * Math.PI / 180;
   const a =
@@ -88,40 +85,30 @@ function getNearestCollege(lat, lng) {
   return nearest;
 }
 
-// 3. Search Queries across Pune Localities
 const LOCALITY_QUERIES = [
-  // Kothrud
   { query: 'student PG in Kothrud Pune', locality: 'Kothrud', category: 'PG' },
   { query: 'girls hostel in Kothrud Pune', locality: 'Kothrud', category: 'Hostel' },
   { query: 'boys hostel in Kothrud Pune', locality: 'Kothrud', category: 'Hostel' },
-  // Viman Nagar
   { query: 'student PG in Viman Nagar Pune', locality: 'Viman Nagar', category: 'PG' },
   { query: 'hostel in Viman Nagar Pune', locality: 'Viman Nagar', category: 'Hostel' },
   { query: 'student flat co-living Viman Nagar Pune', locality: 'Viman Nagar', category: 'Flat' },
-  // Alandi
   { query: 'student PG in Alandi Pune', locality: 'Alandi', category: 'PG' },
   { query: 'boys hostel in Alandi Pune', locality: 'Alandi', category: 'Hostel' },
   { query: 'girls hostel in Alandi Pune', locality: 'Alandi', category: 'Hostel' },
-  // Deccan / Shivajinagar
   { query: 'student PG in Deccan Gymkhana Pune', locality: 'Deccan', category: 'PG' },
   { query: 'boys PG in Shivajinagar Pune', locality: 'Shivajinagar', category: 'PG' },
   { query: 'hostel near Fergusson College Pune', locality: 'Deccan', category: 'Hostel' },
-  // Karve Nagar / Dhankawadi
   { query: 'girls PG in Karve Nagar Pune', locality: 'Karve Nagar', category: 'PG' },
   { query: 'student hostel near PICT Dhankawadi Pune', locality: 'Dhankawadi', category: 'Hostel' },
-  // Baner / Wakad / Hinjewadi
   { query: 'student PG in Baner Pune', locality: 'Baner', category: 'PG' },
   { query: 'student PG in Wakad Pune', locality: 'Wakad', category: 'PG' },
   { query: 'coliving hostel in Hinjewadi Pune', locality: 'Hinjewadi', category: 'Hostel' },
-  // Hadapsar
   { query: 'student PG in Hadapsar Pune', locality: 'Hadapsar', category: 'PG' },
-  // Essential Services: Mess / Tiffin / Laundry
   { query: 'student mess and tiffin service in Kothrud Pune', locality: 'Kothrud', category: 'Mess' },
   { query: 'student veg mess in Shivajinagar Pune', locality: 'Shivajinagar', category: 'Mess' },
   { query: 'student laundry service in Viman Nagar Pune', locality: 'Viman Nagar', category: 'Laundry' }
 ];
 
-// 4. API Request helper for Places API (New)
 function searchPlaces(textQuery) {
   return new Promise((resolve) => {
     const payload = JSON.stringify({
@@ -159,7 +146,6 @@ function searchPlaces(textQuery) {
   });
 }
 
-// 5. Download Google Photo Locally
 function downloadPhoto(photoName, destinationPath) {
   return new Promise((resolve) => {
     const url = `https://places.googleapis.com/v1/${photoName}/media?maxWidthPx=800&key=${API_KEY}`;
@@ -195,7 +181,6 @@ function downloadPhoto(photoName, destinationPath) {
   });
 }
 
-// 6. Main runner
 async function main() {
   const imagesDir = path.resolve(__dirname, '..', 'public', 'images', 'listings');
   if (!fs.existsSync(imagesDir)) {
@@ -226,7 +211,6 @@ async function main() {
       const googleMapsUri = place.googleMapsUri || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(title + ' ' + address)}`;
       const phone = place.nationalPhoneNumber || '+91 20 2553 0000';
 
-      // Infer category
       let category = q.category;
       const titleLower = title.toLowerCase();
       if (titleLower.includes('hostel')) category = 'Hostel';
@@ -235,7 +219,6 @@ async function main() {
       else if (titleLower.includes('laundry')) category = 'Laundry';
       else if (titleLower.includes('pg') || titleLower.includes('paying guest')) category = 'PG';
 
-      // Infer gender preference
       let genderPreference = 'Any';
       if (titleLower.includes('girls') || titleLower.includes('women') || titleLower.includes('ladies') || titleLower.includes('female')) {
         genderPreference = 'Women';
@@ -243,10 +226,8 @@ async function main() {
         genderPreference = 'Men';
       }
 
-      // Proximity to college
       const nearestCollege = getNearestCollege(lat, lng);
 
-      // Download real photos if available
       const localImages = [];
       if (place.photos && place.photos.length > 0) {
         const photosToDownload = place.photos.slice(0, 4);
@@ -255,7 +236,6 @@ async function main() {
           const filename = `${place.id}_${i}.jpg`;
           const filePath = path.join(imagesDir, filename);
 
-          // Check if already downloaded
           if (fs.existsSync(filePath) && fs.statSync(filePath).size > 1000) {
             localImages.push(`/images/listings/${filename}`);
           } else {
@@ -270,7 +250,6 @@ async function main() {
 
       const hasRealPhotos = localImages.length > 0;
 
-      // Realistic rent calibration based on locality & category
       let baseRent = 8500;
       if (category === 'Flat') baseRent = 16000;
       else if (category === 'Hostel') baseRent = 7800;
@@ -323,7 +302,6 @@ async function main() {
     }
   }
 
-  // 7. Save clean dataset to src/data/listings.json
   const outDir = path.resolve(__dirname, '..', 'src', 'data');
   if (!fs.existsSync(outDir)) {
     fs.mkdirSync(outDir, { recursive: true });
@@ -332,7 +310,6 @@ async function main() {
   const jsonOutPath = path.join(outDir, 'listings.json');
   fs.writeFileSync(jsonOutPath, JSON.stringify(allListings, null, 2), 'utf8');
 
-  // Also write src/data/real-listings.ts
   const tsOutPath = path.join(outDir, 'real-listings.ts');
   const tsContent = `// Auto-generated real listings dataset from Google Places API (New)
 import type { PuneListing } from '../data-pune';

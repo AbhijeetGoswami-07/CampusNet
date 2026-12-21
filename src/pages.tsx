@@ -19,7 +19,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { approveLocalProviderListing, approveSupabaseListing, clearComparedListings, confirmVacancy, createListing, fetchListingReviews, fetchListings, fetchMyEnquiries, fetchProviderListings, fetchSaved, getComparedListingIds, getComparedListings, getProfileGender, isListingCompared, isListingSaved, isUuid, normalizeIndianPhone, notifyToast, toggleComparedListing, toggleCompareWithToast, getListing, parseNaturalSearch, reportListing, sendEnquiry, submitReview, toggleSaved, type ListingFilters, type ListingReview } from './data'
 import { supabase } from './supabase'
 
-/** Landing page featuring hero search, module spotlight cards, and housing-only Pune stays. */
 export function HomePage({ go }: { go: (page: string) => void }) {
   const [showAllHomes, setShowAllHomes] = useState<boolean>(() => {
     try {
@@ -48,7 +47,6 @@ export function HomePage({ go }: { go: (page: string) => void }) {
     return sampleListings.filter((l) => ['hostel', 'pg', 'flat'].includes(l.category.toLowerCase()))
   }, [])
 
-  // Sort listings: Real photos first
   const sortedListings = useMemo(() => {
     return [...housingListings].sort((a, b) => {
       const aReal = a.hasRealPhotos && a.images && a.images.length > 0
@@ -107,7 +105,6 @@ export function HomePage({ go }: { go: (page: string) => void }) {
         </AnimatedContent>
       </section>
 
-      {/* VERIFIED PUNE METRICS STRIP (React Bits CountUp) */}
       <section className="mx-auto w-full max-w-[1720px] px-[clamp(20px,3.5vw,64px)] pb-10">
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {[
@@ -171,7 +168,6 @@ export function HomePage({ go }: { go: (page: string) => void }) {
         </div>
       </section>
 
-      {/* 6 CORE MODULES SHOWCASE (React Bits SpotlightCard + AnimatedContent + shadcn Badge) */}
       <section className="modules-showcase">
         <div className="section-top">
           <div>
@@ -529,7 +525,6 @@ export function SearchPage({ go }: { go: (page: string) => void }) {
   )
 }
 
-/** Unified listing detail layout used by both static/local stays and live Supabase records. */
 function ListingDetailView({ listing, go }: { listing: Listing; go: (page: string) => void }) {
   const [enquiry, setEnquiry] = useState(false)
   const [report, setReport] = useState(false)
@@ -1223,7 +1218,6 @@ export function AuthPage({ register: initialRegister, go }: { register?: boolean
           }, 500);
           return;
         } else {
-          // Allow built-in demo test credentials locally without hitting Supabase Auth
           if (cleanEmail === 'student@campusnet.in' && cleanPassword === 'student123') {
             const demoStudent = { id: 'demo_std_default', name: 'Rahul Patil', email: cleanEmail, role: 'student' as const, college: 'COEP' };
             localStorage.setItem('campusnet_session', JSON.stringify({ user: demoStudent, role: 'student' }));
@@ -1614,7 +1608,6 @@ export function AuthPage({ register: initialRegister, go }: { register?: boolean
   );
 }
 
-
 export function AboutPage() { return <InfoPage title="A better way to find where you belong." eyebrow="ABOUT CAMPUSNEST"><p>CampusNest gives students and working professionals the context they need to choose a home with confidence. We bring listings, services, real vacancy, and transparent cost into one considered place.</p><div className="info-points"><span><CheckCircle2 /> Honest prices, not bait listings</span><span><CheckCircle2 /> Current capacity, not stale promises</span><span><CheckCircle2 /> Providers and places verified</span></div></InfoPage> }
 export function SafetyPage() { return <InfoPage title="Keep the move safe." eyebrow="SAFETY GUIDELINES"><p>Meet providers in public first, verify the address yourself, and never send money before seeing the place and confirming the agreement. CampusNest does not process payments.</p><div className="info-points"><span><ShieldCheck /> Never share OTPs or passwords</span><span><ShieldCheck /> Report suspicious or outdated listings</span><span><ShieldCheck /> Use enquiries to keep a clear record</span></div></InfoPage> }
 function InfoPage({ title, eyebrow, children }: { title: string; eyebrow: string; children: React.ReactNode }) { return <section className="info-page"><p className="eyebrow">{eyebrow}</p><h1>{title}</h1>{children}</section> }
@@ -1991,7 +1984,6 @@ export function LiveListingPage({ id, go }: { id: string; go: (page: string) => 
 
 export const LiveAuthPage = AuthPage;
 
-
 export function ProviderListingForm({ go }: { go: (page: string) => void }) {
   const [title, setTitle] = useState('')
   const [category, setCategory] = useState<'flat' | 'hostel' | 'pg' | 'mess' | 'laundry'>('pg')
@@ -2110,7 +2102,6 @@ export function ProviderListingForm({ go }: { go: (page: string) => void }) {
         }
       }
 
-      // Demo / offline fallback when using Quick Provider Demo
       const fileToDataUrl = (file: File) =>
         new Promise<string>((resolve) => {
           const reader = new FileReader()
@@ -3057,7 +3048,6 @@ export function CompareSearchPage({
       void fetchListings(activeFilters)
         .then(setListings)
         .catch(() => {
-          // Fall back cleanly to bundled Pune listings if DB table isn't seeded yet
           setListings([])
         })
     }
@@ -3237,7 +3227,6 @@ export function CompareSearchPage({
 
       <div className={showMap ? 'search-layout-compare map-mode' : 'search-layout-compare'}>
         <div className="result-stack">
-          {/* Quick Category Filter Bar */}
           <div className="search-quick-category-tabs">
             <button
               type="button"
@@ -3459,7 +3448,6 @@ function NaturalSearchBox({ onApply, resetTick }: { onApply: (filters: ListingFi
     </form>
   );
 }
-
 
 export function ComparePage({ go }: { go: (page: string) => void }) {
   const [comparedListings, setComparedListings] = useState<Listing[]>([])

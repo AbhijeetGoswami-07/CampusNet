@@ -13,12 +13,10 @@ export type ListingInput = { title: string; category: 'flat' | 'hostel' | 'pg' |
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-/** Returns true when an ID matches a Postgres UUID (used before Supabase FK queries). */
 export function isUuid(value: string): boolean {
   return UUID_RE.test(value)
 }
 
-/** Reads locally created provider draft listings stored in localStorage. */
 export function getProviderDraftListings(): Listing[] {
   try {
     const raw = localStorage.getItem('campusnet_provider_drafts') || '[]'
@@ -98,7 +96,6 @@ export function getProviderDraftListings(): Listing[] {
   }
 }
 
-/** Approves and verifies a locally stored provider draft listing so it appears as verified in search. */
 export function approveLocalProviderListing(listingId: string): boolean {
   try {
     const raw = localStorage.getItem('campusnet_provider_drafts') || '[]'
@@ -126,12 +123,10 @@ export function approveLocalProviderListing(listingId: string): boolean {
   }
 }
 
-/** Finds a local provider draft or static curated Pune listing by ID. */
 export function findLocalListingById(id: string): Listing | undefined {
   return getProviderDraftListings().find((item) => item.id === id) ?? (puneListings as Listing[]).find((item) => item.id === id)
 }
 
-/** Returns the signed-in user's preferred gender filter ('Women' | 'Men' | ''), or '' for all stays. */
 export function getProfileGender(): '' | 'Women' | 'Men' {
   try {
     const raw = localStorage.getItem('campusnet_session')
@@ -144,7 +139,6 @@ export function getProfileGender(): '' | 'Women' | 'Men' {
   }
 }
 
-/** Normalizes and validates a 10-digit Indian mobile number, returning `+91 XXXXX XXXXX` or `null`. */
 export function normalizeIndianPhone(input: string): string | null {
   const digits = input.replace(/[^\d]/g, '')
   let tenDigits = digits
@@ -160,7 +154,6 @@ export function normalizeIndianPhone(input: string): string | null {
   return `+91 ${tenDigits.slice(0, 5)} ${tenDigits.slice(5)}`
 }
 
-/** Initiates a real SMS OTP via Supabase Phone Auth (`phone_change`) for the signed-in user. */
 export async function requestPhoneOtpChallenge(
   rawPhone: string
 ): Promise<{ normalizedPhone: string }> {
@@ -189,7 +182,6 @@ export async function requestPhoneOtpChallenge(
   return { normalizedPhone }
 }
 
-/** Verifies the 6-digit SMS OTP sent to the user's mobile number via Supabase Auth. */
 export async function verifyPhoneOtpChallenge(
   normalizedPhone: string,
   otpInput: string
@@ -212,7 +204,6 @@ export async function verifyPhoneOtpChallenge(
   return true
 }
 
-/** Ensures Supabase is configured before running authenticated cloud operations. */
 export function requireSupabase() { if (!supabase) throw new Error('Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.'); return supabase }
 const LEGAL_TAG = '[CAMPUSNEST_LEGAL]'
 
@@ -310,7 +301,6 @@ export function validateNaturalSearchFilters(value: unknown): NaturalSearchFilte
 	for (const key of ['food_available', 'laundry_available', 'wifi_available'] as const) if (input[key] !== undefined) { if (typeof input[key] !== 'boolean') throw new Error('The search assistant returned an invalid amenity filter.'); result[key === 'food_available' ? 'food' : key === 'laundry_available' ? 'laundry' : 'wifi'] = input[key] }
 	return result
 }
-/** Parses natural-language student housing queries locally into structured filters. */
 export function parseNaturalSearchLocally(prompt: string): ListingFilters {
   const clean = prompt.trim()
   if (!clean || clean.length > 500) {
@@ -326,7 +316,6 @@ export function parseNaturalSearchLocally(prompt: string): ListingFilters {
   if (/\b(?:girls?|gris|grls|women|woman|ladies|female)\b/i.test(lower)) filters.gender = 'Women'
   else if (/\b(?:boys?|men|man|gents|male)\b/i.test(lower)) filters.gender = 'Men'
 
-  // Extract budget/cost while ignoring distance numbers like "within 2 km" and supporting "10k" shorthand
   const sanitizedForCost = lower.replace(/\d+(?:\.\d+)?\s*(?:km|kms|kilometer|kilometers|m|meter|meters)\b/gi, ' ')
   const costMatches = [
     ...sanitizedForCost.matchAll(/(?:below|under|max|maximum|less than|upto|up to|budget|within)\s*(?:rs\.?|inr|₹)?\s*(\d[\d,]*(?:\.\d+)?)\s*(k)?\b/gi),
@@ -401,7 +390,6 @@ export async function parseNaturalSearch(prompt: string): Promise<ListingFilters
         return validateNaturalSearchFilters(data.filters)
       }
     } catch {
-      // Fall back seamlessly to local deterministic NLP parser
     }
   }
 
@@ -435,7 +423,6 @@ export async function createListing(input: ListingInput, files: File[]) {
 
   let { error: insertError } = await client.from('listings').insert(insertPayload as never)
 
-  // Graceful fallback if remote Supabase schema hasn't added `legal_info` column yet
   if (insertError && /legal_info|column/i.test(String(insertError.message || ''))) {
     const fallback = await client.from('listings').insert({
       ...basePayload,
@@ -449,7 +436,6 @@ export async function createListing(input: ListingInput, files: File[]) {
   try {
     await uploadListingImages(generatedId, files)
   } catch (imgErr) {
-    // Do not lose the listing if RLS blocks reading the pending row during listing_images subquery
     console.warn('Listing created; deferred image attach notice:', imgErr)
   }
 
@@ -471,7 +457,6 @@ export async function fetchProviderListings() { const client = requireSupabase()
 export async function suspendListing(id: string) { const client = requireSupabase(); const { error } = await client.from('listings').update({ status: 'suspended' }).eq('id', id); if (error) throw error }
 export async function uploadListingImages(listingId: string, files: File[]) { const client = requireSupabase(); const { data: user } = await client.auth.getUser(); if (!user.user) throw new Error('Sign in required.'); for (const file of files) { if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) throw new Error('Images must be JPG, PNG, or WebP.'); if (file.size > 5 * 1024 * 1024) throw new Error('Each image must be 5 MB or smaller.'); const path = `${user.user.id}/${listingId}/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '')}`; const { error: uploadError } = await client.storage.from('listing-images').upload(path, file, { upsert: false, contentType: file.type }); if (uploadError) throw uploadError; const { data: url } = client.storage.from('listing-images').getPublicUrl(path); const { error: rowError } = await client.from('listing_images').insert({ listing_id: listingId, image_url: url.publicUrl, storage_path: path }); if (rowError) throw rowError } }
 export async function removeListingImage(imageId: string, path: string) { const client = requireSupabase(); const { error: storageError } = await client.storage.from('listing-images').remove([path]); if (storageError) throw storageError; const { error } = await client.from('listing_images').delete().eq('id', imageId); if (error) throw error }
-/** Emits an in-app non-blocking toast notification. */
 export function notifyToast(message: string, tone: 'info' | 'success' | 'warning' = 'info') {
   if (typeof window === 'undefined') return
   window.dispatchEvent(new CustomEvent('campusnet_toast', { detail: { message, tone } }))

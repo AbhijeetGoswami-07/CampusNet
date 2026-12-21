@@ -65,14 +65,12 @@ export function FullMapPage({ go }: { go: (page: string) => void }) {
     if (!searchQuery.trim()) return
 
     const q = searchQuery.toLowerCase()
-    // Check if query matches a known locality
     const matchedLoc = localities.find(l => l.toLowerCase() === q || q.includes(l.toLowerCase()))
     if (matchedLoc && LOCALITY_COORDS[matchedLoc]) {
       handleLocalityClick(matchedLoc)
       return
     }
 
-    // Check if query matches a listing, service, or college
     const matchedListing = puneListings.find(l => l.title.toLowerCase().includes(q) || l.locality.toLowerCase().includes(q))
     if (matchedListing) {
       setMapCenter([matchedListing.latitude, matchedListing.longitude])
@@ -181,7 +179,6 @@ export function FullMapPage({ go }: { go: (page: string) => void }) {
       : [])
   ];
 
-
   return (
     <section className="page-section" style={{ padding: '24px 32px' }}>
       <div className="page-heading" style={{ marginBottom: 18 }}>
@@ -223,7 +220,6 @@ export function FullMapPage({ go }: { go: (page: string) => void }) {
         </div>
       </div>
 
-      {/* Real-time Search Bar & Google Maps Integration */}
       <div className="map-search-bar-wrap">
         <form className="map-search-form" onSubmit={handleSearchSubmit}>
           <Search size={18} color="var(--coral)" />
@@ -248,7 +244,6 @@ export function FullMapPage({ go }: { go: (page: string) => void }) {
         </a>
       </div>
 
-      {/* Locality Quick Jump Chips + Map Engine Switcher */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 14 }}>
         <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4, flex: 1 }}>
           <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--muted)', alignSelf: 'center', marginRight: 4, whiteSpace: 'nowrap' }}>
@@ -303,7 +298,6 @@ export function FullMapPage({ go }: { go: (page: string) => void }) {
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
 
-          {/* Accommodations - Hover Tooltip & Click Popup */}
           {layers.listings && filteredListings.map(l => (
             <Marker key={l.id} position={[l.latitude, l.longitude]} icon={getCustomMapIcon(l.category)}>
               <Tooltip direction="top" offset={[0, -22]}>
@@ -335,7 +329,6 @@ export function FullMapPage({ go }: { go: (page: string) => void }) {
             </Marker>
           ))}
 
-          {/* Services - Hover Tooltip & Click Popup */}
           {layers.services && filteredServices.map(s => (
             <Marker key={s.id} position={[s.latitude, s.longitude]} icon={getCustomMapIcon(s.category)}>
               <Tooltip direction="top" offset={[0, -22]}>
@@ -371,7 +364,6 @@ export function FullMapPage({ go }: { go: (page: string) => void }) {
             </Marker>
           ))}
 
-          {/* Colleges - Hover Tooltip & Click Popup */}
           {layers.colleges && filteredColleges.map(c => (
             <Marker key={c.id} position={[c.latitude, c.longitude]} icon={getCustomMapIcon('college')}>
               <Tooltip direction="top" offset={[0, -22]}>

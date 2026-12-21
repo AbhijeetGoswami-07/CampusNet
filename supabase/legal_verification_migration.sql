@@ -1,4 +1,4 @@
--- Migration: Add property legal ownership metadata and allow providers to read their own pending/unverified listings.
+/* Migration: Add property legal ownership metadata and allow providers to read their own pending/unverified listings. */
 alter table public.listings
   add column if not exists legal_info jsonb;
 

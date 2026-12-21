@@ -8,7 +8,6 @@ export const GOOGLE_MAPS_API_KEY =
 
 let loadPromise: Promise<typeof google> | null = null
 
-/** Loads the Google Maps JS API once per session and resolves with `window.google`. */
 export function loadGoogleMaps(): Promise<typeof google> {
   if (typeof window === 'undefined') {
     return Promise.reject(new Error('Window not available'))

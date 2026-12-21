@@ -283,7 +283,6 @@ create policy "Providers view own vacancy history" on public.vacancy_history for
 
 comment on view public.listing_review_summary is 'Average rating and approved review count per listing.';
 
--- Create the listing-images bucket in Storage before applying these policies.
 insert into storage.buckets (id, name, public)
 values ('listing-images', 'listing-images', true)
 on conflict (id) do nothing;

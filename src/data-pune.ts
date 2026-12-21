@@ -4,7 +4,6 @@
  * Pune university campuses (`puneColleges`), and flatmate profiles (`flatmateProfiles`).
  */
 
-/** Verified student accommodation (Hostel, PG, or Co-living Flat) entry. */
 export type PuneListing = {
   id: string;
   title: string;
@@ -103,7 +102,6 @@ import extraServicesJson from './data/services-extra.json';
 export const puneListings: PuneListing[] = realListingsJson as PuneListing[];
 
 const rawPuneServices: Service[] = [
-  // Mess & Tiffin Services
   {
     id: 'annapurna-mess',
     image: '/services/annapurna-maharashtrian-thali.jpg',
@@ -179,7 +177,6 @@ const rawPuneServices: Service[] = [
     priceRange: '₹3,500–4,300/month',
     description: 'Both North & South Indian meals. Sunday special paneer & sweet dish included in monthly card.'
   },
-  // Additional Authentic Student Messes around Pune Campuses
   {
     id: 'shreyas-dining-mess',
     image: '/services/shreyas-pune-thali.jpg',
@@ -587,14 +584,12 @@ const rawPuneServices: Service[] = [
 
 const PLACEHOLDER_PHONES = new Set(['', '+91 20 2550 0100', '+91 20 2553 0000', '020 2550 0100', '020 2553 0000']);
 
-/** Returns true only when a phone number is present and not a synthetic placeholder. */
 export function isRealPhone(phone: string | null | undefined): phone is string {
   if (!phone) return false;
   const trimmed = phone.trim().replace(/\s+/g, ' ');
   return trimmed.length >= 8 && !PLACEHOLDER_PHONES.has(trimmed);
 }
 
-/** Preserves ratings and phone numbers strictly when present and not placeholders (otherwise null). */
 export const puneServices: Service[] = rawPuneServices.map((s) => ({
   ...s,
   rating: s.source && s.rating !== null && s.rating > 0 ? s.rating : null,

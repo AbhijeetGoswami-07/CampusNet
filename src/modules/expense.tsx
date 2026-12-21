@@ -123,7 +123,6 @@ export function ExpenseEstimatorPage() {
     setExpenses(PRESETS[preset])
   }
 
-  // SVG Pie chart calculation
   const renderPieChart = () => {
     let cumulative = 0
     const radius = 80

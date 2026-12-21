@@ -21,7 +21,7 @@ export interface GoogleMapViewProps {
   markers?: GoogleMapMarker[]
   circle?: {
     center: { lat: number; lng: number }
-    radius: number // in meters
+    radius: number
     strokeColor?: string
     fillColor?: string
   }
@@ -91,7 +91,6 @@ export function GoogleMapView({
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  // 1. Initialize Map
   useEffect(() => {
     let isMounted = true
 
@@ -133,7 +132,6 @@ export function GoogleMapView({
     }
   }, [])
 
-  // 2. Center / Zoom Update
   useEffect(() => {
     if (mapInstanceRef.current) {
       mapInstanceRef.current.panTo(center)
@@ -146,7 +144,6 @@ export function GoogleMapView({
     }
   }, [zoom])
 
-  // 3. Circle Update (e.g. 2km proximity zone)
   useEffect(() => {
     if (!mapInstanceRef.current || !window.google?.maps) return
 
@@ -176,11 +173,9 @@ export function GoogleMapView({
     }
   }, [circle?.center?.lat, circle?.center?.lng, circle?.radius])
 
-  // 4. Markers & InfoWindow Update
   useEffect(() => {
     if (!mapInstanceRef.current || !window.google?.maps) return
 
-    // Clear old markers
     markersRef.current.forEach((m) => m.setMap(null))
     markersRef.current = []
 

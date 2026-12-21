@@ -55,7 +55,6 @@ async def extract_phone_for_query(context, sem, url: str) -> str | None:
             await page.goto(url, timeout=16000, wait_until="domcontentloaded")
             await page.wait_for_timeout(1800)
 
-            # Check if search results list appeared and click first place link
             first_place = page.locator('a[href*="/maps/place/"]').first
             try:
                 if await first_place.is_visible(timeout=900):
@@ -64,7 +63,6 @@ async def extract_phone_for_query(context, sem, url: str) -> str | None:
             except Exception:
                 pass
 
-            # Extract phone button or tel: anchor
             selectors = [
                 'button[data-item-id^="phone:tel:"]',
                 'a[href^="tel:"]',
