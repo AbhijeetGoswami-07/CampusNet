@@ -12,7 +12,6 @@ import {
   ComparePage,
   CompareSearchPage,
   HomePage,
-  LiveAuthPage,
   LiveListingPage,
   ListingPage,
   ModulePage,

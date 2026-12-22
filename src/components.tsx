@@ -4,7 +4,7 @@
  * ComparisonTable, CostBreakdown, ImageGallery, MapView, and Enquiry/Report modals.
  */
 import { Component, ErrorInfo, ReactNode, useEffect, useRef, useState } from 'react'
-import { ArrowRight, BadgeCheck, Building2, Camera, CheckCircle2, CheckSquare, ChevronDown, ChevronLeft, ChevronRight, Command as CommandIcon, Expand, ExternalLink, Heart, LogOut, MapPin, Menu, Phone, Plus, Scale, Search, ShieldCheck, Square, Star, User, Wifi, X } from 'lucide-react'
+import { ArrowRight, BadgeCheck, Building2, Camera, CheckCircle2, CheckSquare, ChevronDown, ChevronLeft, ChevronRight, Command as CommandIcon, Expand, ExternalLink, Heart, LogOut, MapPin, Menu, Phone, Plus, Search, ShieldCheck, Square, Star, User, Wifi, X } from 'lucide-react'
 import { isListingCompared, isListingSaved, notifyToast, normalizeIndianPhone, requestPhoneOtpChallenge, toggleComparedListing, toggleCompareWithToast, toggleSaved, verifyPhoneOtpChallenge, getComparedListings, clearComparedListings, findLocalListingById, getProviderDraftListings } from './data'
 import { MapContainer, Marker, Popup, TileLayer, Tooltip as LeafletTooltip } from 'react-leaflet'
 import type { LatLngExpression } from 'leaflet'

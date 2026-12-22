@@ -4,7 +4,7 @@
  * AuthPage, SavedListingsPage, ProviderListingForm, and Student/Provider/Admin workspaces.
  */
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowRight, BarChart3, Building2, CheckCircle2, CheckSquare, ClipboardList, Compass, FileText, Heart, Image as ImageIcon, IndianRupee, Map, MapPin, MessageSquare, Plus, Scale, Search, Settings, ShieldCheck, Shirt, Square, Star, Upload, UserCheck, Users, Utensils, Wifi, X } from 'lucide-react'
+import { ArrowRight, Building2, CheckCircle2, CheckSquare, ClipboardList, Compass, FileText, Heart, Image as ImageIcon, IndianRupee, Map, MapPin, Scale, Search, Settings, ShieldCheck, Shirt, Square, Star, Upload, UserCheck, Users, Utensils, Wifi, X } from 'lucide-react'
 import { CategorySelector, ComparisonTable, CostBreakdown, EmptyState, EnquiryModal, FilterSidebar, ImageGallery, Listing, ListingCard, LoadingState, MapView, RatingStars, ReportListingModal, RoleBanner, SearchBar, VerificationBadge, VacancyFreshness, VacancyStatus, findLocalListingById, getProviderDraftListings, maskLegalRef, sampleListings, type LegalVerificationInfo } from './components'
 import SpotlightCard from '@/components/SpotlightCard'
 import CountUp from '@/components/CountUp'
@@ -1932,8 +1932,6 @@ export function ModulePage({ title, eyebrow, role, go }: { title: string; eyebro
   );
 }
 
-export function LiveSearchPage({ go }: { go: (page: string) => void }) { const [query, setQuery] = useState(''); const [listings, setListings] = useState<Listing[]>([]); const [error, setError] = useState(''); const [loading, setLoading] = useState(false); const [extraFilters, setExtraFilters] = useState<ListingFilters>({}); const runSearch = async (value = query, filters: ListingFilters = extraFilters) => { setLoading(true); setError(''); try { setListings(await fetchListings({ query: value, ...filters, sort: 'updated' })) } catch (caught) { setError(caught instanceof Error ? caught.message : 'Could not load listings.'); setListings([]) } finally { setLoading(false) } }; useEffect(() => { if (supabase) void runSearch('', {}).catch(() => {}) }, []); const visible = supabase && listings.length > 0 ? listings : sampleListings; return <section className="page-section"><div className="page-heading"><div><p className="eyebrow">SEARCH RESULTS</p><h1>Homes near your next destination</h1><p>{supabase && listings.length > 0 ? `${listings.length} verified places match your search.` : `${visible.length} verified Pune places available.`}</p></div></div><SearchBar onSearch={(value) => { setQuery(value); void runSearch(value, extraFilters) }} /><CategorySelector onSelect={(category) => { const value = category === 'All homes' ? '' : category.slice(0, -1).toLowerCase(); setQuery(value); void runSearch(value, extraFilters) }} /><div className="search-layout"><FilterSidebar onApply={(f) => { setExtraFilters(f); void runSearch(query, f); }} /><div className="result-stack">{loading ? <div className="loading-state">Loading verified listings...</div> : error ? <div className="error-state"><p>{error}</p></div> : visible.map((listing) => <ListingCard key={listing.id} listing={listing} onOpen={() => go(`listing/${listing.id}`)} />)}</div></div></section> }
-
 export function LiveListingPage({ id, go }: { id: string; go: (page: string) => void }) {
   const [listing, setListing] = useState<Listing | null>(() => findLocalListingById(id) ?? null)
   const [loading, setLoading] = useState<boolean>(() => Boolean(supabase && !findLocalListingById(id)))
@@ -1981,8 +1979,6 @@ export function LiveListingPage({ id, go }: { id: string; go: (page: string) => 
 
   return <ListingDetailView listing={listing} go={go} />
 }
-
-export const LiveAuthPage = AuthPage;
 
 export function ProviderListingForm({ go }: { go: (page: string) => void }) {
   const [title, setTitle] = useState('')
@@ -3009,7 +3005,6 @@ export function CompareSearchPage({
   const initialSavedSearch = hasExplicitUrlFilter ? null : readSavedSearchState()
 
   const [showMap, setShowMap] = useState<boolean>(() => Boolean(initialSavedSearch?.showMap))
-  const [error, setError] = useState('')
   const [activeFilters, setActiveFilters] = useState<ListingFilters>(() =>
     initialSavedSearch?.activeFilters ?? {
       sort: 'updated',
@@ -3257,8 +3252,6 @@ export function CompareSearchPage({
               🛋️ Flats & Shares ({categoryScoped.filter(l => l.category === 'Flat').length})
             </button>
           </div>
-
-          {error && <div className="error-state">{error}</div>}
 
           {available.length === 0 ? (
             <div

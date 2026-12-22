@@ -6,9 +6,9 @@
 import { GoogleMapView, type GoogleMapMarker } from '../components/google-map-view'
 import { useState, useEffect } from 'react'
 import {
-  MapPin, Users, ExternalLink, Building2, BookOpen, ArrowRight, Star, Utensils,
-  Phone, Clock, GraduationCap, Home, Shirt, HeartPulse, Store, ArrowDown,
-  ArrowUpRight, Sparkles, Scissors, ShoppingBag, Calculator, UserCheck, Loader2, WifiOff
+  MapPin, Users, ExternalLink, Building2, ArrowRight, Star, Utensils,
+  Phone, Clock, GraduationCap, Home, Shirt, HeartPulse, ArrowDown,
+  ShoppingBag, Calculator, Loader2, WifiOff
 } from 'lucide-react'
 import { MapContainer, Marker, Popup, TileLayer, Circle, Tooltip, useMap } from 'react-leaflet'
 import type { LatLngExpression } from 'leaflet'
